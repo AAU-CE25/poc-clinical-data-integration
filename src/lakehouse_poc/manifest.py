@@ -9,6 +9,8 @@ from typing import Any
 
 import requests
 
+from .cohort import load_cohort
+
 GDC_API = "https://api.gdc.cancer.gov"
 PROJECTS = ("TCGA-LUAD", "TCGA-LUSC")
 FIELDS = [
@@ -100,11 +102,26 @@ def hit_to_row(hit: dict[str, Any], project: str, release: str, case_ids: set[st
     }
 
 
-def build_manifest(n_cases: int, projects: tuple[str, ...] = PROJECTS) -> list[dict[str, Any]]:
+def build_manifest(
+    n_cases: int | None = None,
+    projects: tuple[str, ...] = PROJECTS,
+    cohort: list[dict[str, str]] | None = None,
+) -> list[dict[str, Any]]:
+    """Build from the legacy first-N selection or an explicit validated cohort."""
     release = get_release()
     rows: dict[str, dict[str, Any]] = {}
     for project in projects:
-        cases = select_cases(project, n_cases)
+        if cohort is None:
+            if n_cases is None:
+                raise ValueError("n_cases is required when no explicit cohort is supplied")
+            cases = select_cases(project, n_cases)
+        else:
+            cases = [
+                {"case_id": row["case_id"], "submitter_id": row["participant_id"]}
+                for row in cohort if row["project_id"] == project
+            ]
+            if not cases:
+                continue
         case_ids = [c["case_id"] for c in cases]
         data = _get("/files", {
             "filters": json.dumps(file_filter(project, case_ids)),
@@ -125,13 +142,22 @@ def write_manifest(rows: list[dict[str, Any]], path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-n", "--cases-per-project", type=int, default=5)
-    parser.add_argument("-o", "--output", type=Path, default=Path("manifests/tcga_lung_open.tsv"))
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("-n", "--cases-per-project", type=int, help="Optional first-N selection; requires --output")
+    selection.add_argument("--cohort", type=Path, help="Cohort TSV (default: cohorts/tcga_lung_multimodal.tsv)")
+    parser.add_argument("-o", "--output", type=Path)
     args = parser.parse_args(argv)
-    rows = build_manifest(args.cases_per_project)
-    write_manifest(rows, args.output)
+    if args.cases_per_project is not None and (args.cases_per_project < 1 or args.output is None):
+        parser.error("--cases-per-project must be positive and requires --output to protect the canonical manifest")
+    cohort = (
+        None if args.cases_per_project is not None
+        else load_cohort(args.cohort or Path("cohorts/tcga_lung_multimodal.tsv"))
+    )
+    output = args.output or Path("manifests/tcga_lung_multimodal_open.tsv")
+    rows = build_manifest(args.cases_per_project, cohort=cohort)
+    write_manifest(rows, output)
     total = sum(int(r["file_size"]) for r in rows)
-    print(f"Wrote {len(rows)} files ({total / 1e6:.2f} MB) to {args.output}")
+    print(f"Wrote {len(rows)} files ({total / 1e6:.2f} MB) to {output}")
 
 
 if __name__ == "__main__":

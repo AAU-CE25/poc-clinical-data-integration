@@ -89,9 +89,9 @@ def land(rows: list[dict[str, str]], root: Path, receipt: Path, downloader=downl
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-m", "--manifest", type=Path, default=Path("manifests/tcga_lung_open.tsv"))
+    parser.add_argument("-m", "--manifest", type=Path, default=Path("manifests/tcga_lung_multimodal_open.tsv"))
     parser.add_argument("--root", type=Path, default=Path("data/raw/gdc"))
-    parser.add_argument("--receipt", type=Path, default=Path("data/raw/gdc/_receipts/landing.jsonl"))
+    parser.add_argument("--receipt", type=Path, default=Path("data/raw/gdc/_receipts/tcga_lung_multimodal.jsonl"))
     parser.add_argument("--budget-mb", type=float, default=DEFAULT_BUDGET_MB)
     parser.add_argument("--data-type", action="append", help="Only land these data types (repeatable)")
     args = parser.parse_args(argv)

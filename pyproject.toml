@@ -13,6 +13,8 @@ dependencies = ["requests>=2.31"]
 dev = ["pytest>=8"]
 
 [project.scripts]
+gdc-sample-data = "lakehouse_poc.sample_data:main"
+gdc-cohort = "lakehouse_poc.cohort:main"
 gdc-manifest = "lakehouse_poc.manifest:main"
 gdc-land = "lakehouse_poc.landing:main"
 
