@@ -1,5 +1,7 @@
 # Data sources
 
+See the [architecture diagram](diagrams/architecture.md) for the logical flow. Domain source mappings and proposed records are documented in [Clinical](data-models/data-model-clinical.md), [Biospecimen](data-models/data-model-biospecimen.md), [Molecular](data-models/data-model-molecular.md) and [Imaging](data-models/data-model-imaging.md).
+
 Source: GDC API `https://api.gdc.cancer.gov` (`/files`, `/cases`, `/data/{file_id}`, `/status` for the data release).
 
 ## Data forms and storage
@@ -25,7 +27,7 @@ Later candidates: copy number, methylation, miRNA, protein, slide images (SVS, l
 ## Radiology and cohort selection
 GDC contains clinical/genomic data and digitized pathology; radiology is available through [TCIA](https://www.cancerimagingarchive.net/) / [IDC](https://imagingdatacommons.github.io/) and can be linked through matched TCGA patient identifiers. The [TCIA TCGA-LUAD collection](https://www.cancerimagingarchive.net/collection/tcga-luad/) lists 69 participants and [TCGA-LUSC](https://www.cancerimagingarchive.net/collection/tcga-lusc/) lists 37 (CT/PT/PET/NM depending on collection). These counts and collection versions must be rechecked when generating manifests.
 
-A visualization cohort must be selected from the GDC–TCIA/IDC patient-ID intersection. TCIA collections describe heterogeneous scanners, manufacturers, and protocols, with largely routine-care imaging—useful for harmonization testing. Do not assume segmentations exist for each participant: check availability; otherwise treat generated or manual segmentation as derived data and retain provenance/model version. Prefer DICOM SEG for interoperable masks.
+A snapshot cohort with image references is selected from the GDC–TCIA/IDC patient-ID intersection. TCIA collections describe heterogeneous scanners, manufacturers, and protocols, with largely routine-care imaging. This PoC publishes references, not scan rendering or segmentations; pixel downloads and masks are not required. Imaging reference metadata should preserve collection/patient/study/series IDs, source/retrieval information and availability, separately from locally downloaded assets. An API query/source link is not a guaranteed browser-viewer URL, preview or download.
 
 ### Current matched multimodal sample
 Generated on **2026-10-19** from the public TCIA NBIA Search REST API v1 (`getSeries`, collection `TCGA-LUAD`/`TCGA-LUSC`, modality CT) and GDC API (`/cases`, `/files`, `/status`; Data Release 46.0, August 10, 2026). The NBIA CT query returned 67 LUAD and 37 LUSC unique patients with at least one CT series (collection landing-page participant counts may differ). The selector first requires a TCIA CT series and an exact GDC participant/project match with open BCR XML Clinical Supplement, open BCR XML Biospecimen Supplement, open Gene Expression Quantification using `STAR - Counts`, and open Masked Somatic Mutation. It prefers records with `vital_status` and the matching `days_to_death` (deceased) or `days_to_last_follow_up` (alive) field; it then takes the first five in lexicographic participant-barcode order. All ten selected participants have a complete endpoint, so no survival relaxation was needed. No numeric survival values are copied into the cohort definition.

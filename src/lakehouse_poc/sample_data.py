@@ -3,14 +3,13 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-import math
 from pathlib import Path
 import re
 
 import requests
 
 from .cohort import load_cohort
-from .landing import DEFAULT_BUDGET_MB, SizeBudgetExceeded, check_budget, land, read_manifest, target_path, verify_md5
+from .landing import SizeBudgetExceeded, check_budget, land, read_manifest, target_path, verify_md5
 
 DATA_TYPES = {
     "Clinical Supplement", "Biospecimen Supplement",
@@ -129,16 +128,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--root", type=Path, default=Path("data/raw/gdc"))
     parser.add_argument("--receipt", type=Path, default=Path("data/raw/gdc/_receipts/tcga_lung_multimodal.jsonl"))
     parser.add_argument("--verify-only", action="store_true", help="Offline verification; do not download or write receipts")
-    parser.add_argument("--budget-mb", type=float, default=DEFAULT_BUDGET_MB)
+    parser.add_argument("--budget-mb", type=float, help="Optional download size limit in MB; no limit by default")
     parser.add_argument("--data-type", action="append", choices=sorted(DATA_TYPES), help="Select types (repeatable)")
     args = parser.parse_args(argv)
     try:
-        if not math.isfinite(args.budget_mb) or args.budget_mb <= 0:
-            raise ValueError("--budget-mb must be a positive finite number.")
         cohort, rows, imaging = validate_metadata(args.cohort, args.manifest, args.imaging_manifest)
         if args.data_type:
             rows = [r for r in rows if r["data_type"] in args.data_type]
-        check_budget(rows, args.budget_mb)
+        selected_bytes = check_budget(rows, args.budget_mb)
+        print(f"Preflight: {len(rows)} selected files, {selected_bytes:,} bytes ({selected_bytes / 1e6:.2f} MB).")
         if not args.verify_only:
             entries = land(rows, args.root, args.receipt)
             downloaded = sum(e["status"] == "downloaded" for e in entries)

@@ -132,6 +132,22 @@ def test_budget_failure_before_download(sample, monkeypatch, budget):
     assert not (tmp / "raw").exists()
 
 
+def test_default_uncapped_preflight_over_50_mb(sample, monkeypatch, capsys):
+    tmp, _, rows, _, _, args = sample
+    for row in rows:
+        row["file_size"] = "20000000"
+    write_tsv(tmp / "manifest.tsv", rows)
+
+    def fake_land(selected, root, receipt):
+        assert "80,000,000 bytes" in capsys.readouterr().out
+        return [{"status": "downloaded"} for row in selected]
+
+    monkeypatch.setattr(s, "land", fake_land)
+    monkeypatch.setattr(s, "verify_dataset", lambda selected, root: 80_000_000)
+    s.main(args)
+    assert "Verified 4 GDC files: 80,000,000 bytes" in capsys.readouterr().out
+
+
 def test_filter_verifies_only_selected_files(sample, monkeypatch, capsys):
     tmp, _, rows, _, payload, args = sample
     selected = next(row for row in rows if row["data_type"] == "Clinical Supplement")

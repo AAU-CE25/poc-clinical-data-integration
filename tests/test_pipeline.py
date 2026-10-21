@@ -87,9 +87,29 @@ def test_md5_and_idempotent_landing(tmp_path):
 
 def test_size_budget():
     rows = [{"file_size": "30000000"}, {"file_size": "30000000"}]
+    assert l.check_budget(rows) == 60_000_000
     with pytest.raises(l.SizeBudgetExceeded):
         l.check_budget(rows, 50)
     assert l.check_budget(rows, 100) == 60_000_000
+
+
+@pytest.mark.parametrize("budget", ["0", "-1", "nan", "inf", "50"])
+def test_landing_explicit_budget_failure_before_download(monkeypatch, budget):
+    monkeypatch.setattr(l, "read_manifest", lambda path: [{"file_size": "60000000"}])
+    monkeypatch.setattr(l, "land", lambda *args: pytest.fail("download before budget validation"))
+    with pytest.raises(SystemExit):
+        l.main(["--budget-mb", budget])
+
+
+def test_landing_default_uncapped_preflight(monkeypatch, capsys):
+    monkeypatch.setattr(l, "read_manifest", lambda path: [{"file_size": "60000000"}])
+
+    def fake_land(*args):
+        assert "60,000,000 bytes" in capsys.readouterr().out
+        return [{"status": "downloaded", "bytes": 60_000_000}]
+
+    monkeypatch.setattr(l, "land", fake_land)
+    l.main([])
 
 
 def _cohort_case(participant, *, survival=True, complete=True, case_id=None):

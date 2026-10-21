@@ -5,15 +5,13 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 
 from .manifest import GDC_API, TIMEOUT
-
-DEFAULT_BUDGET_MB = 50.0
-
 
 class SizeBudgetExceeded(Exception):
     pass
@@ -36,9 +34,11 @@ def verify_md5(path: Path, expected: str) -> bool:
     return md5_of(path) == expected
 
 
-def check_budget(rows: list[dict[str, str]], budget_mb: float) -> int:
+def check_budget(rows: list[dict[str, str]], budget_mb: float | None = None) -> int:
+    if budget_mb is not None and (not math.isfinite(budget_mb) or budget_mb <= 0):
+        raise ValueError("--budget-mb must be a positive finite number.")
     total = sum(int(r["file_size"]) for r in rows)
-    if total > budget_mb * 1_000_000:
+    if budget_mb is not None and total > budget_mb * 1_000_000:
         raise SizeBudgetExceeded(
             f"Selected files total {total / 1e6:.2f} MB, exceeding the {budget_mb} MB budget. "
             "Raise --budget-mb or filter with --data-type."
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("-m", "--manifest", type=Path, default=Path("manifests/tcga_lung_multimodal_open.tsv"))
     parser.add_argument("--root", type=Path, default=Path("data/raw/gdc"))
     parser.add_argument("--receipt", type=Path, default=Path("data/raw/gdc/_receipts/tcga_lung_multimodal.jsonl"))
-    parser.add_argument("--budget-mb", type=float, default=DEFAULT_BUDGET_MB)
+    parser.add_argument("--budget-mb", type=float, help="Optional download size limit in MB; no limit by default")
     parser.add_argument("--data-type", action="append", help="Only land these data types (repeatable)")
     args = parser.parse_args(argv)
     rows = read_manifest(args.manifest)
@@ -100,12 +100,13 @@ def main(argv: list[str] | None = None) -> None:
         rows = [r for r in rows if r["data_type"] in args.data_type]
     try:
         total = check_budget(rows, args.budget_mb)
-    except SizeBudgetExceeded as exc:
+    except (SizeBudgetExceeded, ValueError) as exc:
         raise SystemExit(f"ABORTED: {exc}")
+    print(f"Preflight: {len(rows)} selected files, {total:,} bytes ({total / 1e6:.2f} MB).")
     entries = land(rows, args.root, args.receipt)
     downloaded = sum(e["status"] == "downloaded" for e in entries)
     print(f"{len(entries)} files OK ({downloaded} downloaded, {len(entries) - downloaded} already present), "
-          f"{sum(e['bytes'] for e in entries) / 1e6:.2f} MB; budget check {total / 1e6:.2f} MB; receipt {args.receipt}")
+          f"{sum(e['bytes'] for e in entries) / 1e6:.2f} MB; receipt {args.receipt}")
 
 
 if __name__ == "__main__":
