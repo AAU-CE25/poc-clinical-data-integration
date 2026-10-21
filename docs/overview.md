@@ -9,7 +9,7 @@ Clinical timeline UI, scan/volume rendering, 3D reconstruction, segmentation, pa
 
 ## Architecture and stack rationale
 - **Lake** (OneLake/object storage): keeps immutable native files and accommodates structured, semi-structured, binary scientific/imaging, and unstructured data.
-- **Warehouse**: enforced schemas/constraints, but poor for raw files and large assay data.
+- **Warehouse / relational database**: viable for small structured datasets, including molecular tables; native source files still need file/object storage.
 - **Lakehouse (Delta)**: Delta tables over lake storage provide schema, versioning/time travel, and SQL for structured data. Not every artifact belongs in Delta: retain native DICOM, SVS, PDF, BAM, and raw source files in object storage; put extracted metadata, mappings, clinical/molecular tables, lineage, quality results, and derived features in Delta. Delta is not Postgres: no enforced foreign keys and atomicity is per table, so quality checks and controlled publication are required. See [Fabric medallion architecture](https://learn.microsoft.com/fabric/onelake/onelake-medallion-lakehouse-architecture).
 - **Batch ingestion**: GDC releases and clinic exports arrive as files; streaming adds nothing.
 - Proposed stack: PySpark/Python + SQL transforms; orchestrator = Fabric Data Factory pipelines (or Dagster without Fabric); consumption via Power BI / SQL / Python.
@@ -19,12 +19,13 @@ Clinical timeline UI, scan/volume rendering, 3D reconstruction, segmentation, pa
 The [batch architecture diagram](diagrams/architecture.md) shows seed data, simulated centers, harmonization and the snapshot/reference and survival-data outputs. Separate conceptual data models cover [clinical](data-models/data-model-clinical.md), [biospecimen](data-models/data-model-biospecimen.md), [molecular](data-models/data-model-molecular.md) and [imaging](data-models/data-model-imaging.md) records, with source mappings and quality rules; none is an implemented schema.
 
 ## Lakehouse layers
-1. **Bronze / raw landing** — immutable native objects, manifests, checksums, licenses/access class, source and batch IDs (`data/raw/gdc/<project>/<data_type>/<file_id>/<file_name>`, receipts).
-2. **Source-normalized / staging** — parsers and schemas per source; extract DICOM tags; retain original codes, units, and IDs.
-3. **Silver / harmonized** — canonical participant, clinical event, diagnosis, treatment, outcome, specimen, aliquot, assay, genomic variant, gene expression, imaging reference metadata, terminology mapping, source record, and data quality result entities. Events support temporal fields, including GDC `days_to_*` offsets.
-4. **Gold / published products** — versioned patient snapshot with image references and an analysis-ready survival dataset. A downstream display consumes the published product rather than directly joining raw tables. Imaging references retain collection/patient/study/series IDs, source/retrieval metadata and availability; supported source/API links are not guaranteed viewer URLs, previews or downloads.
+The chosen medallion design has **three logical layers**, not separate services or a commitment to separate physical lakehouses, a cloud platform or deployment.
 
-Native DICOM/SVS/PDF/BAM and source files remain in object storage; Delta holds structured/extracted records and derived data, not binary payloads.
+1. **Bronze / raw landing** — immutable as-received native files, simulated centre exports and CT reference metadata, with manifests, checksums, licenses/access class and source/batch IDs (`data/raw/gdc/<project>/<data_type>/<file_id>/<file_name>`, receipts).
+2. **Silver / harmonized** — shared patient-linked clinical, biospecimen, molecular and imaging-reference Delta tables. Parse source formats, resolve local-to-canonical identity links, map codes/units and validate while building Silver; parsing/staging is a processing step, not a required fourth persisted layer. Preserve source IDs, missingness and temporal context, including GDC `days_to_*` offsets.
+3. **Gold / published products** — versioned patient-snapshot tables with linked image references (optional JSON snapshot export) and a separate survival-analysis dataset with defined time origin, duration, event and censoring semantics. Products need not be aggregates or flatten every patient detail into one row. A downstream display consumes these products rather than raw files; source/API references are not guaranteed viewer URLs, previews or downloads.
+
+Source archives remain unchanged. Native DICOM/SVS/PDF/BAM files, if later needed, stay in file/object storage; Delta holds structured records, not binary payloads. The current snapshot/reference scope requires no pixel ingestion. Delta commits are per table; publication must identify compatible input versions rather than assume cross-table atomicity. See the [diagram and design tradeoffs](diagrams/architecture.md).
 
 ## Initial canonical model (sketch)
 Model participant -> specimen/sample -> aliquot -> assay, and link clinical events and imaging studies/series/instances without flattening away their relationships. Core entities are listed in the Silver layer above. Every event should retain a time origin and source temporal values, including GDC `days_to_*` offsets. Lineage includes `source_system`, `source_file_id`, `batch_id`, `is_synthetic`, `mapping_version`, and `ingested_at`; preserve observed values separately from synthetic or derived values.

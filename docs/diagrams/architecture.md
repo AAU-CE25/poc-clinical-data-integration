@@ -1,51 +1,76 @@
 # Patient-linked lakehouse architecture
 
-A logical batch flow from real research data through simulated clinical centers to one coherent representation per patient. Arrows show data flow, not implementation status or a choice of cloud platform.
+**Chosen design:** three logical layers, Bronze raw -> Silver harmonized -> Gold products.
+Arrows show batch data flow, not separate services or a choice of cloud platform.
 
 ```mermaid
 flowchart TB
-    Seed["GDC + TCIA / IDC seed data<br/>TCGA records + matched CT where available"]
-    A["Centre A"]
-    B["Centre B"]
-    C["Centre C"]
-    Raw["Raw landing<br/>Unchanged source and export files"]
-    Harmonize["Harmonization<br/>Parse / link patient IDs<br/>map codes and units / validate"]
-    Tables["Harmonized patient-linked Delta tables"]
-    Viewer["Patient snapshot + image references"]
-    ML["Survival dataset across participants<br/>Duration + event / censor indicator<br/>Survival ML research"]
+    Seed["Observed GDC + TCIA seed<br/>TCGA records + CT references"]
+    A["Centre A<br/>Simulated exports"]
+    B["Centre B<br/>Simulated exports"]
+    C["Centre C<br/>Simulated exports"]
+
+    subgraph Lakehouse["Lakehouse - three logical layers"]
+        direction TB
+        Bronze["Bronze - raw files<br/>Immutable as-received files + CT reference metadata"]
+        Silver["Silver - harmonized Delta tables<br/>Shared patient-linked records"]
+        subgraph Gold["Gold - versioned product tables"]
+            Snapshot["Patient snapshot + image references"]
+            Survival["Survival-analysis dataset"]
+        end
+        Bronze -->|"Parse + harmonize + validate"| Silver
+        Silver --> Snapshot
+        Silver --> Survival
+    end
 
     Seed --> A
     Seed --> B
     Seed --> C
-    A --> Raw
-    B --> Raw
-    C --> Raw
-    Raw --> Harmonize --> Tables
-    Tables --> Viewer
-    Tables --> ML
+    Seed -->|"Unchanged archive files + metadata"| Bronze
+    A --> Bronze
+    B --> Bronze
+    C --> Bronze
 
-    classDef flow fill:#e8f1fb,stroke:#356a9a,color:#172b3a
-    classDef output fill:#e0f2f1,stroke:#28756e,color:#153431
-    class Seed,A,B,C,Raw,Harmonize,Tables flow
-    class Viewer,ML output
+    classDef source fill:#f4f5f7,stroke:#68737d,color:#172b3a
+    classDef bronze fill:#f5e3d0,stroke:#8a572a,color:#3c2818
+    classDef silver fill:#e8eef3,stroke:#596c7c,color:#172b3a
+    classDef gold fill:#fff2bf,stroke:#8a711b,color:#3e330d
+    class Seed,A,B,C source
+    class Bronze bronze
+    class Silver silver
+    class Snapshot,Survival gold
 ```
 
-| Step | Purpose |
-|---|---|
-| Seed data | Use observed TCGA biology as the basis, matching CT by participant identifier where available. |
-| Simulated Centre A / B / C | Use the same seed cohort, with differences in records, formats or local IDs as examples, not fixed per-centre modality requirements. |
-| Raw landing | Retain original archive data and simulated exports unchanged, with checksums and provenance. |
-| Harmonization | Parse records, apply explicit local-to-canonical identity links, map codes/units, and quarantine invalid or unmapped values. |
-| Patient-linked tables | Link clinical, specimen, assay and imaging metadata while native images remain referenced files, not Delta payloads. |
-| Patient snapshot | Publish a consolidated patient record with available diagnosis, stage, demographics, selected molecular summaries, missingness and provenance. |
-| Survival research | Publish a versioned dataset across participants with a defined time origin, duration and event/censoring indicator. |
+**Colors:** gray = source inputs; bronze = raw retention; silver = reusable harmonized data; gold = consumer-ready products, not necessarily aggregates.
 
-Centre A, Centre B and Centre C are **simulated**, not three independent cohorts or relabeled TCGA source sites. Explicit local-to-canonical identity links consolidate their records for the same patient.
+## Layers
 
-The snapshot links an imaging reference list with collection, patient, study and series IDs, source/retrieval metadata, reference availability, and supported source links. References are distinct from locally downloaded assets; API query URLs are not guaranteed browser-viewer URLs and promise neither preview nor download. A snapshot is an assembled data product, not necessarily a single-timepoint observation or an actual patient image. Retain dates/offsets per observation when known; do not invent patient facts or chronology.
+| Layer | Purpose | Contents |
+|---|---|---|
+| Bronze | Preserve inputs for audit and replay. | Native GDC files, as-received simulated exports and CT reference metadata, with checksums and source provenance. |
+| Silver | Harmonize once for reuse by both products. | Shared patient-linked clinical, biospecimen, molecular and imaging-reference Delta tables; retain source IDs, missingness and known offsets. |
+| Gold | Publish versioned, consumer-oriented products. | Patient snapshots with linked image references; a survival-analysis dataset with explicit time origin, duration, event definition and censoring policy. |
 
-**Status and limits:** currently only the pinned 10-participant cohort, 40 GDC raw files and 65 CT metadata references exist, with local landing/verification tooling. Simulated feeds, harmonization/Delta and the two published outputs are not built. A simple snapshot display may be a downstream demonstration; UI implementation is outside the lakehouse scope. Clinical timeline UI, scan/volume rendering, 3D reconstruction, segmentation, patient-specific anatomy and a dynamic digital twin are out of scope. This output requires neither pixel downloads nor masks. One patient is the presentation unit, not an adequate ML training cohort.
+## Why this design
 
-Preserve **observed**, **synthetic** and **derived** provenance, including source IDs and transformation versions; simulated exports do not change underlying observed biology. Native images remain source files referenced by metadata, not implied local assets. Survival data still requires temporal outcome and censoring semantics across participants.
+- **Shared identity:** Centres A/B/C simulate exports from the same observed cohort, not independent patients or relabeled TCGA sites. Explicit local-to-canonical ID links reunite their records; keep observed, synthetic and derived provenance distinct. The original archive files remain unchanged.
+- **No fourth layer:** parsing, code/unit mapping and validation are processing steps into Silver. Intermediate computation need not become a separately persisted staging layer.
+- **Two product shapes:** Gold uses versioned tables, with an optional JSON snapshot export. Keep linked or nested patient details and image references rather than forcing a full patient object into a flat survival row. Survival labels require agreed time-origin, event and censoring rules before publication; model fitting is downstream.
+- **References, not pixels:** CT references retain collection, patient, study and series IDs plus source/retrieval and license context. They are not verified local assets or guaranteed preview URLs. Native DICOM/SVS/PDF files, if later needed, remain files rather than Delta payloads; this snapshot requires no image ingestion, timeline, rendering, 3D or segmentation.
 
-Source of truth: [current artifacts and diagram index](README.md), [layers and standards](../overview.md#lakehouse-layers), [source/access limits](../data-sources.md), [identity and simulation principles](../simulation-and-harmonization.md).
+## Alternatives and tradeoffs
+
+| Layer design | Benefit | Tradeoff |
+|---|---|---|
+| Raw -> products only | Fewest layers and schemas. | Each product can duplicate mapping logic; no reusable shared patient model. |
+| **Bronze -> Silver -> Gold (chosen)** | One harmonized representation serves both products. | Requires shared schemas, identity rules and validation. |
+| Four layers, including persisted parsed staging | Easier independent parser debugging and replay. | More stored copies, schemas and dependencies; add only when justified. |
+
+**Storage is a separate decision.** Delta is proposed for Silver/Gold because it provides consistent per-table commits, versioned updates and SQL/Python access. Immutable plain Parquet is possible, but snapshot selection and updates need custom management. A SQL warehouse or Postgres is viable for small structured datasets, including molecular tables; native files still need separate file storage.
+
+Medallion describes logical data organization; Delta describes table storage; cloud/deployment is another choice. These layers do not require separate physical lakehouses or guarantee atomic publication across tables. A published product must identify compatible input table versions.
+
+References: [Databricks medallion pattern](https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion), [Fabric medallion guidance](https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-lakehouse-architecture).
+Repository context: [overview](../overview.md#lakehouse-layers), [source/access limits](../data-sources.md), [identity and simulation](../simulation-and-harmonization.md).
+
+**Status:** only the pinned 10-participant GDC sample (40 raw files), 65 CT metadata references and local landing/verification tooling are implemented; simulation, Delta tables and Gold products remain future work.
