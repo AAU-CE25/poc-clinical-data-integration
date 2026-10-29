@@ -11,12 +11,14 @@ dependencies = ["requests>=2.31"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+prototype = ["deltalake>=1.2,<2", "pyarrow>=19,<24"]
 
 [project.scripts]
-gdc-sample-data = "lakehouse_poc.sample_data:main"
-gdc-cohort = "lakehouse_poc.cohort:main"
-gdc-manifest = "lakehouse_poc.manifest:main"
-gdc-land = "lakehouse_poc.landing:main"
+gdc-sample-data = "lakehouse_poc.extractors.sample_data:main"
+gdc-cohort = "lakehouse_poc.extractors.cohort:main"
+gdc-manifest = "lakehouse_poc.extractors.manifest:main"
+gdc-land = "lakehouse_poc.extractors.landing:main"
+lakehouse-pilot = "lakehouse_poc.lakehouse.prototype:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

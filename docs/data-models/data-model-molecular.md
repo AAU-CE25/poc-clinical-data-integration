@@ -63,6 +63,7 @@ erDiagram
 PK/FK marks logical keys, not enforced Delta constraints; `||` means one, `o{` zero or many, `|{` one or many.
 Multiple PK fields form a compound key; non-key source attributes may be null.
 `ALIQUOT` is the same entity as in [biospecimen](data-model-biospecimen.md), shown with fewer fields.
+The [shared identity/time/revision/provenance contract](../overview.md#shared-identity-time-revision-and-provenance-contract) applies without changing assay-input roles or source mappings. Patient linkage does not prove that a particular imaged nodule was sampled or genetically characterized.
 
 ## Source mapping
 

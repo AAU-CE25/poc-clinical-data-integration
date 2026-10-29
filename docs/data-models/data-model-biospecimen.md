@@ -48,6 +48,7 @@ erDiagram
 Each child has exactly one parent; a parent may have zero or many children in the available data.
 PK/FK marks logical keys, not enforced Delta constraints; dashed links use independent child keys.
 Non-key source attributes may be null.
+The [shared identity/time/revision/provenance contract](../overview.md#shared-identity-time-revision-and-provenance-contract) applies; the material hierarchy and source mappings below are unchanged.
 
 ## Source mapping
 

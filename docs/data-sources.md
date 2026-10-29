@@ -9,10 +9,10 @@ Source: GDC API `https://api.gdc.cancer.gov` (`/files`, `/cases`, `/data/{file_i
 |---|---|---|
 | Structured | Indexed GDC clinical/biospecimen API JSON or tabular records; MAF and TSV molecular outputs | Parse/normalize into tables, retaining source identifiers and provenance |
 | Semi-structured | TCGA clinical/biospecimen XML, manifests, FHIR JSON/NDJSON, hierarchical metadata | Preserve raw source; parse into source-normalized records and linked tables |
-| Binary scientific/imaging | DICOM CT/PET/NM, SVS whole-slide images, BAM/raw sequencing | Keep native payloads in object storage; store extracted metadata and derived features separately |
+| Binary scientific/imaging | DICOM CT/PET/NM/SEG, masks, STL/model assets, SVS whole-slide images, BAM/raw sequencing | Keep native/derived payloads in object storage; retain versioned metadata, geometry, exact input links and integrity evidence separately |
 | Unstructured | Pathology PDFs, free-text notes | Keep source documents in object storage; add extracted/curated information with provenance |
 
-Not every object belongs in Delta. Store native DICOM/SVS/PDF/BAM and immutable source files in object storage. Delta is for extracted metadata, clinical/molecular tables, mappings, lineage, quality results, and derived features.
+Not every object belongs in Delta. Store native DICOM/SEG/masks, derived meshes/models, SVS/PDF/BAM and immutable source files in object storage. Delta is proposed for structured metadata, clinical/molecular tables, mappings, lineage, quality results and derived features. The [local pilot](overview.md#implemented-local-pilot-projection) implements only one participant's clinical/imaging metadata projections; broader physical implementation remains pending.
 
 ## Open-access types used
 | Data type | Format | Notes |
@@ -27,7 +27,7 @@ Later candidates: copy number, methylation, miRNA, protein, slide images (SVS, l
 ## Radiology and cohort selection
 GDC contains clinical/genomic data and digitized pathology; radiology is available through [TCIA](https://www.cancerimagingarchive.net/) / [IDC](https://imagingdatacommons.github.io/) and can be linked through matched TCGA patient identifiers. The [TCIA TCGA-LUAD collection](https://www.cancerimagingarchive.net/collection/tcga-luad/) lists 69 participants and [TCGA-LUSC](https://www.cancerimagingarchive.net/collection/tcga-lusc/) lists 37 (CT/PT/PET/NM depending on collection). These counts and collection versions must be rechecked when generating manifests.
 
-A snapshot cohort with image references is selected from the GDC–TCIA/IDC patient-ID intersection. TCIA collections describe heterogeneous scanners, manufacturers, and protocols, with largely routine-care imaging. This PoC publishes references, not scan rendering or segmentations; pixel downloads and masks are not required. Imaging reference metadata should preserve collection/patient/study/series IDs, source/retrieval information and availability, separately from locally downloaded assets. An API query/source link is not a guaranteed browser-viewer URL, preview or download.
+A snapshot cohort with image references is selected from the GDC–TCIA/IDC patient-ID intersection. TCIA collections describe heterogeneous scanners, manufacturers, and protocols, with largely routine-care imaging. The proposed infrastructure now includes linking/versioning existing segmentation/model assets for downstream patient-specific visualization, not generating segmentations or rendering scans. Preserve source-scoped patient/study/series/SOP identity, exact source links, content revisions, geometry, licenses and availability/integrity separately from locally landed files. References and API links do not guarantee previews/downloads, binary availability or coverage; not every CT/PET volume is needed to begin metadata design.
 
 ### Current matched multimodal sample
 Generated on **2026-10-19** from the public TCIA NBIA Search REST API v1 (`getSeries`, collection `TCGA-LUAD`/`TCGA-LUSC`, modality CT) and GDC API (`/cases`, `/files`, `/status`; Data Release 46.0, August 10, 2026). The NBIA CT query returned 67 LUAD and 37 LUSC unique patients with at least one CT series (collection landing-page participant counts may differ). The selector first requires a TCIA CT series and an exact GDC participant/project match with open BCR XML Clinical Supplement, open BCR XML Biospecimen Supplement, open Gene Expression Quantification using `STAR - Counts`, and open Masked Somatic Mutation. It prefers records with `vital_status` and the matching `days_to_death` (deceased) or `days_to_last_follow_up` (alive) field; it then takes the first five in lexicographic participant-barcode order. All ten selected participants have a complete endpoint, so no survival relaxation was needed. No numeric survival values are copied into the cohort definition.
@@ -54,6 +54,20 @@ For an explicit maintainer refresh only, run `gdc-cohort`, then `gdc-manifest --
 
 Related references: [GDC clinical data](https://docs.gdc.cancer.gov/Data_Dictionary/viewer/#?view=table-definition-view&id=clinical), [biospecimen data](https://docs.gdc.cancer.gov/Data_Dictionary/viewer/#?view=table-definition-view&id=biospecimen), and [TCGA barcode](https://docs.gdc.cancer.gov/Encyclopedia/pages/TCGA_Barcode/).
 
+### Separate colleague metadata handoff
+
+The inspected `VHT_Data_Metadata_Export_9252.zip` is metadata only, not an extension of the committed sample. Its `imaging_manifest.json` property `studies` contains 36 annotation objects across 28 studies / 22 LUAD patients, not 36 studies. `segment_metadata.csv` and manifest references describe 70 segments/meshes (36 lung, 19 FDG-avid tumour, 15 nodule), with DICOM BINARY SEG inputs and STL outputs; actual binaries and conversion/viewer code are absent. Source/mesh hashes are recorded declarations, not locally verified checksums. See [exact mappings and contracts](data-models/data-model-imaging.md#source-mapping-colleague-metadata-handoff) and [dated evidence, archive hash and entry inventory](../PROJECT_CONSIDERATIONS.md#colleague-metadata-handoff-reviewed-2026-10-29).
+
+Only TCGA-50-5045 overlaps the ten-participant cohort. It is the approved local metadata pilot with lung/tumour segments, not an approved cohort expansion: its study matches the CT manifest, but its referenced source series does not. Do not substitute another CT series or assume its modality. Other imaging patients have no verified molecular/biospecimen coverage here.
+
+The separately approved local pilot now reads this actual ZIP and the pinned TCGA-50-5045 BCR XML offline, preserving both plus source manifests in checksummed Bronze storage. Delta Silver/Gold persist that participant's metadata only; this does not verify SEG/STL bytes or alter any cohort/source manifest. See the [run/read example](../README.md#local-python--delta-pilot).
+
+All 36 scan `clinical_day` values are null. De-identified `study_date` is not a verified clinical anchor; the documented dashboard retains static shapes when its clinical slider moves. LPS/mm geometry, joint LPS -> RAS conversion, 1-10 mm slice spacing and competing AI/radiologist annotations need preserved context, not claims of time alignment, preferred correction or diagnostic surface accuracy.
+
+Clinical schemas/summaries describe a distinct prepared checkpoint (585 baseline/anatomy patients, 2,461 follow-ups over 521 patients, 499 split patients); only coverage rows, not full clinical tables, are exported. `clinical.project-tcga-luad.2026-10-02.tar.gz` and preparation code are absent, so raw-to-table provenance is incomplete and is not interchangeable with pinned BCR XML. Missing day/response/age/stage and split eligibility remain explicit; `index_date` is a label, not a calendar date.
+
+IDC release, authoritative object-version UUIDs, selection query, licensing/source DOIs and algorithm/converter dependency versions remain unrecorded. UUID-looking inventory paths are not authoritative version IDs; DICOM UIDs can stay unchanged as bytes change. Retain the [IDC versioning](https://learn.canceridc.dev/data/data-versioning), [SEG metadata](https://learn.canceridc.dev/dicom/derived-objects/dicom-segmentations) and [DICOM spatial](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_A.51.html) distinctions. The [shared contract](overview.md#shared-identity-time-revision-and-provenance-contract) governs source identity, revisions and provenance; this handoff is evidence for model review, not canonical-database replacement.
+
 ## Controlled (out of scope)
 BAM/raw sequencing, unmasked/raw variants, germline, fusions, splice junctions — controlled data require dbGaP authorization. Even where controlled BAM is mentioned as a data form, it is not part of this open-access PoC.
 
@@ -70,7 +84,7 @@ BAM/raw sequencing, unmasked/raw variants, germline, fusions, splice junctions �
 | Plate | 1753 | |
 | Center | 08 | **sequencing/characterization center** |
 
-Neither TSS nor center may be relabeled as a simulated clinic. Keep `synthetic_clinic_id` in a separate namespace from both. Parser: `lakehouse_poc.barcode`.
+Neither TSS nor center may be relabeled as a simulated clinic. Keep `synthetic_clinic_id` in a separate namespace from both. Parser: `lakehouse_poc.extractors.barcode`.
 
 ## Manifest
-The default `gdc-manifest` command reads `cohorts/tcga_lung_multimodal.tsv` and writes `manifests/tcga_lung_multimodal_open.tsv`, also the default input to `gdc-land`. Rows are deterministically sorted. Multi-valued fields (cases/samples/aliquots of a multi-case MAF) are `;`-joined and sorted. Case and sample fields are restricted to cohort cases; associated aliquot IDs reflect the file metadata. Gene expression is limited to workflow `STAR - Counts`.
+The default `gdc-manifest` command reads `cohorts/tcga_lung_multimodal.tsv` and writes `manifests/tcga_lung_multimodal_open.tsv`, also the default input to `gdc-land`. Rows are deterministically sorted. Multi-valued fields (cases/samples/aliquots of a multi-case MAF) are `;`-joined and sorted. These lists are independently sorted, not positional associations: verify file/case/material links from source metadata. Case and sample fields are restricted to cohort cases; associated aliquot IDs reflect the file metadata. Gene expression is limited to workflow `STAR - Counts`.

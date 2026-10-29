@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from lakehouse_poc import sample_data as s
-from lakehouse_poc.landing import land, target_path
+from lakehouse_poc.extractors import sample_data as s
+from lakehouse_poc.extractors.landing import land, target_path
 
 
 def write_tsv(path, rows):

@@ -1,12 +1,60 @@
 import json
+from importlib.metadata import distribution
 from pathlib import Path
+import subprocess
+import sys
+import sysconfig
 
 import pytest
 
-from lakehouse_poc.barcode import parse_barcode
-from lakehouse_poc import cohort as c
-from lakehouse_poc import manifest as m
-from lakehouse_poc import landing as l
+from lakehouse_poc.extractors.barcode import parse_barcode
+from lakehouse_poc.extractors import cohort as c
+from lakehouse_poc.extractors import manifest as m
+from lakehouse_poc.extractors import landing as l
+
+
+ENTRY_POINTS = {
+    "gdc-sample-data": "lakehouse_poc.extractors.sample_data:main",
+    "gdc-cohort": "lakehouse_poc.extractors.cohort:main",
+    "gdc-manifest": "lakehouse_poc.extractors.manifest:main",
+    "gdc-land": "lakehouse_poc.extractors.landing:main",
+    "lakehouse-pilot": "lakehouse_poc.lakehouse.prototype:main",
+}
+
+
+def test_installed_console_entry_points():
+    actual = {entry.name: entry.value for entry in distribution("lakehouse-poc").entry_points
+              if entry.group == "console_scripts"}
+    assert actual == ENTRY_POINTS
+
+
+@pytest.mark.parametrize("command", sorted(ENTRY_POINTS))
+def test_installed_commands_help_outside_checkout(command, tmp_path):
+    executable = Path(sysconfig.get_path("scripts")) / (command + (".exe" if sys.platform == "win32" else ""))
+    result = subprocess.run([str(executable), "--help"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    assert "usage:" in result.stdout and "--help" in result.stdout
+
+
+def test_extractor_package_imports_without_optional_delta_dependencies(tmp_path):
+    code = """
+import importlib
+import importlib.abc
+import sys
+
+class NoDelta(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in ('deltalake', 'pyarrow'):
+            raise AssertionError('Extractor imported optional dependency: ' + fullname)
+
+sys.meta_path.insert(0, NoDelta())
+for name in ('lakehouse_poc', 'lakehouse_poc.lakehouse',
+             'lakehouse_poc.extractors', 'lakehouse_poc.extractors.barcode',
+             'lakehouse_poc.extractors.cohort', 'lakehouse_poc.extractors.manifest',
+             'lakehouse_poc.extractors.landing', 'lakehouse_poc.extractors.sample_data'):
+    importlib.import_module(name)
+assert not any(name.split('.')[0] in ('deltalake', 'pyarrow') for name in sys.modules)
+"""
+    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, capture_output=True, text=True)
 
 
 def test_parse_aliquot_barcode():
