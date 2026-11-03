@@ -1,4 +1,4 @@
-"""Single-writer, offline Python/Delta prototype for TCGA-50-5045 (metadata only)."""
+"""Single-writer, offline patient publications for TCGA lung cohorts (metadata only)."""
 from __future__ import annotations
 
 import argparse
@@ -20,8 +20,8 @@ from .pilot_inputs import (
     PARTICIPANT, PROJECT, canonical, digest, identity, load_inputs, reference_list, require, unique,
 )
 
-MAPPING_VERSION = "pilot-1"
-PIPELINE_VERSION = "local-delta-1"
+MAPPING_VERSION = "lung-cohort-3"
+PIPELINE_VERSION = "local-delta-3"
 SILVER_TABLES = (
     "participants", "clinical_facts", "studies", "series", "annotations",
     "segments", "source_references", "model_assets", "asset_inputs",
@@ -126,24 +126,34 @@ def schemas():
 
 
 def project(inputs: dict, execution: dict, batch_id: str, now: str) -> dict[str, list[dict]]:
+    participant_id = inputs.get("participant_id", PARTICIPANT)
+    project_id = inputs["participant"]["project_id"]
+    require(project_id in ("TCGA-LUAD", "TCGA-LUSC"), "Unsupported patient cohort")
+    require(all(a["patient_id"] == participant_id and a["cohort_id"] == project_id
+                for a in inputs["annotations"]), "Imaging belongs to another patient/cohort")
+    require(all(r["participant_id"] == participant_id and r["collection"] == project_id
+                for r in inputs["ct_references"]), "CT reference belongs to another patient/cohort")
     tables: dict[str, list[dict]] = {name: [] for name in SILVER_TABLES}
     sources = {name: digest(payload) for name, payload in inputs["sources"].items()}
-    imaging_hash, clinical_hash = sources["metadata.zip"], sources["clinical.xml"]
+    clinical_source = inputs.get("clinical_source", "clinical.xml")
+    imaging_hash, clinical_hash = sources["metadata.zip"], sources[clinical_source]
 
     def add(table: str, key, values: dict, source: str, raw_hash: str, origin: str,
             evidence: dict | None = None) -> dict:
-        fact_id = identity(source, PARTICIPANT, table, key)
+        fact_id = identity(source, participant_id, table, key)
         provenance = dict(execution, evidence=evidence or {}, source_namespace=source)
-        row = dict(values, fact_id=fact_id, participant_id=PARTICIPANT, source_system=source,
+        row = dict(values, fact_id=fact_id, participant_id=participant_id, source_system=source,
                    raw_sha256=raw_hash, origin=origin, provenance_json=canonical(provenance))
         row["row_id"] = identity(row)
         row.update(batch_id=batch_id, ingested_at=now)
         tables[table].append(row)
         return row
 
-    clinical_evidence = dict(inputs["clinical_manifest"], source="clinical.xml",
-                             offset_origin="GDC BCR initial pathologic diagnosis; retain field attributes")
-    add("participants", PARTICIPANT, inputs["participant"], "GDC", clinical_hash, "observed", clinical_evidence)
+    clinical_evidence = dict(inputs["clinical_manifest"], source=clinical_source,
+                             offset_origin=("GDC BCR initial pathologic diagnosis; retain field attributes"
+                                            if clinical_source == "clinical.xml" else
+                                            "Not applicable: case identity metadata without clinical observations"))
+    add("participants", participant_id, inputs["participant"], "GDC", clinical_hash, "observed", clinical_evidence)
     for record in inputs["clinical"]:
         add("clinical_facts", (record["kind"], record["record_context"], record["source_record_id"]),
             record, "GDC", clinical_hash, "observed", clinical_evidence)
@@ -153,7 +163,7 @@ def project(inputs: dict, execution: dict, batch_id: str, now: str) -> dict[str,
     overview = unique(inputs["export"]["imaging_metadata.csv"], ("cohort_id", "seg_sop_uid"), "imaging CSV")
     study_uids = {r["study_instance_uid"] for r in refs} | {a["study_uid"] for a in annotations}
     for uid in sorted(study_uids):
-        add("studies", (PROJECT, uid), {"collection": PROJECT, "study_instance_uid": uid},
+        add("studies", (project_id, uid), {"collection": project_id, "study_instance_uid": uid},
             "TCIA/IDC metadata", imaging_hash, "observed",
             {"ct_reference_sha256": sources["ct_references.tsv"], "imaging_metadata_sha256": imaging_hash})
     resolved = {}
@@ -167,12 +177,12 @@ def project(inputs: dict, execution: dict, batch_id: str, now: str) -> dict[str,
         resolved[(row["collection"], row["series_instance_uid"])] = series
     for uid in sorted({a["seg_series_uid"] for a in annotations}):
         members = [a for a in annotations if a["seg_series_uid"] == uid]
-        add("series", (PROJECT, uid), {
-            "collection": PROJECT, "study_instance_uid": members[0]["study_uid"],
+        add("series", (project_id, uid), {
+            "collection": project_id, "study_instance_uid": members[0]["study_uid"],
             "series_instance_uid": uid, "modality": "SEG", "image_count": None,
             "reference_metadata_json": canonical({"seg_sop_uids": sorted(a["seg_sop_uid"] for a in members)}),
             "availability_status": "declared", "integrity_status": "not_checked",
-        }, f"IDC handoff/{PROJECT}", imaging_hash, "derived")
+        }, f"IDC handoff/{project_id}", imaging_hash, "derived")
     for annotation in annotations:
         sop = annotation["seg_sop_uid"]
         namespace = f"IDC handoff/{annotation['cohort_id']}"
@@ -181,7 +191,7 @@ def project(inputs: dict, execution: dict, batch_id: str, now: str) -> dict[str,
         annotation_id = identity(namespace, sop)
         prep = annotation["preparation"]
         ann = add("annotations", annotation_id, {
-            "collection": PROJECT, "annotation_id": annotation_id,
+            "collection": project_id, "annotation_id": annotation_id,
             "seg_series_uid": annotation["seg_series_uid"], "study_instance_uid": annotation["study_uid"],
             "sop_instance_uid": sop, "native_format": "DICOM BINARY SEG", "native_uri": annotation["source_seg"],
             "declared_sha256": annotation["sha256"]["source_seg.dcm"],
@@ -203,7 +213,7 @@ def project(inputs: dict, execution: dict, batch_id: str, now: str) -> dict[str,
              "declared_source_sha256": annotation["sha256"]["source_seg.dcm"],
              "inventory_record": inventory_record, "imaging_csv_record": csv_record})
         for uid in reference_list(annotation["referenced_series_uids"]):
-            match = resolved.get((PROJECT, uid))
+            match = resolved.get((project_id, uid))
             require(match is None or match["study_instance_uid"] == annotation["study_uid"],
                     "Source reference resolves to a contradictory study")
             add("source_references", (annotation_id, uid), {
@@ -249,14 +259,21 @@ def project(inputs: dict, execution: dict, batch_id: str, now: str) -> dict[str,
 
 
 def validate_graph(tables: dict[str, list[dict]]) -> None:
+    require(set(tables) == set(SILVER_TABLES), "Incomplete patient graph")
+    require(len(tables["participants"]) == 1, "Exactly one participant is required per publication")
+    participant_id = tables["participants"][0]["participant_id"]
+    project_id = tables["participants"][0]["project_id"]
+    require(isinstance(participant_id, str) and bool(participant_id), "Missing participant identity")
+    require(project_id in ("TCGA-LUAD", "TCGA-LUSC"), "Unsupported patient cohort")
     indices = {}
     for name in SILVER_TABLES:
         rows = tables[name]
-        require(all(r["participant_id"] == PARTICIPANT for r in rows), f"Non-pilot participant in {name}")
+        require(all(r["participant_id"] == participant_id for r in rows), f"Mixed participant identities in {name}")
         require(len({r["row_id"] for r in rows}) == len(rows), f"Duplicate {name} revision")
         require(len({r["fact_id"] for r in rows}) == len(rows), f"Duplicate {name} fact in selected graph")
         indices[name] = {r["row_id"]: r for r in rows}
-    require(len(tables["participants"]) == 1, "Exactly one pilot participant is required")
+    for name in ("studies", "series", "annotations"):
+        require(all(r["collection"] == project_id for r in tables[name]), f"Mixed cohorts in {name}")
     studies = {(r["collection"], r["study_instance_uid"]) for r in tables["studies"]}
     series = {(r["collection"], r["series_instance_uid"]): r for r in tables["series"]}
     require(len(series) == len(tables["series"]), "Contradictory/duplicate series keys")
@@ -359,6 +376,8 @@ def read_bundle(root: Path, bundle_id: str) -> dict:
     require(len(matches) == 1, f"Unknown/duplicate published bundle: {bundle_id}")
     bundle = json.loads(matches[0]["bundle_json"])
     require(identity(bundle) == bundle_id, "Published bundle checksum/identity mismatch")
+    require(matches[0]["participant_id"] == bundle["participant_id"],
+            "Gold row/payload patient identities disagree")
     verify_pinned(root, bundle)
     return bundle
 
@@ -376,6 +395,8 @@ def verify_pinned(root: Path, bundle: dict) -> None:
         require([public_row(r) for r in tables[name]] == bundle["records"][name],
                 f"Published bundle content differs from pinned {name} revisions")
     validate_graph(tables)
+    require(tables["participants"][0]["participant_id"] == bundle["participant_id"],
+            "Publication/pinned patient identities disagree")
 
 
 def public_row(row: dict) -> dict:
@@ -386,48 +407,83 @@ def run(metadata_zip: Path, *, output: Path = Path("data/lakehouse_pilot"),
         cohort: Path = Path("cohorts/tcga_lung_multimodal.tsv"),
         manifest: Path = Path("manifests/tcga_lung_multimodal_open.tsv"),
         imaging_manifest: Path = Path("manifests/tcia_tcga_lung_ct_references.tsv"),
-        raw_root: Path = Path("data/raw/gdc"), expected_sha256: str | None = None) -> dict:
+        raw_root: Path = Path("data/raw/gdc"), expected_sha256: str | None = None,
+        participant_id: str = PARTICIPANT) -> dict:
     import pyarrow as pa
     from deltalake.exceptions import DeltaError
 
     output = output.resolve()
     with writer_lock(output):
-        inputs = load_inputs(metadata_zip, cohort, manifest, imaging_manifest, raw_root, expected_sha256)
-        execution = runtime()
-        now = datetime.now(timezone.utc).isoformat()
-        batch_id = str(uuid4())
-        tables = project(inputs, execution, batch_id, now)
-        declared_schemas = schemas()
-        # Validate all rows before any Silver writes; Delta commits are still per table.
-        for name, rows in tables.items():
-            require(all(set(row) <= set(declared_schemas[name].names) for row in rows),
-                    f"Unmapped projected fields: {name}")
-            tables[name] = pa.Table.from_pylist(rows, schema=declared_schemas[name]).to_pylist()
-            require(all(row["row_id"] and row["fact_id"] for row in tables[name]), f"Missing keys: {name}")
-        source_records = bronze(output, inputs["sources"])
-        receipt_path = output / "bronze" / "receipts.jsonl"
+        inputs = load_inputs(metadata_zip, cohort, manifest, imaging_manifest, raw_root, expected_sha256, participant_id)
+        return _publish_loaded(inputs, output)
 
-        def receipt(status: str, **details) -> None:
-            with receipt_path.open("a", encoding="utf-8") as fh:
-                fh.write(canonical({"batch_id": batch_id, "timestamp": now, "status": status,
-                                    "sources": source_records, "execution": execution, **details}) + "\n")
 
-        receipt("validated_inputs")
-        try:
-            return publish(output, tables, declared_schemas, source_records, execution, now, receipt)
-        except (ValueError, OSError, DeltaError, pa.ArrowException) as exc:
-            receipt("failed", error=str(exc))
-            raise
+def publish_inputs(inputs: dict, output: Path, execution_extra: dict | None = None) -> dict:
+    """Publish a validated in-memory patient projection, retaining the same Delta contract."""
+    output = output.resolve()
+    with writer_lock(output):
+        return _publish_loaded(inputs, output, execution_extra)
 
+
+def _publish_loaded(inputs: dict, output: Path, execution_extra: dict | None = None) -> dict:
+    import pyarrow as pa
+    from deltalake.exceptions import DeltaError
+
+    execution = dict(runtime(), **(execution_extra or {}))
+    now = datetime.now(timezone.utc).isoformat()
+    batch_id = str(uuid4())
+    tables = project(inputs, execution, batch_id, now)
+    declared_schemas = schemas()
+    # Validate all rows before any Silver writes; Delta commits are still per table.
+    for name, rows in tables.items():
+        require(all(set(row) <= set(declared_schemas[name].names) for row in rows),
+                f"Unmapped projected fields: {name}")
+        tables[name] = pa.Table.from_pylist(rows, schema=declared_schemas[name]).to_pylist()
+        require(all(row["row_id"] and row["fact_id"] for row in tables[name]), f"Missing keys: {name}")
+    source_records = bronze(output, inputs["sources"])
+    receipt_path = output / "bronze" / "receipts.jsonl"
+
+    def receipt(status: str, **details) -> None:
+        with receipt_path.open("a", encoding="utf-8") as fh:
+            fh.write(canonical({"batch_id": batch_id, "timestamp": now, "status": status,
+                                "sources": source_records, "execution": execution, **details}) + "\n")
+
+    receipt("validated_inputs")
+    try:
+        return publish(output, tables, declared_schemas, source_records, execution, now, receipt)
+    except (ValueError, OSError, DeltaError, pa.ArrowException) as exc:
+        receipt("failed", error=str(exc))
+        raise
 
 def publish(output: Path, tables: dict, declared_schemas: dict, source_records: dict,
             execution: dict, now: str, receipt: Callable[..., None]) -> dict:
+    from deltalake import DeltaTable
+
+    validate_graph(tables)
+    participant_id = tables["participants"][0]["participant_id"]
+    projected_records = {name: [public_row(r) for r in rows] for name, rows in tables.items()}
+    # Another patient's append changes shared table versions, but does not make
+    # this patient's unchanged snapshot new. Reuse its original pinned snapshot.
+    gold_path = output / "gold" / "patient_bundles"
+    if DeltaTable.is_deltatable(str(gold_path)):
+        existing = DeltaTable(str(gold_path)).to_pyarrow_table().to_pylist()
+        for row in sorted(existing, key=lambda r: (r["published_at"], r["bundle_id"])):
+            if row["participant_id"] != participant_id:
+                continue
+            old = json.loads(row["bundle_json"])
+            if (old.get("records") == projected_records and old.get("execution") == execution
+                    and old.get("sources") == source_records
+                    and old.get("projection_version") == MAPPING_VERSION):
+                verified = read_bundle(output, row["bundle_id"])
+                receipt("published", bundle_id=row["bundle_id"], silver=verified["silver"])
+                return {"bundle_id": row["bundle_id"], "output": str(output), "silver": verified["silver"],
+                        "counts": {name: len(rows) for name, rows in verified["records"].items()}}
     silver = {}
     for name in SILVER_TABLES:
         table_version = append_revisions(output / "silver" / name, tables[name], declared_schemas[name], "row_id")
         silver[name] = {"table_version": table_version, "row_ids": [r["row_id"] for r in tables[name]]}
     bundle = {
-        "participant_id": PARTICIPANT, "projection_version": MAPPING_VERSION,
+        "participant_id": participant_id, "projection_version": MAPPING_VERSION,
         "execution": execution, "sources": source_records, "silver": silver,
         "records": {name: [public_row(r) for r in rows] for name, rows in tables.items()},
         "clinical_alignment": "unknown_unaligned", "selection_policy": "all pilot annotations; no preferred variant",
@@ -444,13 +500,38 @@ def publish(output: Path, tables: dict, declared_schemas: dict, source_records: 
     bundle_id = identity(bundle)
     verify_pinned(output, bundle)
     append_revisions(output / "gold" / "patient_bundles", [{
-        "bundle_id": bundle_id, "participant_id": PARTICIPANT, "published_at": now,
+        "bundle_id": bundle_id, "participant_id": participant_id, "published_at": now,
         "bundle_json": canonical(bundle),
     }], declared_schemas["bundles"], "bundle_id")
     verified = read_bundle(output, bundle_id)
     receipt("published", bundle_id=bundle_id, silver=silver)
     return {"bundle_id": bundle_id, "output": str(output), "silver": silver,
             "counts": {name: len(rows) for name, rows in verified["records"].items()}}
+
+
+def run_cohort(metadata_zip: Path, *, output: Path = Path("data/lakehouse_pilot"),
+               cohort: Path = Path("cohorts/tcga_lung_multimodal.tsv"),
+               manifest: Path = Path("manifests/tcga_lung_multimodal_open.tsv"),
+               imaging_manifest: Path = Path("manifests/tcia_tcga_lung_ct_references.tsv"),
+               raw_root: Path = Path("data/raw/gdc"), expected_sha256: str | None = None) -> dict:
+    """Preflight all cohort inputs, then publish serially with per-patient commits.
+
+    Fail before writing when any pinned clinical file is missing/invalid. Storage
+    failures during publication can leave a completed subset; reruns reuse it.
+    """
+    members, _, _ = sample_data.validate_metadata(cohort, manifest, imaging_manifest)
+    patients = sorted({r["participant_id"] for r in members})
+    require(bool(patients), "No patients in pinned cohort")
+    require(len(patients) == len(members), "Duplicate cohort participant")
+    for pid in patients:
+        load_inputs(metadata_zip, cohort, manifest, imaging_manifest, raw_root, expected_sha256, pid)
+    results = []
+    for pid in patients:
+        result = run(metadata_zip, output=output, cohort=cohort, manifest=manifest,
+                     imaging_manifest=imaging_manifest, raw_root=raw_root,
+                     expected_sha256=expected_sha256, participant_id=pid)
+        results.append(dict(participant_id=pid, **result))
+    return {"patients": len(results), "output": str(output.resolve()), "publications": results}
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -462,18 +543,23 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--manifest", type=Path, default=Path("manifests/tcga_lung_multimodal_open.tsv"))
     parser.add_argument("--imaging-manifest", type=Path, default=Path("manifests/tcia_tcga_lung_ct_references.tsv"))
     parser.add_argument("--raw-root", type=Path, default=Path("data/raw/gdc"))
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--participant", default=PARTICIPANT, help="Patient in the pinned cohort")
+    selection.add_argument("--all-patients", action="store_true", help="Publish all pinned cohort patients")
     args = parser.parse_args(argv)
     try:
         import pyarrow as pa
         from deltalake.exceptions import DeltaError
 
-        result = run(args.metadata_zip, output=args.output, cohort=args.cohort, manifest=args.manifest,
-                     imaging_manifest=args.imaging_manifest, raw_root=args.raw_root,
-                     expected_sha256=args.metadata_sha256)
+        kwargs = dict(output=args.output, cohort=args.cohort, manifest=args.manifest,
+                      imaging_manifest=args.imaging_manifest, raw_root=args.raw_root,
+                      expected_sha256=args.metadata_sha256)
+        result = (run_cohort(args.metadata_zip, **kwargs) if args.all_patients else
+                  run(args.metadata_zip, participant_id=args.participant, **kwargs))
     except ImportError as exc:
         parser.exit(1, f"ERROR: {exc}. Install the optional prototype extra: python -m pip install -e \".[prototype]\"\n")
     except (ValueError, OSError, KeyError, TypeError, ET.ParseError, zipfile.BadZipFile) as exc:
-        parser.exit(1, f"ERROR: Pilot not completed: {exc}. No successful publication receipt was written for this run.\n")
+        parser.exit(1, f"ERROR: Publication stopped: {exc}. Earlier patient publications may have completed; rerunning unchanged inputs reuses them.\n")
     except (DeltaError, pa.ArrowException) as exc:
         parser.exit(1, f"ERROR: Delta/Arrow publication failed: {exc}. Prior published bundles remain pinned; "
                     "resolve the storage/schema error before retrying.\n")

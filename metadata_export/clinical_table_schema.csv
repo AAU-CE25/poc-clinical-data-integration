@@ -1,0 +1,31 @@
+table,column,pandas_inferred_dtype,non_null_count,missing_count,note
+patient_anatomy.csv,cohort_id,object,585,0,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_anatomy.csv,patient_id,object,585,0,Patient join identifier; use with cohort_id when integrating multiple cohorts.
+patient_anatomy.csv,diagnosis_id,object,522,63,Selected source diagnosis identifier; nullable.
+patient_anatomy.csv,laterality,object,511,74,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_anatomy.csv,tissue_or_organ_of_origin,object,522,63,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_anatomy.csv,lobe_key,object,498,87,"Mapped diagnosis-context region, not current tumour location."
+patient_anatomy.csv,location_status,object,585,0,Status of diagnosis-region mapping.
+patient_anatomy.csv,source_row_count,int64,585,0,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_anatomy.csv,distinct_location_pairs,int64,585,0,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_anatomy.csv,source_location_values,object,585,0,Recorded source-location evidence stored as a serialized value.
+patient_anatomy.csv,source_file,object,585,0,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_anatomy.csv,temporal_context,object,585,0,Diagnosis anatomy is undated context and is not filtered by the replay slider.
+patient_baseline.csv,patient_id,object,585,0,Patient join identifier; use with cohort_id when integrating multiple cohorts.
+patient_baseline.csv,index_date,object,522,63,"Source time-reference label (e.g. Diagnosis), not a calendar date."
+patient_baseline.csv,age,float64,503,82,Prepared age value; verify upstream transformation and unit before model ingestion.
+patient_baseline.csv,sex,object,522,63,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_baseline.csv,diagnosis_id,object,522,63,Selected source diagnosis identifier; nullable.
+patient_baseline.csv,primary_diagnosis,object,522,63,Prepared table field; see source table and upstream preparation for its detailed definition.
+patient_baseline.csv,stage,object,514,71,Recorded diagnosis stage; not automatically updated by follow-up observations.
+patient_baseline.csv,has_primary_diagnosis,bool,585,0,Prepared flag indicating primary diagnosis availability.
+patient_baseline.csv,complete_baseline_fields,bool,585,0,Prepared completeness flag; not proof of clinical validity.
+patient_split.csv,patient_id,object,499,0,Patient join identifier; use with cohort_id when integrating multiple cohorts.
+patient_split.csv,split,object,499,0,Existing train/validation/test assignment; covers a subset of the 585 display patients.
+patient_timeline.csv,patient_id,object,2461,0,Patient join identifier; use with cohort_id when integrating multiple cohorts.
+patient_timeline.csv,follow_up_id,object,2461,0,Source follow-up identifier; retain for provenance. A patient can have multiple records on a day.
+patient_timeline.csv,day,float64,1654,807,Prepared follow-up day relative to the configured recorded-diagnosis reference; nullable.
+patient_timeline.csv,disease_response,object,1220,1241,Recorded response; TF-Tumor Free and WT-With Tumor drive the current replay. Missing response does not overwrite the last state.
+patient_timeline.csv,missing_time,bool,2461,0,Prepared flag for an observation without a usable recorded time.
+patient_timeline.csv,negative_time,bool,2461,0,Prepared flag for a negative relative time.
+patient_timeline.csv,response_conflict,bool,2461,0,Prepared conflict flag; the viewer does not silently resolve conflicting latest states.

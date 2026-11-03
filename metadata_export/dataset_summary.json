@@ -1,0 +1,97 @@
+{
+  "export_date": "2026-10-29",
+  "scope": "Metadata from the locally regenerated, validated visualisation handoff using the supplied clinical tables and two uploaded SEG batches. Not an export of a live database or connected prediction model.",
+  "cohorts": [
+    "TCGA-LUAD"
+  ],
+  "clinical_files": [
+    {
+      "file": "data/luad/patient_anatomy.csv",
+      "rows": 585,
+      "unique_patients": 585,
+      "sha256": "07102cc7651890f9649fa7f94b137173c8ef132d57834ecd7d67366831357418",
+      "columns": [
+        "cohort_id",
+        "patient_id",
+        "diagnosis_id",
+        "laterality",
+        "tissue_or_organ_of_origin",
+        "lobe_key",
+        "location_status",
+        "source_row_count",
+        "distinct_location_pairs",
+        "source_location_values",
+        "source_file",
+        "temporal_context"
+      ]
+    },
+    {
+      "file": "data/luad/patient_baseline.csv",
+      "rows": 585,
+      "unique_patients": 585,
+      "sha256": "99b50dafd3af10df729c004bd3012a0e1ff937f1e9a15e6b87f4a91d315ad06b",
+      "columns": [
+        "patient_id",
+        "index_date",
+        "age",
+        "sex",
+        "diagnosis_id",
+        "primary_diagnosis",
+        "stage",
+        "has_primary_diagnosis",
+        "complete_baseline_fields"
+      ]
+    },
+    {
+      "file": "data/luad/patient_split.csv",
+      "rows": 499,
+      "unique_patients": 499,
+      "sha256": "a8e318845797c3edd181ee709279b04f231a8a4374824bf6dbd327e0853a1ca2",
+      "columns": [
+        "patient_id",
+        "split"
+      ]
+    },
+    {
+      "file": "data/luad/patient_timeline.csv",
+      "rows": 2461,
+      "unique_patients": 521,
+      "sha256": "37e6ceb242ff7bb94c3cfb293d937e6c5b2fb740b18a87f248601a00c18d968e",
+      "columns": [
+        "patient_id",
+        "follow_up_id",
+        "day",
+        "disease_response",
+        "missing_time",
+        "negative_time",
+        "response_conflict"
+      ]
+    }
+  ],
+  "clinical_provenance": {
+    "prepared_tables": "Recovered from the existing project checkpoint; unchanged by the visualisation handoff.",
+    "recorded_raw_archive": "clinical.project-tcga-luad.2026-10-02.tar.gz",
+    "raw_archive_included": false,
+    "baseline_and_timeline_transformation_code_included": false
+  },
+  "imaging": {
+    "source": "IDC segmentations selected for matching TCGA patient IDs",
+    "annotation_objects": 36,
+    "patients": 22,
+    "studies": 28,
+    "groups": {
+      "fdg": {
+        "objects": 20,
+        "patients": 18
+      },
+      "nodules": {
+        "objects": 16,
+        "patients": 10
+      }
+    },
+    "all_scan_clinical_days_unaligned": true,
+    "raw_ct_pet_included": false,
+    "dicom_and_mesh_bytes_included": false
+  },
+  "model_outputs_included": false
+}

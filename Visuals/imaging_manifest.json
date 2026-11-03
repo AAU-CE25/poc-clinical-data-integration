@@ -1,0 +1,3513 @@
+{
+  "schema_version": 1,
+  "studies": [
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z059",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.140874249667606094466647365834",
+      "study_date": "19860816",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2254793.1720642113.610777",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2254793.1720642113.610778",
+      "series_description": "AIMI lung and nodule radiologist 1 corrected segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.287185409935619691260616898330",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.129438782030097546251005522458"
+      ],
+      "annotation_type": "Source segmentation (SEMIAUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.7421875,
+        0.7421875,
+        10.0
+      ],
+      "source_seg": "data/imaging_generated/f1cfac0281fad4ceeee5474c5da9a489c0bcd3fae4ede0f7456c4fa3d81f7ecd/source_seg.dcm",
+      "preparation_fingerprint": "f1cfac0281fad4ceeee5474c5da9a489c0bcd3fae4ede0f7456c4fa3d81f7ecd",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "SEMIAUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1442558
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "SEMIAUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1702
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          31,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.7421875,
+          0.7421875,
+          10.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -199.628906,
+          29.6289062,
+          -57.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.7421875
+          ],
+          [
+            0.0,
+            -0.7421875,
+            0.0
+          ],
+          [
+            -10.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/f1cfac0281fad4ceeee5474c5da9a489c0bcd3fae4ede0f7456c4fa3d81f7ecd/lung.stl",
+      "nodule_mesh": "data/imaging_generated/f1cfac0281fad4ceeee5474c5da9a489c0bcd3fae4ede0f7456c4fa3d81f7ecd/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "0150bfa9620ff0eb367c75e1fde54e055cd723c8350ae048745909b520a553b3",
+        "lung.stl": "a8cb0442068a7c98adff557c55f068d68722dfeda80690a2bdcd32cc3092d3e1",
+        "nodule.stl": "b0123a1362909d020c58e1df5400bf7a5261d5d30bf305997f1c45791707c5d7"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z059",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.307068246385541632982966013004",
+      "study_date": "19860816",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2157333.1720640248.52037",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2157333.1720640248.52038",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.287185409935619691260616898330",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.290917407640793598352855735724"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.7421875,
+        0.7421875,
+        10.0
+      ],
+      "source_seg": "data/imaging_generated/e4a1caabd4e4e0c265021e1b02641cba68db9c425d925a35ac6b45791f88af75/source_seg.dcm",
+      "preparation_fingerprint": "e4a1caabd4e4e0c265021e1b02641cba68db9c425d925a35ac6b45791f88af75",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1442870
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1676
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          31,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.7421875,
+          0.7421875,
+          10.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -199.628906,
+          29.6289062,
+          -57.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.7421875
+          ],
+          [
+            0.0,
+            -0.7421875,
+            0.0
+          ],
+          [
+            -10.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/e4a1caabd4e4e0c265021e1b02641cba68db9c425d925a35ac6b45791f88af75/lung.stl",
+      "nodule_mesh": "data/imaging_generated/e4a1caabd4e4e0c265021e1b02641cba68db9c425d925a35ac6b45791f88af75/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "0b96f51e44f12b4005c8be02bb78a60811b1eb063f22c1822021898672fa4f40",
+        "lung.stl": "55e9c80ffd5e2fbab85ba65ef18dbb990e2029248444e33e525d4aa1b8416a67",
+        "nodule.stl": "3adeb874659f517678c627c8a8c846ea58a33733488e840b62ed6ddfb55c6605"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z059",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.140874249667606094466647365834",
+      "study_date": "19860816",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2254957.1720642114.171260",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2254957.1720642114.171261",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.287185409935619691260616898330",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.129438782030097546251005522458"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.7421875,
+        0.7421875,
+        10.0
+      ],
+      "source_seg": "data/imaging_generated/45321424139b8760d70abde84617d6405568424e9080c812ddc05182329abb06/source_seg.dcm",
+      "preparation_fingerprint": "45321424139b8760d70abde84617d6405568424e9080c812ddc05182329abb06",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1442870
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1676
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          31,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.7421875,
+          0.7421875,
+          10.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -199.628906,
+          29.6289062,
+          -57.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.7421875
+          ],
+          [
+            0.0,
+            -0.7421875,
+            0.0
+          ],
+          [
+            -10.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/45321424139b8760d70abde84617d6405568424e9080c812ddc05182329abb06/lung.stl",
+      "nodule_mesh": "data/imaging_generated/45321424139b8760d70abde84617d6405568424e9080c812ddc05182329abb06/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "b0d963215f01d639cc3258218a859ffe6c574c17c6033811165d256f4dbba762",
+        "lung.stl": "55e9c80ffd5e2fbab85ba65ef18dbb990e2029248444e33e525d4aa1b8416a67",
+        "nodule.stl": "3adeb874659f517678c627c8a8c846ea58a33733488e840b62ed6ddfb55c6605"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z059",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.140874249667606094466647365834",
+      "study_date": "19860816",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2879906.1720648852.953707",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2879906.1720648852.953708",
+      "series_description": "AIMI lung and nodule radiologist 2 corrected segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.287185409935619691260616898330",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.129438782030097546251005522458"
+      ],
+      "annotation_type": "Source segmentation (SEMIAUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.7421875,
+        0.7421875,
+        10.0
+      ],
+      "source_seg": "data/imaging_generated/25f81a68bf18fc13b94fe487f660b29293e8d1dc4550420b8ff63d1c0a35a92d/source_seg.dcm",
+      "preparation_fingerprint": "25f81a68bf18fc13b94fe487f660b29293e8d1dc4550420b8ff63d1c0a35a92d",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "SEMIAUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1442870
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "SEMIAUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1676
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          31,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.7421875,
+          0.7421875,
+          10.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -199.628906,
+          29.6289062,
+          -57.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.7421875
+          ],
+          [
+            0.0,
+            -0.7421875,
+            0.0
+          ],
+          [
+            -10.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/25f81a68bf18fc13b94fe487f660b29293e8d1dc4550420b8ff63d1c0a35a92d/lung.stl",
+      "nodule_mesh": "data/imaging_generated/25f81a68bf18fc13b94fe487f660b29293e8d1dc4550420b8ff63d1c0a35a92d/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "ef2c36f6ab41e5e3295c9c92324f16792d17f1d7485518bf8e7ffc4293f566d4",
+        "lung.stl": "55e9c80ffd5e2fbab85ba65ef18dbb990e2029248444e33e525d4aa1b8416a67",
+        "nodule.stl": "3adeb874659f517678c627c8a8c846ea58a33733488e840b62ed6ddfb55c6605"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z060",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.529739227917489599754224859298",
+      "study_date": "19861207",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2157641.1720640250.191147",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2157641.1720640250.191148",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.318479759907126338279459227464",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.143429533155031372138327278540"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.5859375,
+        0.5859375,
+        5.0
+      ],
+      "source_seg": "data/imaging_generated/5d26ce50b01a5a2091b6713ce9f247b2f2011ddb78a0831b7e320a5d61552f10/source_seg.dcm",
+      "preparation_fingerprint": "5d26ce50b01a5a2091b6713ce9f247b2f2011ddb78a0831b7e320a5d61552f10",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 2502095
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 12280
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          55,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.5859375,
+          0.5859375,
+          5.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -155.707031,
+          18.7070312,
+          -52.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.5859375
+          ],
+          [
+            0.0,
+            -0.5859375,
+            0.0
+          ],
+          [
+            -5.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/5d26ce50b01a5a2091b6713ce9f247b2f2011ddb78a0831b7e320a5d61552f10/lung.stl",
+      "nodule_mesh": "data/imaging_generated/5d26ce50b01a5a2091b6713ce9f247b2f2011ddb78a0831b7e320a5d61552f10/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "34815658ef2e6fb8b23c5570b98e56efa1d1bdd5fcecfdbe304fb5d8935f856b",
+        "lung.stl": "e50441dec0a1c849a5a3a484257def2ca8c5ccd316407323e7f83133e7fc55d0",
+        "nodule.stl": "cef65928a175f05e0ee6e7220c10f45eff1cbdbd2e1868497789d21e3530a93e"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z061",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.107817027024140337706726163870",
+      "study_date": "19870122",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2157925.1720640252.637124",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2157925.1720640252.637125",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.256861460119069659232074672380",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.169468155099579176978422064238"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.6425781,
+        0.6425781,
+        5.0
+      ],
+      "source_seg": "data/imaging_generated/3a3ab936577e5dbb5d9e7e071c754c63f770f2709004f7942581faec27618ede/source_seg.dcm",
+      "preparation_fingerprint": "3a3ab936577e5dbb5d9e7e071c754c63f770f2709004f7942581faec27618ede",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 2317655
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 171
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          56,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.6425781,
+          0.6425781,
+          5.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -154.178711,
+          31.1787109,
+          -38.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.6425781
+          ],
+          [
+            0.0,
+            -0.6425781,
+            0.0
+          ],
+          [
+            -5.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/3a3ab936577e5dbb5d9e7e071c754c63f770f2709004f7942581faec27618ede/lung.stl",
+      "nodule_mesh": "data/imaging_generated/3a3ab936577e5dbb5d9e7e071c754c63f770f2709004f7942581faec27618ede/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "6cb9eb9e37e46db57f32e77f0bad4fefa9c6437fa5cd56709d6d0b2b0e1299ce",
+        "lung.stl": "d3e9249e03a27a75871152e22f56746e00941506d1bf2a94bad2e51e235c230a",
+        "nodule.stl": "c1e1966c99d6d954604725dc0b34e97e5a624590a349be4e1564782f8945b380"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-5066",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.266310709915640990088215334759",
+      "study_date": "20000922",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2159823.1720640279.502763",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2159823.1720640279.502764",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.195079013227476657591976964956",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.435504452647271747406780882167"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        1.367188,
+        1.367188,
+        3.269997
+      ],
+      "source_seg": "data/imaging_generated/8a0803a1fc92afbc7981c3c39ca09ff720bab26c5b359762909f94e14902e560/source_seg.dcm",
+      "preparation_fingerprint": "8a0803a1fc92afbc7981c3c39ca09ff720bab26c5b359762909f94e14902e560",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1086677
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1147
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          114,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          1.367188,
+          1.367188,
+          3.269997
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -350.0,
+          348.633057,
+          -275.509796
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            1.367188
+          ],
+          [
+            0.0,
+            -1.367188,
+            0.0
+          ],
+          [
+            -3.269997,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/8a0803a1fc92afbc7981c3c39ca09ff720bab26c5b359762909f94e14902e560/lung.stl",
+      "nodule_mesh": "data/imaging_generated/8a0803a1fc92afbc7981c3c39ca09ff720bab26c5b359762909f94e14902e560/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "449e03023acbb466c651b4e6adc1ea80cfd02988e30ae6c67e4e1ca94882ab0e",
+        "lung.stl": "299233842bf5f29ca5c43bf2b05e23321ebc606cf5edc58b7a8a264d55a057f5",
+        "nodule.stl": "3483837d72ffec7a96c461932ecc7aae10ef0988f27a7907ce478a0ee7403bea"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-5072",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.288546507090256430792536709588",
+      "study_date": "20000211",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2162402.1720640331.344904",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2162402.1720640331.344905",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.335436026033795321392127374176",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.138126480457862075495863975412"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.78125,
+        0.78125,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/58d0f0c4128c1501a606570d363a47ee7f1f2248521b10d6e72e18eff396a8e3/source_seg.dcm",
+      "preparation_fingerprint": "58d0f0c4128c1501a606570d363a47ee7f1f2248521b10d6e72e18eff396a8e3",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 2437616
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 4287
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          90,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.78125,
+          0.78125,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -198.100006,
+          199.21875,
+          -267.5
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.78125
+          ],
+          [
+            0.0,
+            -0.78125,
+            0.0
+          ],
+          [
+            -2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/58d0f0c4128c1501a606570d363a47ee7f1f2248521b10d6e72e18eff396a8e3/lung.stl",
+      "nodule_mesh": "data/imaging_generated/58d0f0c4128c1501a606570d363a47ee7f1f2248521b10d6e72e18eff396a8e3/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "20563a0961b52c684d760e1b0f41b081e1bfc635360378cf1290d3d17078a55a",
+        "lung.stl": "65e3b6905f63e48ddf058f16a39b160a6018823e77ae409f52064bb768b2826a",
+        "nodule.stl": "9b4b4cb0c125aacaeceb4aa19efad2102e0ec3337e0961be9fa486a4a282d076"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-5072",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.583820547490466057447627106523",
+      "study_date": "20000419",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2164486.1720640380.670732",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2164486.1720640380.670733",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.309135626382302305093489074618",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.379381983062361120381828578254"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.773438,
+        0.773438,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/bb745b6f6ad074a132814127dd4d159deec20f00a7f595621cd9dd6292720cd9/source_seg.dcm",
+      "preparation_fingerprint": "bb745b6f6ad074a132814127dd4d159deec20f00a7f595621cd9dd6292720cd9",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 2504436
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 5733
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          96,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.773438,
+          0.773438,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -198.0,
+          197.226807,
+          -242.5
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.773438
+          ],
+          [
+            0.0,
+            -0.773438,
+            0.0
+          ],
+          [
+            -2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/bb745b6f6ad074a132814127dd4d159deec20f00a7f595621cd9dd6292720cd9/lung.stl",
+      "nodule_mesh": "data/imaging_generated/bb745b6f6ad074a132814127dd4d159deec20f00a7f595621cd9dd6292720cd9/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "6cc8f6a0255c28a2d262e9d2e6002e04c86458f1dda66c12ec736ef6aafce92a",
+        "lung.stl": "d63cb163b81bfd855cf89683e6a47f04e505cdbff6a143f01b3721f26fdca4c3",
+        "nodule.stl": "c0f87e55eea083162a7c44cc0255e8375c7c0f1c747ff6bbf47fdd3918c406d0"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-6594",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.319445125462676316931787230050",
+      "study_date": "20000102",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2165088.1720640391.832936",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2165088.1720640391.832937",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.706317273627551495942783125918",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.474856310072238036275779300360"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.644531,
+        0.644531,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/80a4fde359b581479268118c17bfc673d4f83e13a2b93dd3bac047692cc6b3bc/source_seg.dcm",
+      "preparation_fingerprint": "80a4fde359b581479268118c17bfc673d4f83e13a2b93dd3bac047692cc6b3bc",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 3431625
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 3013
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          96,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.644531,
+          0.644531,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -170.100006,
+          164.355347,
+          -62.5
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.644531
+          ],
+          [
+            0.0,
+            -0.644531,
+            0.0
+          ],
+          [
+            -2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/80a4fde359b581479268118c17bfc673d4f83e13a2b93dd3bac047692cc6b3bc/lung.stl",
+      "nodule_mesh": "data/imaging_generated/80a4fde359b581479268118c17bfc673d4f83e13a2b93dd3bac047692cc6b3bc/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "7853a2485339f89aabe96d023f105d9ee36bd2f92baf8816d785f058a66a3a70",
+        "lung.stl": "9a7593979d9ff2445b1ed76788916d41aae113159a1be06852b45955c7ad1f3c",
+        "nodule.stl": "dbb581d9b00aa92369930da5682839467cda36378272ff80aca0a9072a247a47"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-6595",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.175167571598823717416844320294",
+      "study_date": "20000817",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2166876.1720640436.149856",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2166876.1720640436.149857",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.124125736646265156322160005374",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.244032528881718166287654042245"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.976562,
+        0.976562,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/0e8ad3bdb8d6e587a8a1e3c0b4cf0b33a6c89d9b1819b61b5bdd82b4192ba4e8/source_seg.dcm",
+      "preparation_fingerprint": "0e8ad3bdb8d6e587a8a1e3c0b4cf0b33a6c89d9b1819b61b5bdd82b4192ba4e8",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 869316
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 2671
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          63,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.976562,
+          0.976562,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -250.0,
+          249.023193,
+          -245.430038
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.976562
+          ],
+          [
+            0.0,
+            -0.976562,
+            0.0
+          ],
+          [
+            -3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/0e8ad3bdb8d6e587a8a1e3c0b4cf0b33a6c89d9b1819b61b5bdd82b4192ba4e8/lung.stl",
+      "nodule_mesh": "data/imaging_generated/0e8ad3bdb8d6e587a8a1e3c0b4cf0b33a6c89d9b1819b61b5bdd82b4192ba4e8/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "1fa4ad4e5c23243da36806c2579657924b0e22fc82534a59bcbda02873ca251f",
+        "lung.stl": "800362df1402d38c500dd6fe3bc2e65c77e67ca20473b2423aa1680dfa40f60c",
+        "nodule.stl": "e93ca498cc32f6aed7ce2083e38a8db22fb133e822e690295295f361476e88c8"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-8459",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.167589642708663774924310878392",
+      "study_date": "20030117",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2167747.1720640447.453317",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2167747.1720640447.453318",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.327172597082480232200425846622",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.141465239416183660964280850861"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.703125,
+        0.703125,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/ea8cf5ac73b73c04ff42d18391b01eae73e8c6df72dfcb55afb854e2efc03dea/source_seg.dcm",
+      "preparation_fingerprint": "ea8cf5ac73b73c04ff42d18391b01eae73e8c6df72dfcb55afb854e2efc03dea",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1420453
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          81,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.703125,
+          0.703125,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          179.296875,
+          217.300003,
+          -60.5
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            -0.703125,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0,
+            -0.703125
+          ],
+          [
+            -2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/ea8cf5ac73b73c04ff42d18391b01eae73e8c6df72dfcb55afb854e2efc03dea/lung.stl",
+      "sha256": {
+        "source_seg.dcm": "1e4895000e1cf89d55489967ceadc2e046ceea2b658e759a35008ce28cd4b0d8",
+        "lung.stl": "4e1cd6d4ce3e5efe526dcd81bb3bcbf1c960b427982b4bd47494140671c384eb"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-8460",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.215104233460578471100485043183",
+      "study_date": "20030222",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2256003.1720642122.573599",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2256003.1720642122.573600",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.126508039168383038268454612515",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.145875295686048887165918179933"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.677734,
+        0.677734,
+        3.270004
+      ],
+      "source_seg": "data/imaging_generated/07b86e29b3a33a582209f0f1b7e50c139ab82bf46be383308448422da54bb85c/source_seg.dcm",
+      "preparation_fingerprint": "07b86e29b3a33a582209f0f1b7e50c139ab82bf46be383308448422da54bb85c",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1573802
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 2486
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          72,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.677734,
+          0.677734,
+          3.270004
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -171.300003,
+          188.822083,
+          -265.740051
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.677734
+          ],
+          [
+            0.0,
+            -0.677734,
+            0.0
+          ],
+          [
+            -3.270004,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/07b86e29b3a33a582209f0f1b7e50c139ab82bf46be383308448422da54bb85c/lung.stl",
+      "nodule_mesh": "data/imaging_generated/07b86e29b3a33a582209f0f1b7e50c139ab82bf46be383308448422da54bb85c/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "263b1d7a3af8b2d9676f959bb38969259a08639c76ea6bb97c5dbb95f36d4776",
+        "lung.stl": "45c21022ab95ca97b88fc1611f33fc4f4eec82fb74772d2e23a3046d91e5b0c3",
+        "nodule.stl": "3467b0093a10f97ba9f0c196917badc37f5a79045ee3071f429476803956d3a8"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-8460",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.215104233460578471100485043183",
+      "study_date": "20030222",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2880718.1720648856.587329",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2880718.1720648856.587330",
+      "series_description": "AIMI lung and nodule radiologist 2 corrected segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.126508039168383038268454612515",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.145875295686048887165918179933"
+      ],
+      "annotation_type": "Source segmentation (SEMIAUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.677734,
+        0.677734,
+        3.270004
+      ],
+      "source_seg": "data/imaging_generated/50672ec2765fc941b252475b730f2b58f7b382b63dfc113c0f8f07675bd6d04f/source_seg.dcm",
+      "preparation_fingerprint": "50672ec2765fc941b252475b730f2b58f7b382b63dfc113c0f8f07675bd6d04f",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "SEMIAUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1573802
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "SEMIAUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 2486
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          72,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.677734,
+          0.677734,
+          3.270004
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -171.300003,
+          188.822083,
+          -265.740051
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.677734
+          ],
+          [
+            0.0,
+            -0.677734,
+            0.0
+          ],
+          [
+            -3.270004,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/50672ec2765fc941b252475b730f2b58f7b382b63dfc113c0f8f07675bd6d04f/lung.stl",
+      "nodule_mesh": "data/imaging_generated/50672ec2765fc941b252475b730f2b58f7b382b63dfc113c0f8f07675bd6d04f/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "756bf50238ad9916e30a07f46c70a4d11cda0aabc583b158e6d09864368b3da0",
+        "lung.stl": "45c21022ab95ca97b88fc1611f33fc4f4eec82fb74772d2e23a3046d91e5b0c3",
+        "nodule.stl": "3467b0093a10f97ba9f0c196917badc37f5a79045ee3071f429476803956d3a8"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-8460",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.215104233460578471100485043183",
+      "study_date": "20030222",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2168954.1720640472.225401",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2168954.1720640472.225402",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.126508039168383038268454612515",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.217367240046972683989491086440"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.662109,
+        0.662109,
+        1.0
+      ],
+      "source_seg": "data/imaging_generated/cfebc81dda6d0c7575f939fdf14ee8d9bdf80b21526d09f6c3ddcaef0e218edb/source_seg.dcm",
+      "preparation_fingerprint": "cfebc81dda6d0c7575f939fdf14ee8d9bdf80b21526d09f6c3ddcaef0e218edb",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 5337444
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 8220
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          232,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.662109,
+          0.662109,
+          1.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -159.899994,
+          179.537704,
+          -266.25
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.662109
+          ],
+          [
+            0.0,
+            -0.662109,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/cfebc81dda6d0c7575f939fdf14ee8d9bdf80b21526d09f6c3ddcaef0e218edb/lung.stl",
+      "nodule_mesh": "data/imaging_generated/cfebc81dda6d0c7575f939fdf14ee8d9bdf80b21526d09f6c3ddcaef0e218edb/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "cc2eb6aabb3fde75353491d495a46bce5088fd056f14b797589cf55d9e01cf0e",
+        "lung.stl": "1a345865328581d83b2c7233fe6265b30c764a3b3aba850567d6cbca91a5081b",
+        "nodule.stl": "073ea7680360e2653423f63206fc35ebce396282643c7a7ce07e89280aa2589e"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-J2-8192",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.308541043873430913533497640006",
+      "study_date": "20050402",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2169629.1720640487.680788",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2169629.1720640487.680789",
+      "series_description": "AIMI lung and nodule AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.458238763859736040068620924084",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.3983.9002.160354988389239141023203866626"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        0.808594,
+        0.808594,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/e87087e2e563166cd723f7bceb1ae64ab0d553c7678790fb97c55df92c54d264/source_seg.dcm",
+      "preparation_fingerprint": "e87087e2e563166cd723f7bceb1ae64ab0d553c7678790fb97c55df92c54d264",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 1975049
+          },
+          {
+            "number": 2,
+            "label": "Nodule",
+            "role": "nodule",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-CT",
+            "positive_voxels": 59
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "available"
+        },
+        "grid_shape": [
+          98,
+          512,
+          512
+        ],
+        "spacing_mm": [
+          0.808594,
+          0.808594,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -218.100006,
+          206.191528,
+          -15.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            0.808594
+          ],
+          [
+            0.0,
+            -0.808594,
+            0.0
+          ],
+          [
+            -2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "available"
+      },
+      "lung_mesh": "data/imaging_generated/e87087e2e563166cd723f7bceb1ae64ab0d553c7678790fb97c55df92c54d264/lung.stl",
+      "nodule_mesh": "data/imaging_generated/e87087e2e563166cd723f7bceb1ae64ab0d553c7678790fb97c55df92c54d264/nodule.stl",
+      "sha256": {
+        "source_seg.dcm": "fab782f8883035e29ca881506c48e3a68f990ea76bf75a8ce40d8f3fffb86b6a",
+        "lung.stl": "0ee06633ed0e4c9fb285e8165d2a47d49ccba1d9a6e9cb4d0445a850393c693e",
+        "nodule.stl": "3b8752a529635aa338c3ebbb80040af906593103be64f35e8bfe1ab6943b5512"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z050",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.469638876293072918369121627097",
+      "study_date": "19851123",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2894684.1720648972.559565",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2894684.1720648972.559566",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.149953607928403586485064782864",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.268952063329898140196490144674"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.148409,
+        5.148409,
+        3.375
+      ],
+      "source_seg": "data/imaging_generated/47f352a010af8ab46d855edd8faa24102cbec4ae6ddd0c17a5286c0dcf791c1b/source_seg.dcm",
+      "preparation_fingerprint": "47f352a010af8ab46d855edd8faa24102cbec4ae6ddd0c17a5286c0dcf791c1b",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 45457
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 389
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          165,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.148409,
+          5.148409,
+          3.375
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -328.799713,
+          -481.351257,
+          -1096.88
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.148409
+          ],
+          [
+            0.0,
+            5.148409,
+            0.0
+          ],
+          [
+            3.375,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/47f352a010af8ab46d855edd8faa24102cbec4ae6ddd0c17a5286c0dcf791c1b/lung.stl",
+      "tumour_mesh": "data/imaging_generated/47f352a010af8ab46d855edd8faa24102cbec4ae6ddd0c17a5286c0dcf791c1b/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "222ea83b38eb25d0d6fd57a10560fd6334de14cbc867854f2e194a660341704b",
+        "lung.stl": "4026e3fbf689b55314a3363a89a1bfc184abf81d34273928367b2786947c3974",
+        "tumour.stl": "a5e0f711052c7b365c1ac5b481dc0bef9d8915b8e866ec3a679f3038050d3c5e"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z053",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.271808960320077551697919992033",
+      "study_date": "19860919",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2894918.1720648977.577420",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2894918.1720648977.577421",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.312068301106160236374024247731",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.329793444034925460865246705358"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/35b4b30d89da17a387571a260335ca15546b6365d1ffcb6ee57ed64a76d5cb0f/source_seg.dcm",
+      "preparation_fingerprint": "35b4b30d89da17a387571a260335ca15546b6365d1ffcb6ee57ed64a76d5cb0f",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 65283
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 764
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          170,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.2034,
+          -505.67807,
+          -844.5
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/35b4b30d89da17a387571a260335ca15546b6365d1ffcb6ee57ed64a76d5cb0f/lung.stl",
+      "tumour_mesh": "data/imaging_generated/35b4b30d89da17a387571a260335ca15546b6365d1ffcb6ee57ed64a76d5cb0f/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "e14df986f57dc48e3164340544f62ce0efbc9b846c50e5c85b3df7bf39bd5144",
+        "lung.stl": "e3db034dc838a10ea8944bc3d3569115f8aa8bf5fd7eda2116ccaf60ef0f4c35",
+        "tumour.stl": "584062573a64fd7ab016ed6e2b439f47b18ff462becb4e3aca93ed9002433128"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z060",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.292919645190710972936738843168",
+      "study_date": "19861231",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2895214.1720648981.96381",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2895214.1720648981.96382",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.207352474166646045666448465535",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.184090432410112475082865806512"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        3.375
+      ],
+      "source_seg": "data/imaging_generated/42c00a4b7afee7bc4ffd5ff58ef3594c1f0401eb87638dc60605cc859a557725/source_seg.dcm",
+      "preparation_fingerprint": "42c00a4b7afee7bc4ffd5ff58ef3594c1f0401eb87638dc60605cc859a557725",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 27693
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 1159
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          68,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          3.375
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.2034,
+          -515.67804,
+          -597.22699
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            3.375,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/42c00a4b7afee7bc4ffd5ff58ef3594c1f0401eb87638dc60605cc859a557725/lung.stl",
+      "tumour_mesh": "data/imaging_generated/42c00a4b7afee7bc4ffd5ff58ef3594c1f0401eb87638dc60605cc859a557725/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "447efe1e104f44389da7d1494b6de5a4b318daa565b7daa6e31bbaf20e0642a9",
+        "lung.stl": "c6f89c2a51139cbdb761eba7b8f932f769318f60b96004655195521bb494d2bd",
+        "tumour.stl": "889b291c28d33d7de8773e9f6b373b3264b0707d69ae658d8d63f94b01ec92ce"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z060",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.181465797007333800185507110323",
+      "study_date": "19870502",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2895519.1720648985.547450",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2895519.1720648985.547451",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.129272343332400006140430442354",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.288362362800776037620206512011"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/4410ce7bc8fabbff9c3ac3984f45c599b06fdc81d0791c389048353f6aba2b3a/source_seg.dcm",
+      "preparation_fingerprint": "4410ce7bc8fabbff9c3ac3984f45c599b06fdc81d0791c389048353f6aba2b3a",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 35947
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 568
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          88,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.293213,
+          -529.555481,
+          -1455.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/4410ce7bc8fabbff9c3ac3984f45c599b06fdc81d0791c389048353f6aba2b3a/lung.stl",
+      "tumour_mesh": "data/imaging_generated/4410ce7bc8fabbff9c3ac3984f45c599b06fdc81d0791c389048353f6aba2b3a/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "ebc6f0c43dceaaae265f240503d32d0cc9d585863417af9f022906053db5129c",
+        "lung.stl": "c552cd2316a6e0ff833e2ba07280c3ba6d8703aaa74798ac3cf2762a8c03b061",
+        "tumour.stl": "63b97bb5bd51d19a3de39595da003e11f07313414b7a9b73e9baa3eca3fd2d0b"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-17-Z062",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.227700274560223157892529174127",
+      "study_date": "19870110",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2896386.1720648990.630569",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2896386.1720648990.630570",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.7777.9002.275754162191735910000348710600",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.7777.9002.118495507394782965972315632269"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        2.5
+      ],
+      "source_seg": "data/imaging_generated/f6ea4dee241352a60c34c0a2dee0e35729f402304a9d0579ba4651f68a6b36c1/source_seg.dcm",
+      "preparation_fingerprint": "f6ea4dee241352a60c34c0a2dee0e35729f402304a9d0579ba4651f68a6b36c1",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 54671
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 381
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          233,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          2.5
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.2034,
+          -519.67804,
+          -1018.5
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            2.5,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/f6ea4dee241352a60c34c0a2dee0e35729f402304a9d0579ba4651f68a6b36c1/lung.stl",
+      "tumour_mesh": "data/imaging_generated/f6ea4dee241352a60c34c0a2dee0e35729f402304a9d0579ba4651f68a6b36c1/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "fa16b40610f4bc199288c88676606ef6da1beeafd596c726628c8ccb4c54a824",
+        "lung.stl": "20c6f447cf0c413438501c8ced5f96ae77e6c5cdac770368502c97709d87fb55",
+        "tumour.stl": "577936642dabf1263f9730c7b82084465eed463eac748b9c0813218b15c7d9ed"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-38-6178",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.8421.9002.163095784192127492220497051978",
+      "study_date": "20020111",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2896742.1720648994.579652",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2896742.1720648994.579653",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.8421.9002.306118577116396171324522020081",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.8421.9002.139127263722419906460512812914"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        3.4
+      ],
+      "source_seg": "data/imaging_generated/20c4acd2fc6edb43f98702c09bfbf509d9e9dc88e720f1907861ccee07a6564a/source_seg.dcm",
+      "preparation_fingerprint": "20c4acd2fc6edb43f98702c09bfbf509d9e9dc88e720f1907861ccee07a6564a",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 27603
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 567
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          70,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          3.4
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.695099,
+          -483.647217,
+          -1344.80005
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            3.4,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/20c4acd2fc6edb43f98702c09bfbf509d9e9dc88e720f1907861ccee07a6564a/lung.stl",
+      "tumour_mesh": "data/imaging_generated/20c4acd2fc6edb43f98702c09bfbf509d9e9dc88e720f1907861ccee07a6564a/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "0a7669acced554b82707ccca3060e1ae4ebb332b3d30635a6021f8fddd4f931b",
+        "lung.stl": "d296c10c6d1a2e230a226edaf58f50a4cb90a5db27b369d33f24ab18dd3eb0f0",
+        "tumour.stl": "7d83800a03a8a26aa0bc8b3a228538c25a7ad6d3b78bf373e17ff31ada69fa28"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-38-6178",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.8421.9002.202809566030427218073357767975",
+      "study_date": "20020513",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2897499.1720648998.423011",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2897499.1720648998.423012",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.8421.9002.314761569490980339656013725917",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.8421.9002.633911416262778802470756563647"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        4.07283,
+        4.07283,
+        3.0
+      ],
+      "source_seg": "data/imaging_generated/96fa7ab07c1add2c912152c49af970774888a87401695dd6d3393aea08f48acc/source_seg.dcm",
+      "preparation_fingerprint": "96fa7ab07c1add2c912152c49af970774888a87401695dd6d3393aea08f48acc",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 48088
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "not_available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          76,
+          168,
+          168
+        ],
+        "spacing_mm": [
+          4.07283,
+          4.07283,
+          3.0
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -342.138428,
+          -499.629974,
+          -843.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            4.07283
+          ],
+          [
+            0.0,
+            4.07283,
+            0.0
+          ],
+          [
+            3.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "not_available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/96fa7ab07c1add2c912152c49af970774888a87401695dd6d3393aea08f48acc/lung.stl",
+      "sha256": {
+        "source_seg.dcm": "31afd1b852b2c2fbe63784e86059fb5763bf418a15c97f6d83085b972481e4b6",
+        "lung.stl": "3a354b1b92e90152dd4d75ac8a0bf43150526178a856d51dc35ed364a3abe62f"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-5045",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.307623500513044641407722230440",
+      "study_date": "19950521",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2898461.1720649005.696969",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2898461.1720649005.696970",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.703736209827442679004735710814",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.153656053913830468360757490470"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.148409,
+        5.148409,
+        3.375
+      ],
+      "source_seg": "data/imaging_generated/772397188fe4d9d3bf96ad01ccd73b2b7854a32e010453e91d6db16a7b574f9e/source_seg.dcm",
+      "preparation_fingerprint": "772397188fe4d9d3bf96ad01ccd73b2b7854a32e010453e91d6db16a7b574f9e",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 39407
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 186
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          74,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.148409,
+          5.148409,
+          3.375
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -329.523468,
+          -474.526276,
+          -1289.38
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.148409
+          ],
+          [
+            0.0,
+            5.148409,
+            0.0
+          ],
+          [
+            3.375,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/772397188fe4d9d3bf96ad01ccd73b2b7854a32e010453e91d6db16a7b574f9e/lung.stl",
+      "tumour_mesh": "data/imaging_generated/772397188fe4d9d3bf96ad01ccd73b2b7854a32e010453e91d6db16a7b574f9e/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "34206b2eb612e6ff08be6ea6befb207ee61763afe863088f23fce60e4b22143c",
+        "lung.stl": "d53a84b61852bb5720c432a3058f58a768b84c45c3ca13659fc725c66f0b8dde",
+        "tumour.stl": "e5df3a50ff98264861ea01648434391fea63d0ab563ede3076233f35ad93dbb1"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-5066",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.266310709915640990088215334759",
+      "study_date": "20000922",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2900157.1720649019.185418",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2900157.1720649019.185419",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.195079013227476657591976964956",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.114145110119956430723104282369"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.270064
+      ],
+      "source_seg": "data/imaging_generated/d1fb683c3ef90754bc2aefd0488866cbe581613a98de5b3211821ae29d3fa6d4/source_seg.dcm",
+      "preparation_fingerprint": "d1fb683c3ef90754bc2aefd0488866cbe581613a98de5b3211821ae29d3fa6d4",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 67918
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 192
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          104,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.270064
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -612.310669
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.270064,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/d1fb683c3ef90754bc2aefd0488866cbe581613a98de5b3211821ae29d3fa6d4/lung.stl",
+      "tumour_mesh": "data/imaging_generated/d1fb683c3ef90754bc2aefd0488866cbe581613a98de5b3211821ae29d3fa6d4/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "ef7a5f6db3decf1196720060cbb08e66e19d624231675dcaf44ded4cbe4d3578",
+        "lung.stl": "f6c9cdff138a20348b58914b6146732847c57a0bec5b210849c9a164b915a28d",
+        "tumour.stl": "c5d03c1ab250206dcb0a0978a8c59895fea42cf897c3b1d195c01c956c6e2e9b"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-5072",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.583820547490466057447627106523",
+      "study_date": "20000419",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2902299.1720649030.683205",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2902299.1720649030.683206",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.309135626382302305093489074618",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.310517959166069749301800297733"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/6d168ad582a630f8756f4852c90135b0772b93f5e3c4b5eb8e36233888100e32/source_seg.dcm",
+      "preparation_fingerprint": "6d168ad582a630f8756f4852c90135b0772b93f5e3c4b5eb8e36233888100e32",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 37870
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 326
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          74,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -482.970001
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/6d168ad582a630f8756f4852c90135b0772b93f5e3c4b5eb8e36233888100e32/lung.stl",
+      "tumour_mesh": "data/imaging_generated/6d168ad582a630f8756f4852c90135b0772b93f5e3c4b5eb8e36233888100e32/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "25c022209df71cb15d5c3a058683d2a2da3e79a3e8f7d931b6729e43ddbd677b",
+        "lung.stl": "2352f72cf8e28bb67f738036b3e79d1a539272028c8c548d23cc08d3f6adb173",
+        "tumour.stl": "20594e1848d6018878c2870f81dde51d9ad2ef2d88fb696cc45c288257cb6845"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-5941",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.811372462350348436115880241565",
+      "study_date": "20010830",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2967433.1720649559.77348",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2967433.1720649559.77349",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.303792666693358674763481263433",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.731375834267749642998563382408"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/740622f2d9b3fbb559dd2256969150b717d17166d14eddad149442303360ce49/source_seg.dcm",
+      "preparation_fingerprint": "740622f2d9b3fbb559dd2256969150b717d17166d14eddad149442303360ce49",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 32298
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 159
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          74,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -471.389984
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/740622f2d9b3fbb559dd2256969150b717d17166d14eddad149442303360ce49/lung.stl",
+      "tumour_mesh": "data/imaging_generated/740622f2d9b3fbb559dd2256969150b717d17166d14eddad149442303360ce49/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "d23e79c7ec41e0b6c96a17940d9a8427dbd25dd3e26fcde99baa65380c116be8",
+        "lung.stl": "3856174f1f50f5cc5518c6dee2b0c460d5daa7de62233682c4f087087710e1b4",
+        "tumour.stl": "b9d1392f2adfd244f6e22db241d0d50a4f75549f1653ce16ea90881fdb177041"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-6590",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.125969062420301466106414902377",
+      "study_date": "19961213",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2968739.1720649567.266065",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2968739.1720649567.266066",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.240052666156906554010845249084",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.321022540475237033558410330699"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        3.4
+      ],
+      "source_seg": "data/imaging_generated/f69bd04db5824fda227d079cbf3857f4001682625fb2c479ac63581c6e2cf337/source_seg.dcm",
+      "preparation_fingerprint": "f69bd04db5824fda227d079cbf3857f4001682625fb2c479ac63581c6e2cf337",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 38394
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 96
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          73,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          3.4
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.575623,
+          -505.715179,
+          -1349.19995
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            3.4,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/f69bd04db5824fda227d079cbf3857f4001682625fb2c479ac63581c6e2cf337/lung.stl",
+      "tumour_mesh": "data/imaging_generated/f69bd04db5824fda227d079cbf3857f4001682625fb2c479ac63581c6e2cf337/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "42005c9e92a9a6f47ecfdc33e53ca1f8f247ddc4c2779154a86c44b5a565b8af",
+        "lung.stl": "5ba8a88d5a9d1a6c9e17d7a3089b870d771a1c09aa2618eb91a1b27d70050f87",
+        "tumour.stl": "c122e5cee8653d37da846ee69dac06ecd48716281563e91845158a48da6c5389"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-6591",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.319994044941868899289746299229",
+      "study_date": "19980122",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2903206.1720649037.300172",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2903206.1720649037.300173",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.296309450067079601533899658989",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.316574097062817852763675684790"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        3.4
+      ],
+      "source_seg": "data/imaging_generated/357822b890e9289c7832dac4849f72e7c0ccec974e8598d60db4557406dc9b53/source_seg.dcm",
+      "preparation_fingerprint": "357822b890e9289c7832dac4849f72e7c0ccec974e8598d60db4557406dc9b53",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 23562
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 1622
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          179,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          3.4
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.510864,
+          -492.960938,
+          -1713.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            3.4,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/357822b890e9289c7832dac4849f72e7c0ccec974e8598d60db4557406dc9b53/lung.stl",
+      "tumour_mesh": "data/imaging_generated/357822b890e9289c7832dac4849f72e7c0ccec974e8598d60db4557406dc9b53/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "aac122a8f0ec51958156017f25da8c16f651e6edcfdeeaacfc5a4dce8c0cb73b",
+        "lung.stl": "0f264684e3539ab42236615aa8594abc73c1fb3ea49703c07324e4dd7758845a",
+        "tumour.stl": "67c6fe2f7183f9ce39bc5be66cbc22862c6386c42ea24e7555670db065302b26"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-6592",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.256822832756566055874151999412",
+      "study_date": "19980214",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2904144.1720649044.583368",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2904144.1720649044.583369",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.100931537781407790810546468631",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.248468047022682476806289524509"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.306727,
+        5.306727,
+        3.4
+      ],
+      "source_seg": "data/imaging_generated/2d6ce97770baaaeeba71425822d8ff1d4eecefc2d3c3fecd45eec6a47f71d639/source_seg.dcm",
+      "preparation_fingerprint": "2d6ce97770baaaeeba71425822d8ff1d4eecefc2d3c3fecd45eec6a47f71d639",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 52732
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 1256
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          174,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.306727,
+          5.306727,
+          3.4
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -339.575409,
+          -502.533325,
+          -1694.0
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.306727
+          ],
+          [
+            0.0,
+            5.306727,
+            0.0
+          ],
+          [
+            3.4,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/2d6ce97770baaaeeba71425822d8ff1d4eecefc2d3c3fecd45eec6a47f71d639/lung.stl",
+      "tumour_mesh": "data/imaging_generated/2d6ce97770baaaeeba71425822d8ff1d4eecefc2d3c3fecd45eec6a47f71d639/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "6f5a21b35d1fb29b7f84b7ed3e9673ab5f2cdb94a92626012fe969589aea30b9",
+        "lung.stl": "39f47881971df306be36d6c58933f1e20e14aa90e8cbc0f41fbc7214896ab1bf",
+        "tumour.stl": "523a3275e5302de418a8f4eef3bfe1e1847bc9284212de1384dd6a5353fa1376"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-6595",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.175167571598823717416844320294",
+      "study_date": "20000817",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2905609.1720649055.319697",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2905609.1720649055.319698",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.124125736646265156322160005374",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.327056268102105318135416909093"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/e10cb6e25e9468e154afeb63cd65d302abefd315fecc0fec25099bca97fe847e/source_seg.dcm",
+      "preparation_fingerprint": "e10cb6e25e9468e154afeb63cd65d302abefd315fecc0fec25099bca97fe847e",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 26271
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 431
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          65,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -444.880005
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/e10cb6e25e9468e154afeb63cd65d302abefd315fecc0fec25099bca97fe847e/lung.stl",
+      "tumour_mesh": "data/imaging_generated/e10cb6e25e9468e154afeb63cd65d302abefd315fecc0fec25099bca97fe847e/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "74aa2ed5c3fc6b33d2cfe16ad921a7600385dac99f77d4c8afb7a5aae1e8dcdd",
+        "lung.stl": "6f343a35662d271d0c226dd0ac2e341d8071dbb3ef9c64dc7e65966e7ec8d393",
+        "tumour.stl": "89d6be6304dc83a49f20ee560b6006877cd5dcd6db46d5f46f9c0f5bafee8d72"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-8459",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.870644922483020461461089471831",
+      "study_date": "20030131",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2906680.1720649066.393964",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2906680.1720649066.393965",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.269761002612668246644863768119",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.148979820992716539442913020267"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/b6503f87f68034ed51a661b60db96f461df3a2ef3b56714aafe457b7b7b015e2/source_seg.dcm",
+      "preparation_fingerprint": "b6503f87f68034ed51a661b60db96f461df3a2ef3b56714aafe457b7b7b015e2",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 20101
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 1510
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          196,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -690.709961
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/b6503f87f68034ed51a661b60db96f461df3a2ef3b56714aafe457b7b7b015e2/lung.stl",
+      "tumour_mesh": "data/imaging_generated/b6503f87f68034ed51a661b60db96f461df3a2ef3b56714aafe457b7b7b015e2/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "4b5a9981eb579d691d103b708d826b42a5e3db7ed3a040fbbd68c0e92a0bdc48",
+        "lung.stl": "ada9728346418de7478b95decf76b15c1bbfc66776e539a7fc8f3e0e77eca202",
+        "tumour.stl": "c887b099730e48babee5450bd37d4fc6122d444266e6b13423d87d6095a1091c"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-50-8460",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.215104233460578471100485043183",
+      "study_date": "20030222",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2908207.1720649080.295914",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2908207.1720649080.295915",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.126508039168383038268454612515",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.6450.9002.309673619384226056559337438877"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27012
+      ],
+      "source_seg": "data/imaging_generated/e1cc0be0db87bd2ea5a7d7d90994ad13630c02d18c756aa6fdcdbb56cf9cb019/source_seg.dcm",
+      "preparation_fingerprint": "e1cc0be0db87bd2ea5a7d7d90994ad13630c02d18c756aa6fdcdbb56cf9cb019",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 24319
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 91
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          69,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27012
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -490.918701
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27012,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/e1cc0be0db87bd2ea5a7d7d90994ad13630c02d18c756aa6fdcdbb56cf9cb019/lung.stl",
+      "tumour_mesh": "data/imaging_generated/e1cc0be0db87bd2ea5a7d7d90994ad13630c02d18c756aa6fdcdbb56cf9cb019/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "a151018c8215efd627b1d38563a17653d00c591ce8d096644da317e8e06b65a2",
+        "lung.stl": "7d975d6b5c9ca188bab2c12f5ecc95faa258e9a640eb2ec2410c109b5f6b0efb",
+        "tumour.stl": "650647c158b2bdfe4747e991e0482f02f74debaa6b2ca6e24c9ebfa769fbfa84"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-J2-A4AD",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.896141144506736965844899210168",
+      "study_date": "20041015",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2908506.1720649083.762793",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2908506.1720649083.762794",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.218742389299303371226726040464",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.3983.9002.217868716788633411478297743019"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/11a968c290d4d4a019a0620f58ee4881fd313f4841e61f7ae8267711c31a2baa/source_seg.dcm",
+      "preparation_fingerprint": "11a968c290d4d4a019a0620f58ee4881fd313f4841e61f7ae8267711c31a2baa",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 28854
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 11
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          75,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -403.299988
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/11a968c290d4d4a019a0620f58ee4881fd313f4841e61f7ae8267711c31a2baa/lung.stl",
+      "tumour_mesh": "data/imaging_generated/11a968c290d4d4a019a0620f58ee4881fd313f4841e61f7ae8267711c31a2baa/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "edb09703d54652120d9b4d70b0f01ebe18078a39ad1d7d5ba0674527b9463516",
+        "lung.stl": "802d5e57a51053baf45104193d60517efd35c1a77173950a506d5988cf71b0f3",
+        "tumour.stl": "4842eaa140d4ca5b1a1b2636efa1af0d01d2c077e2bb35743a88c3c574d98ff1"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-J2-A4AE",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.539751735500337746134455869632",
+      "study_date": "20040924",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2908720.1720649087.579258",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2908720.1720649087.579259",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.356103602409232532803888714409",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.3983.9002.205893031261011175710263104095"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/6728f21b0c5f986e9acc0bf2e1fa7adbdcf9b52113525aa47589837485dac6e9/source_seg.dcm",
+      "preparation_fingerprint": "6728f21b0c5f986e9acc0bf2e1fa7adbdcf9b52113525aa47589837485dac6e9",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 25378
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 48
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          173,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -725.039978
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/6728f21b0c5f986e9acc0bf2e1fa7adbdcf9b52113525aa47589837485dac6e9/lung.stl",
+      "tumour_mesh": "data/imaging_generated/6728f21b0c5f986e9acc0bf2e1fa7adbdcf9b52113525aa47589837485dac6e9/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "9a525e9dddb61118dd2bbce9b6f13207550385908810fedf1baa225b2792d111",
+        "lung.stl": "f7e86dd9d189e34ba93a51759cf83d0bb948caba698d485be9e0930034c5314c",
+        "tumour.stl": "df9a93a5a041848db8e19228497573f63fa55d6f1c5e05d2f3b0628903c64f0b"
+      }
+    },
+    {
+      "cohort_id": "TCGA-LUAD",
+      "patient_id": "TCGA-J2-A4AG",
+      "study_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.107656215131152599944682699489",
+      "study_date": "20041224",
+      "clinical_day": null,
+      "date_note": "De-identified date; not aligned to clinical replay.",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2909035.1720649091.324587",
+      "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2909035.1720649091.324588",
+      "series_description": "AIMI lung and FDG tumor AI segmentation",
+      "frame_of_reference_uid": "1.3.6.1.4.1.14519.5.2.1.3983.9002.324304312291132300354395669377",
+      "referenced_series_uids": [
+        "1.3.6.1.4.1.14519.5.2.1.3983.9002.115167364022629200526785371114"
+      ],
+      "annotation_type": "Source segmentation (AUTOMATIC)",
+      "algorithm": "BAMF-Lung-FDG-PET-CT",
+      "source_coordinate_system": "LPS",
+      "units": "mm",
+      "seg_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "source_seg": "data/imaging_generated/06b33ae5bf029bcc0e7a97ba1a2d8c16642698ff5090be3ebecb808e400b5c8f/source_seg.dcm",
+      "preparation_fingerprint": "06b33ae5bf029bcc0e7a97ba1a2d8c16642698ff5090be3ebecb808e400b5c8f",
+      "preparation": {
+        "segments": [
+          {
+            "number": 1,
+            "label": "Lung",
+            "role": "lung",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 24291
+          },
+          {
+            "number": 2,
+            "label": "FDG-Avid Tumor",
+            "role": "tumour",
+            "algorithm_type": "AUTOMATIC",
+            "algorithm": "BAMF-Lung-FDG-PET-CT",
+            "positive_voxels": 198
+          }
+        ],
+        "annotation_status": {
+          "lung": "available",
+          "tumour": "available",
+          "nodule": "not_available"
+        },
+        "grid_shape": [
+          66,
+          128,
+          128
+        ],
+        "spacing_mm": [
+          5.46875,
+          5.46875,
+          3.27
+        ],
+        "slice_spacing_source": "SpacingBetweenSlices",
+        "origin_lps_mm": [
+          -347.265625,
+          -347.265625,
+          -375.529999
+        ],
+        "index_to_lps_matrix": [
+          [
+            0.0,
+            0.0,
+            5.46875
+          ],
+          [
+            0.0,
+            5.46875,
+            0.0
+          ],
+          [
+            3.27,
+            0.0,
+            0.0
+          ]
+        ],
+        "mesh_method": "marching_cubes level 0.5, zero-padded, unsmoothed",
+        "ignored_labels": []
+      },
+      "annotation_status": {
+        "lung": "available",
+        "tumour": "available",
+        "nodule": "not_available"
+      },
+      "lung_mesh": "data/imaging_generated/06b33ae5bf029bcc0e7a97ba1a2d8c16642698ff5090be3ebecb808e400b5c8f/lung.stl",
+      "tumour_mesh": "data/imaging_generated/06b33ae5bf029bcc0e7a97ba1a2d8c16642698ff5090be3ebecb808e400b5c8f/tumour.stl",
+      "sha256": {
+        "source_seg.dcm": "c0e8ebadd9fbd06941fc4cff7b3930352a4945fb40cd083fbe55721bf3518eb1",
+        "lung.stl": "524939974dec41284fcc147eb3d64f0af872f116ff0d8ba7dbbd6e763ea25eca",
+        "tumour.stl": "567c0d8b529c9fd9fdb548337a87de723fac1a8522d7c8b982d4c9bd12be86c1"
+      }
+    }
+  ]
+}

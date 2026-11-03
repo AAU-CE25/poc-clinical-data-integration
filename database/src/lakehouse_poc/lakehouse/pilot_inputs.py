@@ -1,4 +1,4 @@
-"""Offline validation and source projections for the TCGA-50-5045 metadata pilot."""
+"""Offline validation and patient-scoped source projections for TCGA lung cohorts."""
 from __future__ import annotations
 
 import csv
@@ -273,7 +273,8 @@ def source_value(parent: ET.Element, path: str) -> dict:
     }
 
 
-def clinical_projection(payload: bytes, case_id: str) -> tuple[dict, list[dict]]:
+def clinical_projection(payload: bytes, case_id: str, participant_id: str = PARTICIPANT,
+                        project_id: str = PROJECT) -> tuple[dict, list[dict]]:
     class NoDTD(ET.TreeBuilder):
         def doctype(self, name, pubid, system):
             raise ValueError("DTD/entity declarations are not supported in clinical XML")
@@ -285,13 +286,13 @@ def clinical_projection(payload: bytes, case_id: str) -> tuple[dict, list[dict]]
     require(len(patients) == 1, "Expected exactly one BCR XML patient")
     patient = patients[0]
     value = lambda path: source_value(patient, path)["value"]
-    require(value("bcr_patient_barcode") == PARTICIPANT
+    require(value("bcr_patient_barcode") == participant_id
             and str(value("bcr_patient_uuid")).lower() == case_id.lower(), "Clinical XML identity contradicts cohort")
     demographics = {f: source_value(patient, f) for f in
                     ("bcr_patient_barcode", "bcr_patient_uuid", "gender", "age_at_initial_pathologic_diagnosis")}
     age = demographics["age_at_initial_pathologic_diagnosis"]["value"]
     participant = {
-        "project_id": PROJECT, "case_id": case_id, "gender": value("gender"),
+        "project_id": project_id, "case_id": case_id, "gender": value("gender"),
         "age_at_initial_pathologic_diagnosis": integer(age, "age", 0) if age is not None else None,
         "source_values_json": canonical(demographics),
     }
@@ -340,7 +341,8 @@ def clinical_projection(payload: bytes, case_id: str) -> tuple[dict, list[dict]]
 
 
 def load_inputs(metadata_zip: Path, cohort_path: Path, manifest_path: Path, imaging_path: Path,
-                raw_root: Path, expected_sha256: str | None = None) -> dict:
+                raw_root: Path, expected_sha256: str | None = None,
+                participant_id: str = PARTICIPANT) -> dict:
     pinned = {
         "cohort.tsv": cohort_path.read_bytes(), "gdc_manifest.tsv": manifest_path.read_bytes(),
         "ct_references.tsv": imaging_path.read_bytes(),
@@ -350,11 +352,13 @@ def load_inputs(metadata_zip: Path, cohort_path: Path, manifest_path: Path, imag
         "cohort.tsv": cohort_path.read_bytes(), "gdc_manifest.tsv": manifest_path.read_bytes(),
         "ct_references.tsv": imaging_path.read_bytes(),
     }, "Pinned source manifests changed during input validation; retry with stable inputs")
-    members = [r for r in cohort if r["participant_id"] == PARTICIPANT and r["project_id"] == PROJECT]
-    require(len(members) == 1, f"Pilot {PARTICIPANT} must appear exactly once in pinned cohort")
+    members = [r for r in cohort if r["participant_id"] == participant_id]
+    require(len(members) == 1, f"Patient {participant_id} must appear exactly once in pinned cohort")
     member = members[0]
+    project_id = member["project_id"]
+    require(project_id in ("TCGA-LUAD", "TCGA-LUSC"), "Only pinned TCGA lung cohorts are supported")
     rows = [r for r in manifest if r["data_type"] == "Clinical Supplement"
-            and r["project_id"] == PROJECT and r["case_submitter_id"] == PARTICIPANT]
+            and r["project_id"] == project_id and r["case_submitter_id"] == participant_id]
     require(len(rows) == 1 and rows[0]["data_format"] == "BCR XML",
             "Pilot requires exactly one pinned BCR XML Clinical Supplement")
     verify_dataset(rows, raw_root)
@@ -367,16 +371,15 @@ def load_inputs(metadata_zip: Path, cohort_path: Path, manifest_path: Path, imag
     xml = xml_path.read_bytes()
     require(len(xml) == int(rows[0]["file_size"])
             and hashlib.md5(xml).hexdigest() == rows[0]["md5sum"], "Clinical XML changed during input read")
-    participant, clinical = clinical_projection(xml, member["case_id"])
+    participant, clinical = clinical_projection(xml, member["case_id"], participant_id, project_id)
     pilot = [a for a in export["imaging_manifest.json"]["studies"]
-             if a["cohort_id"] == PROJECT and a["patient_id"] == PARTICIPANT]
-    require(bool(pilot), "No pilot annotations in supplied export")
-    references = [r for r in imaging if r["participant_id"] == PARTICIPANT]
+             if a["cohort_id"] == project_id and a["patient_id"] == participant_id]
+    references = [r for r in imaging if r["participant_id"] == participant_id]
     for row in references:
-        require(row.get("collection") == PROJECT, "Pilot CT reference collection must match the pinned project")
+        require(row.get("collection") == project_id, "Pilot CT reference collection must match the pinned project")
         integer(row.get("image_count"), "CT reference image_count", 0)
     return {
-        "export": export, "annotations": pilot, "participant": participant, "clinical": clinical,
+        "participant_id": participant_id, "export": export, "annotations": pilot, "participant": participant, "clinical": clinical,
         "clinical_manifest": rows[0], "ct_references": references,
         "sources": {
             "metadata.zip": archive, "clinical.xml": xml, **pinned,

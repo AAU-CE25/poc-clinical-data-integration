@@ -1,0 +1,14 @@
+{
+  "cohorts": [
+    {
+      "cohort_id": "TCGA-LUAD",
+      "label": "TCGA-LUAD \u00b7 lung adenocarcinoma",
+      "time_reference": "recorded diagnosis",
+      "patients": "data/luad/patient_baseline.csv",
+      "observations": "data/luad/patient_timeline.csv",
+      "split": "data/luad/patient_split.csv",
+      "split_value": "validation",
+      "anatomy": "data/luad/patient_anatomy.csv"
+    }
+  ]
+}
