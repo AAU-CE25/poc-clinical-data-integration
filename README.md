@@ -40,7 +40,7 @@ These counts describe the current data and local files, rather than permanent co
 
 ## Project layout
 
-Keep `Visuals` and `database` beside each other. This README belongs in the project root, `vht-lung-mvp`.
+Keep `Visuals` and `database` beside each other. This README belongs in the project root: the folder containing both of them. The outer folder can have any name and be stored anywhere on your computer.
 
 | Path from the project root | Purpose |
 |---|---|
@@ -55,6 +55,7 @@ Keep `Visuals` and `database` beside each other. This README belongs in the proj
 | `Visuals/vht_lakehouse_browser.py` | Patient/snapshot selection, filtering and view preservation |
 | `Visuals/vht_imaging.py` | Interactive 3D imaging panel |
 | `Visuals/prepare_imaging.py` | Segmentation-to-surface preparation |
+| `Visuals/vht_cohort_index.py` | Read patient/cohort identity from the frozen GDC discovery plan |
 | `Visuals/integration_inputs/VHT_Data_Metadata_Export.zip` | Imaging metadata used by the publisher |
 | `Visuals/data/` | Local clinical/imaging inputs and prepared assets |
 | `database/pyproject.toml` | Coworker's Python database package definition |
@@ -73,14 +74,14 @@ The latest separate updates to `vht_lakehouse.py` and `vht_lakehouse_browser.py`
 
 ### Existing working environment
 
-If notebooks already run, keep using that environment. To install/update the project's dependencies, run this in **PowerShell**, replacing the example root if needed:
+If notebooks already run, keep using that environment. Open **PowerShell in the project root** (the folder containing `Visuals` and `database`), then run:
 
 ```powershell
 Set-Location .\Visuals
 py -m pip install -r .\requirements.txt
 ```
 
-Run this from `Visuals`: the requirements file installs the sibling database package using `-e ../database`. The notebook kernel must use the same Python environment that received the installation.
+If your terminal is already inside `Visuals`, skip the `Set-Location` line. Install from `Visuals`: the requirements file installs the sibling database package using `-e ../database`. The notebook kernel must use the same Python environment that received the installation.
 
 ### New isolated environment
 
@@ -100,7 +101,61 @@ The completed user import ran under Python 3.14.3 on Windows. Development checks
 
 Maintain **one `Visuals/requirements.txt`**. Add any dependencies required by the eventual model integration there. The current file covers the implemented workflow, not an unseen teammate's training environment.
 
+## Project-relative paths and moving the project
+
+All setup commands above are relative to the project root or `Visuals`; no username, drive letter or OneDrive location is required.
+
+The current notebooks 06 and 08 already derive their paths from the notebook working directory. With the kernel working in `Visuals`, the paths are:
+
+```python
+from pathlib import Path
+
+visuals_root = Path.cwd().resolve()  # Working directory: Visuals
+project_root = visuals_root.parent
+database_repo = project_root / "database"
+lakehouse_root = database_repo / "data" / "lakehouse_pilot"
+asset_root = visuals_root
+```
+
+Start JupyterLab from `Visuals` and keep the kernel's working directory there. In an IDE, check `Path.cwd()` if a notebook cannot find its files. Calling `.resolve()` or printing a path will display the location on the current computer; that does not mean the location is hardcoded.
+
+To move the project or share it with a teammate:
+
+1. Keep the `Visuals` and `database` folders together, including the data needed for the intended demo.
+2. Create a local Python environment and install `Visuals/requirements.txt` on the destination machine. Do not rely on a copied `.venv` or an old editable database-package installation after moving the folder.
+3. Launch JupyterLab from `Visuals`, select the intended kernel, and open 06.
+
 ## Running the project
+
+### Fresh checkout: 08 → 05 → 04 → 06
+
+Install the single requirements file, start JupyterLab from `Visuals`, and run each
+notebook's cells from top to bottom:
+
+1. **08:** discover the cohorts, download clinical XML and publish patient snapshots.
+2. **05:** download the selected existing DICOM SEG annotations (`selection_mode = "bundled"`).
+3. **04:** prepare and verify the 3D surfaces.
+4. **06:** open the dashboard.
+
+The imaging steps read patient/cohort identity from
+`database/data/full_cohort/plan.json`, created by 08. They do not require the legacy
+`Visuals/data/luad/patient_baseline.csv` or any train/validation split. Both LUAD and
+LUSC cases are supported; case-only patients are not excluded from imaging.
+
+Keep `Visuals/SOURCE_INVENTORY.json` and
+`Visuals/integration_inputs/VHT_Data_Metadata_Export.zip` in the checkout. The
+inventory identifies the bundled annotations; the ZIP supplies their published
+metadata. Downloaded data, generated surfaces and lakehouse tables remain ignored
+by Git. A fresh checkout therefore needs network access for downloads.
+
+Clinical-only use needs **08 → 06**. With existing clinical and imaging data, open
+**06** directly. Notebooks 03 and 07 are not prerequisites. The old 03 workflow
+still needs its original CSVs; this change does not recreate its replay inputs.
+
+If 08 uses a non-default plan location, set the same `plan_path` in 05 and 04.
+An existing plan can be reused without downloading all clinical files again.
+The default order completes 08 first, although only its Discover step is required
+for the imaging patient lookup.
 
 ### Normal dashboard use
 
@@ -135,7 +190,7 @@ The reports in `database/data/full_cohort/` are:
 
 ### Imaging preparation
 
-If source segmentations are already present, run **04** to prepare them. Use **05**, then **04**, when restoring missing source files or acquiring supported additional annotations.
+After 08 has created the cohort plan, if source segmentations are already present, run **04** to prepare them. Use **05**, then **04**, when restoring missing source files or acquiring supported additional annotations.
 
 The pipeline prepares surfaces from existing segmentations; it does not automatically segment new CT scans. The current surface display does not require full CT/PET volumes or a running 3D Slicer installation.
 
@@ -251,7 +306,7 @@ Useful manual checks after changing the dashboard:
 | Writer-lock error | Confirm the recorded publisher process has stopped before removing a stale `.writer.lock`; never remove an active writer's lock |
 | A model output is not displayed | Prediction integration is not implemented yet; use the proposed interface section above |
 
-Keep the downloaded data, prepared surfaces and publication reports when handing the project to another group member. A code-only copy is insufficient to reproduce the existing local imaging views without downloading and preparing their source assets.
+You may share the local data separately to avoid repeat downloads. For a code-only checkout, follow **08 → 05 → 04 → 06** to rebuild the clinical database and restore the supported imaging assets. Existing metadata checksums remain enforced: a mismatched regenerated file must be investigated, not accepted by disabling verification.
 
 ## Data sources
 

@@ -218,11 +218,15 @@ def record_identity(record):
     return (record['cohort_id'], record['patient_id'], record['study_uid'], record.get('seg_sop_uid', ''))
 
 
-def run(input_dir, config, manifest, aliases=None, max_voxels=100_000_000):
+def run(input_dir, config, manifest, aliases=None, max_voxels=100_000_000, *, cohort_plan=None):
     input_dir, manifest = Path(input_dir).resolve(), Path(manifest).resolve()
     if not input_dir.is_dir():
         raise ValueError('Input must be an existing directory.')
-    index = patient_index(config)
+    if cohort_plan is not None:
+        from vht_cohort_index import patient_index_from_plan
+        index = patient_index_from_plan(cohort_plan)
+    else:
+        index = patient_index(config)  # Backward compatibility for standalone 03/tests.
     payload = json.loads(manifest.read_text()) if manifest.exists() else {'schema_version': 1, 'studies': []}
     if payload.get('schema_version') != 1:
         raise ValueError('Unsupported existing imaging manifest version.')
@@ -327,7 +331,9 @@ def run(input_dir, config, manifest, aliases=None, max_voxels=100_000_000):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', required=True, help='Folder of downloaded DICOM files, searched recursively')
-    parser.add_argument('--cohorts', default='cohorts.json', help='Clinical cohort configuration')
+    identity_source = parser.add_mutually_exclusive_group()
+    identity_source.add_argument('--cohort-plan', help='Frozen full-cohort GDC plan from notebook 08; no clinical CSVs needed')
+    identity_source.add_argument('--cohorts', default='cohorts.json', help='Legacy standalone clinical CSV configuration')
     parser.add_argument('--manifest', default='imaging_manifest.json', help='Manifest to add/update; existing unrelated records retained')
     parser.add_argument('--segment-map', help='Optional JSON of exact segment labels to lung/tumour/nodule/ignore')
     parser.add_argument('--max-voxels', type=int, default=100_000_000, help='Maximum decoded or reconstructed voxel count per object')
@@ -339,7 +345,8 @@ def main():
             parser.error('Segment map must map labels to lung, tumour, nodule or ignore.')
         aliases.update({normalise(k):v for k,v in custom.items()})
     try:
-        report = run(args.input, args.cohorts, args.manifest, aliases, args.max_voxels)
+        report = run(args.input, args.cohorts, args.manifest, aliases, args.max_voxels,
+                     cohort_plan=args.cohort_plan)
     except Exception as exc:
         parser.exit(2, f'Preparation failed: {exc}\n')
     print(f"Prepared: {report['prepared']}; reused: {report['reused']}; skipped: {report['skipped']}; errors: {report['errors']}")
