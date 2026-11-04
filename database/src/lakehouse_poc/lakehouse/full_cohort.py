@@ -12,6 +12,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import tempfile
+import time
 from uuid import UUID
 
 import requests
@@ -65,11 +67,36 @@ def in_filter(field, values):
 
 
 def atomic_json(path, value):
+    """Replace JSON atomically, allowing short-lived Windows file locks.
+
+    A unique temporary file avoids collisions with stale .tmp files. It is
+    closed before replacement. Never delete or truncate the existing report
+    as a fallback: readers must see a complete old or new JSON document.
+    """
     path = Path(path)
+    payload = canonical(value) + '\n'
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + '.tmp')
-    temporary.write_text(canonical(value) + '\n', encoding='utf-8')
-    temporary.replace(path)
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8',
+            dir=path.parent, prefix=path.name + '.', suffix='.tmp',
+            delete=False) as stream:
+        temporary = Path(stream.name)
+        stream.write(payload)
+    for attempt in range(8):
+        try:
+            temporary.replace(path)
+            return
+        except PermissionError as exc:
+            if attempt == 7:
+                raise PermissionError(
+                    f'Cannot replace {path} after 8 attempts. The file may be '
+                    'locked or the folder may not be writable. Close programs '
+                    'using this report; if this is a synced folder, pause sync '
+                    'and rerun this step. Verified downloads can be reused. '
+                    f'The pending JSON is retained at {temporary}.'
+                ) from exc
+            if attempt == 0:
+                print(f'Temporary access denial writing {path.name}; retrying...', flush=True)
+            time.sleep(min(0.1 * (2 ** attempt), 1.6))
 
 
 def discover(plan_path, projects=PROJECTS, client=None):
