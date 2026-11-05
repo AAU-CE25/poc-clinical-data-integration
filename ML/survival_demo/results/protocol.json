@@ -1,0 +1,59 @@
+{
+  "seed": 20261029,
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "horizons_days": [
+    365.0,
+    730.0
+  ],
+  "n_trees": 200,
+  "cox_grid": [
+    {
+      "alpha": 0.1
+    },
+    {
+      "alpha": 1.0
+    },
+    {
+      "alpha": 10.0
+    }
+  ],
+  "rsf_grid": [
+    {
+      "min_samples_leaf": 10,
+      "max_features": "sqrt"
+    },
+    {
+      "min_samples_leaf": 10,
+      "max_features": 1.0
+    },
+    {
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    {
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    }
+  ],
+  "predictors": [
+    "age",
+    "sex",
+    "stage",
+    "smoking_status",
+    "pack_years"
+  ],
+  "selection_metric": "mean IPCW Brier score at days 365 and 730 (lower is better)",
+  "default_demo_model": "Cox_clinical (chosen for interpretability before evaluating results)",
+  "source_archive_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+  "source_archive_name": "clinical.project-tcga-luad.2026-10-02.tar.gz",
+  "limitations": [
+    "Internal validation on an already explored historical cohort, not a fresh independent test",
+    "Initial stage/exposure availability timestamps absent; diagnosis anchor is retrospective",
+    "All-cause mortality, not lung-cancer-specific mortality or tumour geometry",
+    "IPCW assumes an adequate censoring model; marginal censoring distribution estimated on training patients",
+    "Five fold SD is not a confidence interval; exploratory calibration is not external validation",
+    "Mixed historical AJCC editions; broad stage groups used without claiming current-edition equivalence",
+    "No causal treatment effects, progression model, or individual prediction intervals in this version"
+  ]
+}

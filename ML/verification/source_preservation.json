@@ -1,0 +1,20 @@
+{
+  "original_archive": "vht-lung-mvp.zip",
+  "original_archive_sha256": "698eb3f8c5c22a36f4c30fcf1bbc9ace3d0b9f8af1f0a3699c9a3facf6074062",
+  "unchanged_original_files_by_top_level": {
+    ".git": 87,
+    ".gitignore": 1,
+    "database": 10979,
+    "metadata_export": 9,
+    "Visuals": 252
+  },
+  "unchanged_original_files": 11328,
+  "changed_original_files": [
+    "README.md",
+    "Visuals/06_lakehouse_dashboard.ipynb",
+    "Visuals/vht_lakehouse.py"
+  ],
+  "missing_original_files": [],
+  "all_original_clinical_and_imaging_files_preserved": true,
+  "comparison": "SHA-256 of each original regular file against its extracted counterpart; generated caches/build metadata excluded"
+}

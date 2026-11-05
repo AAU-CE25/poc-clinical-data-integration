@@ -1,0 +1,47 @@
+{
+  "python": "3.12.14",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.9.1",
+    "scikit-survival": "0.28.0",
+    "joblib": "1.5.3",
+    "deltalake": "1.6.6",
+    "pyarrow": "23.0.1",
+    "plotly": "6.9.0",
+    "ipywidgets": "8.1.9",
+    "anywidget": "0.11.0",
+    "pydicom": "3.0.2",
+    "pytest": "9.2.0"
+  },
+  "test_results": {
+    "database_and_viewer_unique_passed": 185,
+    "original_ml_passed": 17,
+    "additional_subtests_passed": 7,
+    "total_unique_tests_passed": 202,
+    "runs": [
+      "Database and viewer: 184 passed, 1 failed in NaN test setup; corrected contract suite rerun: 20 passed (19 overlap with prior pass set).",
+      "Original model and refinement: 17 passed."
+    ],
+    "commands": [
+      "python -m pytest database/tests Visuals -q",
+      "python -m pytest database/tests/lakehouse/test_predictions_contract.py -q",
+      "cd ML/survival_demo; python -m pytest tests -q"
+    ]
+  },
+  "notebooks": {
+    "06_lakehouse_dashboard.ipynb": {
+      "all_code_cells_completed": true,
+      "code_cells": 1,
+      "method": "IPython in-process; isolated kernel sockets unavailable in build environment"
+    },
+    "09_connect_survival_model.ipynb": {
+      "all_code_cells_completed": true,
+      "code_cells": 3,
+      "method": "IPython in-process; isolated kernel sockets unavailable in build environment"
+    }
+  },
+  "browser_rendering_manually_tested": false,
+  "windows_python314_tested": false
+}

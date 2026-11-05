@@ -1,0 +1,3 @@
+patient_id,survival_12m,survival_24m,model,missing_inputs,context
+ILLUSTRATIVE_NOT_A_REAL_PATIENT,0.8286597718218951,0.6521148411949184,Cox_clinical,,Retrospective initial-clinical-annotation estimate; not a validated at-diagnosis clinical prediction
+ILLUSTRATIVE_NOT_A_REAL_PATIENT,0.8915917469654844,0.7817845265082926,RSF_clinical,,Retrospective initial-clinical-annotation estimate; not a validated at-diagnosis clinical prediction

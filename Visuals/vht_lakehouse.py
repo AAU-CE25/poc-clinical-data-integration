@@ -286,6 +286,8 @@ class LakehouseDashboard:
         p = snapshot.participant
         self.imaging_panel = ImagingPanel(snapshot.imaging)
         self.imaging_panel.select_patient(p['project_id'], p['participant_id'])
+        from vht_predictions import PredictionPanel
+        self.prediction_panel = PredictionPanel(snapshot)
         self._widgets = []
 
         def markup(text):
@@ -338,16 +340,17 @@ class LakehouseDashboard:
             section('Clinical summary',[markup(clinical_availability + clinical_summary_html(snapshot)),
                                         self.clinical_details]),
             section('Patient imaging · separate scan context',[markup(image_note),self.imaging_panel.widget]),
-            section('Replay and model status',[markup(
+            section('Overall survival · research model',[self.prediction_panel.widget]),
+            section('Replay status',[markup(
                 '<p><b>Disease-state replay is not available from this projection.</b> It does not publish '
                 'the TF-Tumor Free / WT-With Tumor observations used by notebook 03. '
-                'Vital status and therapy outcomes have not been converted into tumour-presence labels.</p>'
-                '<p><b>Model not connected.</b> No survival prediction or risk score is supplied.</p>')]),
+                'Vital status and therapy outcomes have not been converted into tumour-presence labels.</p>')]),
             self.provenance,
         ],layout=widgets.Layout(width='100%',max_width='1100px'))
 
     def close(self):
         self.imaging_panel.close()
+        self.prediction_panel.close()
         for widget in reversed(self._widgets):
             widget.close()
         self.widget.close()

@@ -1,0 +1,18 @@
+{
+  "elapsed_seconds": 22.62,
+  "source_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+  "module_sha256": "b5bec989e0d4234f6c6a67622c9aebfa747ecb84418f0daa8a96f055796f7fad",
+  "base_module_sha256": "da2e9aa7ebafbd70f89213b80a6def2da7d3a398164175b24f64985ef8219049",
+  "original_predictions_sha256": "4524b6e8dd8229de5b0dd1f4cd486ea86ab0015c2a437ee0e04221c5d1605a10",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.9.1",
+    "scikit-survival": "0.28.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8"
+  },
+  "patients": 509,
+  "deaths": 183
+}

@@ -1,0 +1,477 @@
+[
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 0.1
+    },
+    "inner_mean_brier": 0.13892490935204713,
+    "inner_fold_scores": [
+      0.17480393193196808,
+      0.11313778545610789,
+      0.12883301066806543
+    ],
+    "outer_fold": 1
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 1.0
+    },
+    "inner_mean_brier": 0.13790716095104516,
+    "inner_fold_scores": [
+      0.17306099668425834,
+      0.11313772752552874,
+      0.1275227586433484
+    ],
+    "outer_fold": 1
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 10.0
+    },
+    "inner_mean_brier": 0.1392623397461346,
+    "inner_fold_scores": [
+      0.17014234003725626,
+      0.11404927554028668,
+      0.13359540366086092
+    ],
+    "outer_fold": 1
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.139429918904041,
+    "inner_fold_scores": [
+      0.1691519986946617,
+      0.11515439346396487,
+      0.1339833645534964
+    ],
+    "outer_fold": 1
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.1419887504447396,
+    "inner_fold_scores": [
+      0.17558194648837183,
+      0.12191359087096997,
+      0.12847071397487697
+    ],
+    "outer_fold": 1
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.1413259867940816,
+    "inner_fold_scores": [
+      0.17074600468128293,
+      0.1163603526523615,
+      0.13687160304860033
+    ],
+    "outer_fold": 1
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.13880015465305895,
+    "inner_fold_scores": [
+      0.1720069772794242,
+      0.11657110485867483,
+      0.12782238182107783
+    ],
+    "outer_fold": 1
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 0.1
+    },
+    "inner_mean_brier": 0.13471612196036795,
+    "inner_fold_scores": [
+      0.1363925849732254,
+      0.14764490389682938,
+      0.12011087701104911
+    ],
+    "outer_fold": 2
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 1.0
+    },
+    "inner_mean_brier": 0.13472469661043932,
+    "inner_fold_scores": [
+      0.13581705013513362,
+      0.14739929663962026,
+      0.12095774305656404
+    ],
+    "outer_fold": 2
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 10.0
+    },
+    "inner_mean_brier": 0.13834655717192743,
+    "inner_fold_scores": [
+      0.13861194263900828,
+      0.14943647973064086,
+      0.12699124914613313
+    ],
+    "outer_fold": 2
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.14164440158811284,
+    "inner_fold_scores": [
+      0.1432231038669768,
+      0.14907911792580325,
+      0.13263098297155845
+    ],
+    "outer_fold": 2
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.13849434486913284,
+    "inner_fold_scores": [
+      0.14311761510784482,
+      0.14557639957232488,
+      0.12678901992722882
+    ],
+    "outer_fold": 2
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.1439590729603507,
+    "inner_fold_scores": [
+      0.14539291920348335,
+      0.15239396401095873,
+      0.13409033566661002
+    ],
+    "outer_fold": 2
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.1384493648659453,
+    "inner_fold_scores": [
+      0.1415044359873187,
+      0.14747449521645178,
+      0.1263691633940654
+    ],
+    "outer_fold": 2
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 0.1
+    },
+    "inner_mean_brier": 0.1469468577152703,
+    "inner_fold_scores": [
+      0.1628438523974966,
+      0.14680589982503145,
+      0.13119082092328282
+    ],
+    "outer_fold": 3
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 1.0
+    },
+    "inner_mean_brier": 0.14567655455896564,
+    "inner_fold_scores": [
+      0.16239513692373458,
+      0.14561572010527943,
+      0.1290188066478829
+    ],
+    "outer_fold": 3
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 10.0
+    },
+    "inner_mean_brier": 0.14422099888327808,
+    "inner_fold_scores": [
+      0.16282145183981145,
+      0.14536161909781006,
+      0.12447992571221267
+    ],
+    "outer_fold": 3
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.14362766453729414,
+    "inner_fold_scores": [
+      0.16112000909909413,
+      0.14426237108738885,
+      0.1255006134253994
+    ],
+    "outer_fold": 3
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.1437032690873011,
+    "inner_fold_scores": [
+      0.16294588803231685,
+      0.14149071979865602,
+      0.12667319943093042
+    ],
+    "outer_fold": 3
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.1443531191192142,
+    "inner_fold_scores": [
+      0.1606964655855312,
+      0.1459995408519902,
+      0.1263633509201212
+    ],
+    "outer_fold": 3
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.14296961536575956,
+    "inner_fold_scores": [
+      0.1616974548352273,
+      0.14407994640842298,
+      0.12313144485362842
+    ],
+    "outer_fold": 3
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 0.1
+    },
+    "inner_mean_brier": 0.14597102624470001,
+    "inner_fold_scores": [
+      0.12570832660852163,
+      0.1628333633860218,
+      0.1493713887395566
+    ],
+    "outer_fold": 4
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 1.0
+    },
+    "inner_mean_brier": 0.1435615332015663,
+    "inner_fold_scores": [
+      0.12679901319224543,
+      0.15408796599755345,
+      0.14979762041490008
+    ],
+    "outer_fold": 4
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 10.0
+    },
+    "inner_mean_brier": 0.1433245384106595,
+    "inner_fold_scores": [
+      0.13428051315480094,
+      0.14178129798185463,
+      0.15391180409532293
+    ],
+    "outer_fold": 4
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.14487163245238718,
+    "inner_fold_scores": [
+      0.13914823295098255,
+      0.13963026947732626,
+      0.1558363949288527
+    ],
+    "outer_fold": 4
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.14590050102440844,
+    "inner_fold_scores": [
+      0.1358420321907517,
+      0.15255643693968815,
+      0.1493030339427854
+    ],
+    "outer_fold": 4
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.1471915760189687,
+    "inner_fold_scores": [
+      0.14273084034542866,
+      0.14019355710700276,
+      0.15865033060447473
+    ],
+    "outer_fold": 4
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.1482263185338086,
+    "inner_fold_scores": [
+      0.13902257784579788,
+      0.151613047134778,
+      0.15404333062084993
+    ],
+    "outer_fold": 4
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 0.1
+    },
+    "inner_mean_brier": 0.13710524404896496,
+    "inner_fold_scores": [
+      0.12886798875875602,
+      0.1381702535136833,
+      0.14427748987445557
+    ],
+    "outer_fold": 5
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 1.0
+    },
+    "inner_mean_brier": 0.13722530863140417,
+    "inner_fold_scores": [
+      0.12956913538462955,
+      0.13853920364254074,
+      0.14356758686704219
+    ],
+    "outer_fold": 5
+  },
+  {
+    "model": "Cox_clinical",
+    "params": {
+      "alpha": 10.0
+    },
+    "inner_mean_brier": 0.138831980784167,
+    "inner_fold_scores": [
+      0.13341936982172853,
+      0.14156882215603556,
+      0.14150775037473695
+    ],
+    "outer_fold": 5
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.14001776688342152,
+    "inner_fold_scores": [
+      0.13287745699418738,
+      0.144261459356537,
+      0.14291438429954018
+    ],
+    "outer_fold": 5
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 10,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.1430589084577999,
+    "inner_fold_scores": [
+      0.12709836614325004,
+      0.15500166204846016,
+      0.1470766971816895
+    ],
+    "outer_fold": 5
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    "inner_mean_brier": 0.14130929849170706,
+    "inner_fold_scores": [
+      0.1365060448434081,
+      0.14414069190632667,
+      0.14328115872538646
+    ],
+    "outer_fold": 5
+  },
+  {
+    "model": "RSF_clinical",
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "inner_mean_brier": 0.14171065462651602,
+    "inner_fold_scores": [
+      0.13298933613881675,
+      0.14995647238553678,
+      0.14218615535519458
+    ],
+    "outer_fold": 5
+  }
+]

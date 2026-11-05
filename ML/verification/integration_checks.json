@@ -1,0 +1,44 @@
+{
+  "verified_at": "2026-11-04T15:40:18.179777+00:00",
+  "published_patients": 1089,
+  "clinical_publications": 1090,
+  "cohort_counts": {
+    "TCGA-LUAD": 585,
+    "TCGA-LUSC": 504
+  },
+  "exported_patients": 585,
+  "prediction_modes": {
+    "refit_unseen_patient": 13,
+    "out_of_fold": 509,
+    "unavailable": 63
+  },
+  "model_version": "luad-os-cox-20261029-8120a303895c",
+  "patients_with_declared_imaging": 22,
+  "patients_with_predictions_and_declared_imaging": 16,
+  "oof_horizons_and_positive_day_curves_match": true,
+  "refit_patients_excluded_from_training": true,
+  "dashboard_checks": [
+    {
+      "patient_id": "TCGA-50-5045",
+      "mode": "out_of_fold",
+      "passed": true
+    },
+    {
+      "patient_id": "TCGA-05-4244",
+      "mode": "refit_unseen_patient",
+      "passed": true
+    },
+    {
+      "patient_id": "TCGA-17-Z000",
+      "mode": "unavailable",
+      "passed": true
+    },
+    {
+      "patient_id": "TCGA-XC-AA0X",
+      "mode": "unsupported_cohort",
+      "passed": true
+    }
+  ],
+  "validation_scope": "Python widgets and actual Delta/asset readers; not a browser interaction test",
+  "export_sha256": "319f1bc22a9f009f4dee62aa889dba716303e44950bd77036caaf5db2e0e0e15"
+}

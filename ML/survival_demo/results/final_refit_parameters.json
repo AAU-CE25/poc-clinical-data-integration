@@ -1,0 +1,105 @@
+{
+  "Cox_clinical": {
+    "params": {
+      "alpha": 1.0
+    },
+    "cv_tuning": [
+      {
+        "model": "Cox_clinical",
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.138839220236789,
+        "inner_fold_scores": [
+          0.14210092311592074,
+          0.14786296113973318,
+          0.1265537764547131
+        ]
+      },
+      {
+        "model": "Cox_clinical",
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13863305619622368,
+        "inner_fold_scores": [
+          0.1421496184865537,
+          0.14670172774122675,
+          0.12704782236089066
+        ]
+      },
+      {
+        "model": "Cox_clinical",
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14014897689623182,
+        "inner_fold_scores": [
+          0.14540806207602552,
+          0.14611604156743713,
+          0.12892282704523284
+        ]
+      }
+    ]
+  },
+  "RSF_clinical": {
+    "params": {
+      "min_samples_leaf": 20,
+      "max_features": 1.0
+    },
+    "cv_tuning": [
+      {
+        "model": "RSF_clinical",
+        "params": {
+          "min_samples_leaf": 10,
+          "max_features": "sqrt"
+        },
+        "inner_mean_brier": 0.14002922571537688,
+        "inner_fold_scores": [
+          0.14655051872805655,
+          0.14497102009930374,
+          0.12856613831877034
+        ]
+      },
+      {
+        "model": "RSF_clinical",
+        "params": {
+          "min_samples_leaf": 10,
+          "max_features": 1.0
+        },
+        "inner_mean_brier": 0.14029499912678092,
+        "inner_fold_scores": [
+          0.14786132611471675,
+          0.1426948706902114,
+          0.13032880057541457
+        ]
+      },
+      {
+        "model": "RSF_clinical",
+        "params": {
+          "min_samples_leaf": 20,
+          "max_features": "sqrt"
+        },
+        "inner_mean_brier": 0.14174377679714759,
+        "inner_fold_scores": [
+          0.14835036889954992,
+          0.1474757350508849,
+          0.12940522644100794
+        ]
+      },
+      {
+        "model": "RSF_clinical",
+        "params": {
+          "min_samples_leaf": 20,
+          "max_features": 1.0
+        },
+        "inner_mean_brier": 0.13740510225406907,
+        "inner_fold_scores": [
+          0.1455397847930418,
+          0.14044329219919838,
+          0.12623222976996706
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+field,usable_patients,missing_patients,levels,decision,reason
+stage_detail,501,8,9,tested,"Tested instead of broad stage; mixed historical AJCC editions, availability undated"
+path_t,506,3,4,tested,Tested as broad T category; TX remains missing; availability undated
+path_n,498,11,4,tested,Tested as broad N category; NX remains missing; availability undated
+path_m,365,144,2,tested,"Tested as broad M category; MX remains missing, never recoded M0"
+prior_malignancy,509,0,2,tested,Tested as a history indicator; not the future recurrence of this cancer
+diagnoses.primary_diagnosis,509,0,12,not used,Deferred: historical heterogeneous labels; several very small subtypes
+diagnoses.laterality,499,10,2,not used,Deferred: low-priority anatomical candidate; bounded experiment avoids broad feature fishing
+diagnoses.tissue_or_organ_of_origin,509,0,6,not used,Deferred: uneven anatomical groups; can be prespecified in future validation
+diagnoses.residual_disease,380,129,4,not used,Excluded: postoperative information without a verified prediction landmark
+diagnoses.year_of_diagnosis,499,10,23,not used,"Audit only: calendar/care/censoring drift, not a biological predictor"
+diagnoses.ajcc_staging_system_edition,488,21,5,not used,Audit only: mixed editions not harmonized to a modern TNM edition
+demographic.race,454,55,4,not used,Not used: sparse groups and no prespecified justification for this benchmark
+demographic.country_of_residence_at_enrollment,508,1,8,not used,Audit only: collection-site proxy; transportability requires a separate design

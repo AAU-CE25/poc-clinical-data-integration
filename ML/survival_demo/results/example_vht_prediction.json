@@ -1,0 +1,21 @@
+{
+  "patient_id": "ILLUSTRATIVE_NOT_A_REAL_PATIENT",
+  "model": "Cox_clinical",
+  "model_version": "da2e9aa7ebaf",
+  "endpoint": "overall_survival_all_causes",
+  "time_origin": "recorded_diagnosis",
+  "input_context": "initial_clinical_annotation_availability_not_timestamped",
+  "predictions": [
+    {
+      "horizon_days": 365,
+      "survival_probability": 0.8286597718218951
+    },
+    {
+      "horizon_days": 730,
+      "survival_probability": 0.6521148411949184
+    }
+  ],
+  "individual_prediction_interval": null,
+  "validation": "internal_nested_5x3_patient_cross_validation",
+  "intended_use": "research_prototype"
+}

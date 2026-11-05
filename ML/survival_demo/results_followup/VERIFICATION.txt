@@ -1,0 +1,8 @@
+Verified 29 October 2026
+17 automated tests passed, including original 9 and follow-up 8.
+All 9 follow-up notebook code cells executed with real IPython outputs.
+No interactive Jupyter UI test was performed.
+Original model predictions reproduced in all 5 folds at 1e-10 tolerance.
+All original results, models, source module and notebook preserved byte-for-byte.
+3 new figures visually inspected.
+All 4 saved candidate models exercised in tests and notebook inference.

@@ -2,7 +2,7 @@
 
 This semester project explores how clinical data, patient-specific imaging and predictive modelling can support a Virtual Human Twin (VHT). The current system connects a local clinical lakehouse to an interactive patient dashboard.
 
-**Status: the database and visualisation are connected. The dashboard is ready for the next integration step, but a prediction model is not connected yet.**
+**Status: clinical data, verified 3D surfaces and the LUAD survival model are connected. Open notebook 06 to use the dashboard; notebook 09 republishes the packaged prediction outputs.**
 
 This is a patient-specific research prototype contributing towards a VHT. It does not currently simulate a patient's changing anatomy or automatically update predictions from new observations. VR is outside the current scope.
 
@@ -16,6 +16,8 @@ This is a patient-specific research prototype contributing towards a VHT. It doe
 - Expandable clinical source records and provenance details.
 - Interactive lung and lesion/nodule surfaces generated from existing DICOM segmentations.
 - Clearing the previous patient's surface when switching to someone without imaging.
+- Versioned overall-survival curves and 365/730-day probabilities for supported LUAD patients.
+- Held-out validation outputs distinguished from additional inference and missing inputs.
 - Preserving the selected patient, snapshot and 3D camera when a filter changes but the selection remains valid.
 
 A **3D model** means a visualisation surface. A **prediction model** means the statistical or machine-learning model. These are separate components.
@@ -40,12 +42,16 @@ These counts describe the current data and local files, rather than permanent co
 
 ## Project layout
 
-Keep `Visuals` and `database` beside each other. This README belongs in the project root: the folder containing both of them. The outer folder can have any name and be stored anywhere on your computer.
+Keep `Visuals`, `database` and `ML` beside each other. This README belongs in their parent folder, which can have any name and location.
 
 | Path from the project root | Purpose |
 |---|---|
 | `Visuals/requirements.txt` | The single dependency file for the current visualisation/database workflow |
 | `Visuals/06_lakehouse_dashboard.ipynb` | Main database-backed dashboard |
+| `Visuals/09_connect_survival_model.ipynb` | Validate/publish survival outputs and inspect coverage |
+| `Visuals/vht_predictions.py` | Read-only survival panel |
+| `ML/` | Preserved model, validated exports, integration checks |
+| `INTEGRATION.md` | Completed integration, data contract and team handoff |
 | `Visuals/08_import_full_cohorts.ipynb` | Discover, download and publish the full cohorts |
 | `Visuals/04_prepare_imaging.ipynb` | Prepare supported existing DICOM SEG annotations as surfaces |
 | `Visuals/05_download_imaging.ipynb` | Download/restore supported imaging annotations when needed |
@@ -74,14 +80,14 @@ The latest separate updates to `vht_lakehouse.py` and `vht_lakehouse_browser.py`
 
 ### Existing working environment
 
-If notebooks already run, keep using that environment. Open **PowerShell in the project root** (the folder containing `Visuals` and `database`), then run:
+If notebooks already run, keep using that environment. To install/update the project's dependencies, run this in **PowerShell from the project root**:
 
 ```powershell
 Set-Location .\Visuals
 py -m pip install -r .\requirements.txt
 ```
 
-If your terminal is already inside `Visuals`, skip the `Set-Location` line. Install from `Visuals`: the requirements file installs the sibling database package using `-e ../database`. The notebook kernel must use the same Python environment that received the installation.
+If your terminal is already inside `Visuals`, skip the `Set-Location` line. The requirements file installs the sibling database package using `-e ../database`. The notebook kernel must use the same Python environment that received the installation.
 
 ### New isolated environment
 
@@ -99,7 +105,7 @@ Select **Python (VHT lung)** in the notebooks. These commands do not require act
 
 The completed user import ran under Python 3.14.3 on Windows. Development checks also ran under Python 3.12 on Linux. The requirements file uses compatible version ranges; it is not an exact environment lockfile.
 
-Maintain **one `Visuals/requirements.txt`**. Add any dependencies required by the eventual model integration there. The current file covers the implemented workflow, not an unseen teammate's training environment.
+Maintain **one `Visuals/requirements.txt`** for the dashboard, publication and integration checks. Prediction display reads validated JSON/Delta, so no additional ML dependency or executable model loading is needed. Rebuilding the model export uses the separately preserved Python 3.12 training dependencies in `ML/survival_demo/requirements.txt`; see `INTEGRATION.md`.
 
 ## Project-relative paths and moving the project
 
@@ -121,13 +127,13 @@ Start JupyterLab from `Visuals` and keep the kernel's working directory there. I
 
 To move the project or share it with a teammate:
 
-1. Keep the `Visuals` and `database` folders together, including the data needed for the intended demo.
+1. Keep the `Visuals`, `database` and `ML` folders together, including the data needed for the intended demo.
 2. Create a local Python environment and install `Visuals/requirements.txt` on the destination machine. Do not rely on a copied `.venv` or an old editable database-package installation after moving the folder.
-3. Launch JupyterLab from `Visuals`, select the intended kernel, and open 06.
+3. Launch JupyterLab from `Visuals`, select the intended kernel, run 09 if predictions are not yet published, and open 06.
 
 ## Running the project
 
-### Fresh checkout: 08 → 05 → 04 → 06
+### Fresh checkout: 08 → 05 → 04 → 09 → 06
 
 Install the single requirements file, start JupyterLab from `Visuals`, and run each
 notebook's cells from top to bottom:
@@ -135,7 +141,8 @@ notebook's cells from top to bottom:
 1. **08:** discover the cohorts, download clinical XML and publish patient snapshots.
 2. **05:** download the selected existing DICOM SEG annotations (`selection_mode = "bundled"`).
 3. **04:** prepare and verify the 3D surfaces.
-4. **06:** open the dashboard.
+4. **09:** validate and publish the supplied survival predictions.
+5. **06:** open the dashboard.
 
 The imaging steps read patient/cohort identity from
 `database/data/full_cohort/plan.json`, created by 08. They do not require the legacy
@@ -145,11 +152,9 @@ LUSC cases are supported; case-only patients are not excluded from imaging.
 Keep `Visuals/SOURCE_INVENTORY.json` and
 `Visuals/integration_inputs/VHT_Data_Metadata_Export.zip` in the checkout. The
 inventory identifies the bundled annotations; the ZIP supplies their published
-metadata. Downloaded data, generated surfaces and lakehouse tables remain ignored
-by Git. A fresh checkout therefore needs network access for downloads.
+metadata. Downloaded clinical XML, DICOM segmentations, generated surfaces and lakehouse tables remain ignored by Git. The small, frozen ML source archive and exported research results are included separately under `ML` for reproducibility. A fresh checkout therefore needs network access for downloads.
 
-Clinical-only use needs **08 → 06**. With existing clinical and imaging data, open
-**06** directly. Notebooks 03 and 07 are not prerequisites. The old 03 workflow
+Without imaging, use **08 → 09 → 06** for clinical data and survival predictions, or **08 → 06** for clinical data alone. With existing clinical, imaging and published prediction data, open **06** directly. Notebooks 03 and 07 are not prerequisites. The old 03 workflow
 still needs its original CSVs; this change does not recreate its replay inputs.
 
 If 08 uses a non-default plan location, set the same `plan_path` in 05 and 04.
@@ -208,76 +213,24 @@ The database publishes imaging metadata references while the dashboard resolves 
 - Missing imaging does not mean that a patient has no tumour.
 - A publication snapshot is a version of the stored patient data. It is not automatically a clinical observation at a particular time.
 
-The current dashboard does not provide survival predictions or disease-state replay from the lakehouse projection.
+The dashboard now displays supported LUAD survival predictions from a separate versioned Gold table. Disease-state replay remains unavailable from the lakehouse projection.
 
-## Connecting the prediction model — next development step
+## Connected survival model
 
-The patient selection, clinical data connection and visualisation are in place. What remains is the model-output interface and its display.
+The integration is implemented; see [INTEGRATION.md](INTEGRATION.md) for the complete handoff. The shared data ZIP contains `gold/survival_predictions`; a code-only Git checkout must create this table by running 09 after clinical publication. Notebook **09** validates and republishes `ML/exports/survival_predictions.json` idempotently.
 
-**The interface below is a proposal, not implemented functionality.** The current adapter deliberately rejects a publication with non-empty `predictions`, because its prediction format has not yet been agreed. Dropping a prediction file into the project or editing an existing bundle will not connect the model.
+| Prediction availability | Patients |
+|---|---:|
+| LUAD: stored out-of-fold curves from internal validation | 509 |
+| LUAD: additional final-model inference, excluded from training and not evaluated | 13 |
+| LUAD: insufficient clinical input data | 63 |
+| LUSC: model outside its validation cohort | 504 |
 
-### Suggested first integration
+The display includes 365/730-day overall-survival probabilities, a sampled curve, output version, missing inputs and source identity. With multiple output versions, selection is explicit. Probabilities are anchored to recorded diagnosis and describe a retrospective research estimate; they are not probabilities from today or from the selected scan.
 
-Start with a manual export from the teammate's model: predictions for a few identifiable patients, plus model and input provenance. A JSON file is sufficient for an initial integration; an online model service is not required.
+Predictions use the original model's clinical TSV snapshot. `input_bundle_id`, `prediction_day` and `input_cutoff_day` are null, and `view_binding` is `patient_identity_only`. The selected XML publication is display context, not a falsely asserted inference source. Existing `patient_bundles` remain unchanged with `predictions: null`; the reader intentionally continues to reject unsupported embedded prediction payloads.
 
-| Information | Purpose |
-|---|---|
-| `prediction_id` | Identify the prediction independently of the patient |
-| `patient_id`, `cohort_id` | Match the output to the correct TCGA patient and cohort |
-| `input_bundle_id` | Identify the exact database snapshot used as the source |
-| Model name and version | Identify the fitted model, not only the algorithm family |
-| Endpoint | State what is predicted, such as overall survival |
-| Prediction type | Distinguish a survival curve, probability at a horizon, or relative-risk score |
-| Baseline or updated prediction | Explain whether follow-up information was used |
-| Prediction day and input cutoff | Explain the clinical time of prediction and the information allowed as input |
-| Time origin, units and horizon reference | Distinguish time from diagnosis from time after an updated prediction |
-| Prediction values | Supply the curve points, horizon probability or precisely defined score |
-| Availability status/reason | Explain why no prediction was produced for a patient |
-
-Keep generation timestamps separate from clinical time. Generating a file today does not make its prediction a new clinical observation.
-
-For example, this is a **synthetic illustration only**, not a model result or a supported loader format:
-
-```json
-{
-  "schema_version": 1,
-  "prediction_id": "example-prediction-001",
-  "patient_id": "EXAMPLE-PATIENT-NOT-REAL",
-  "cohort_id": "TCGA-LUAD",
-  "input_bundle_id": "replace-with-the-actual-input-bundle-id",
-  "model": {"name": "CoxPH", "version": "example-baseline-v1"},
-  "endpoint": "overall_survival",
-  "prediction_type": "survival_curve",
-  "prediction_mode": "baseline",
-  "prediction_day": 0,
-  "input_cutoff_day": 0,
-  "time_origin": "initial_pathological_diagnosis",
-  "horizon_reference": "prediction_day",
-  "time_unit": "days",
-  "status": "ok",
-  "survival_curve": {
-    "times": [0, 365, 730],
-    "probabilities": [1.0, 0.8, 0.6]
-  }
-}
-```
-
-The team should confirm the actual model's endpoint, feature definitions and timing before adopting a schema. Keep the feature list and input/preprocessing version with the model output or its linked metadata. A bundle may contain later outcomes: its ID records provenance, but does not by itself establish that the model used only information available at the prediction time.
-
-### Integration work to implement
-
-1. Agree on the output fields and obtain real example outputs for a few patients.
-2. Add an output reader and validation for patient/cohort/snapshot identity, units and value ranges.
-3. Add a prediction panel with a survival curve or the actual type of output supplied by the model.
-4. Display endpoint, model version, prediction timing and missing-prediction explanations.
-5. If predictions are stored in Delta, add a defined prediction table/publication interface. Preserve immutable existing bundles rather than changing their JSON in place.
-6. Check switching between patients, missing predictions, multiple prediction versions and mismatched IDs.
-
-For survival curves, validate increasing time coordinates, probabilities between zero and one, and non-increasing survival probabilities. A relative-hazard score is not a death probability and needs a clearly stated reference.
-
-A baseline prediction must remain labelled as baseline. Updated predictions require a model and preprocessing pipeline that support the newer observations; the dashboard cannot make a baseline model dynamic just by moving a timeline control. Display a recalculation only when a new model output has actually been produced from the permitted inputs.
-
-Start with model integration for clinical records. Imaging availability should not become a requirement unless the model explicitly uses imaging features.
+There is no automatic inference on newly imported XML, dynamic anatomy prediction, imaging predictor or clinical validation claim. The ML component, database and viewer now have a working versioned interface on which to build those separately justified extensions.
 
 ## Validation and troubleshooting
 
@@ -304,9 +257,9 @@ Useful manual checks after changing the dashboard:
 | New Python changes do not appear | Restart the kernel and run 06 again |
 | GDC/network download failure | Rerun the download cell; already verified downloads are reused |
 | Writer-lock error | Confirm the recorded publisher process has stopped before removing a stale `.writer.lock`; never remove an active writer's lock |
-| A model output is not displayed | Prediction integration is not implemented yet; use the proposed interface section above |
+| A model output is not displayed | Check the panel explanation, cohort, output version, and run notebook 09; only the supplied LUAD outputs are supported |
 
-You may share the local data separately to avoid repeat downloads. For a code-only checkout, follow **08 → 05 → 04 → 06** to rebuild the clinical database and restore the supported imaging assets. Existing metadata checksums remain enforced: a mismatched regenerated file must be investigated, not accepted by disabling verification.
+Keep the downloaded data, prepared surfaces and publication reports when handing the project to another group member. A code-only copy is insufficient to reproduce the existing local imaging views without downloading and preparing their source assets.
 
 ## Data sources
 

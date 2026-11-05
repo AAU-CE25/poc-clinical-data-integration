@@ -1,0 +1,842 @@
+[
+  {
+    "model": "Cox_clinical",
+    "outer_fold": 1,
+    "selected_params": {
+      "alpha": 1.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.13892490935204713,
+        "inner_fold_scores": [
+          0.17480393193196808,
+          0.11313778545610789,
+          0.12883301066806543
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13790716095104516,
+        "inner_fold_scores": [
+          0.17306099668425834,
+          0.11313772752552874,
+          0.1275227586433484
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.1392623397461346,
+        "inner_fold_scores": [
+          0.17014234003725626,
+          0.11404927554028668,
+          0.13359540366086092
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_substage",
+    "outer_fold": 1,
+    "selected_params": {
+      "alpha": 1.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14278147618703943,
+        "inner_fold_scores": [
+          0.17430286666255992,
+          0.12580958707754436,
+          0.12823197482101403
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13801751299177129,
+        "inner_fold_scores": [
+          0.17127946560994425,
+          0.11489793828728319,
+          0.1278751350780864
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13894960286078073,
+        "inner_fold_scores": [
+          0.17047006332648396,
+          0.11335438320432809,
+          0.13302436205153012
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_TNM",
+    "outer_fold": 1,
+    "selected_params": {
+      "alpha": 1.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14156608378533916,
+        "inner_fold_scores": [
+          0.17483364755196523,
+          0.11617683314710132,
+          0.13368777065695098
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14076550839073979,
+        "inner_fold_scores": [
+          0.1722490835231009,
+          0.11625782658360288,
+          0.13378961506551565
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14084557293292663,
+        "inner_fold_scores": [
+          0.16872066392088575,
+          0.11674409102721604,
+          0.13707196385067807
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_history",
+    "outer_fold": 1,
+    "selected_params": {
+      "alpha": 1.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.13690023746786026,
+        "inner_fold_scores": [
+          0.17249437350468416,
+          0.11215588040948271,
+          0.12605045848941387
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13581731291232782,
+        "inner_fold_scores": [
+          0.17109056713655155,
+          0.1122766967173781,
+          0.12408467488305387
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13793584400398545,
+        "inner_fold_scores": [
+          0.16927845379497544,
+          0.11350287724336822,
+          0.13102620097361267
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_clinical",
+    "outer_fold": 2,
+    "selected_params": {
+      "alpha": 0.1
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.13471612196036795,
+        "inner_fold_scores": [
+          0.1363925849732254,
+          0.14764490389682938,
+          0.12011087701104911
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13472469661043932,
+        "inner_fold_scores": [
+          0.13581705013513362,
+          0.14739929663962026,
+          0.12095774305656404
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13834655717192743,
+        "inner_fold_scores": [
+          0.13861194263900828,
+          0.14943647973064086,
+          0.12699124914613313
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_substage",
+    "outer_fold": 2,
+    "selected_params": {
+      "alpha": 1.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14064437748644276,
+        "inner_fold_scores": [
+          0.14485026427976,
+          0.1495510370149403,
+          0.12753183116462796
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13832990714250157,
+        "inner_fold_scores": [
+          0.14149772707794797,
+          0.14702978518727494,
+          0.12646220916228182
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13833201864573075,
+        "inner_fold_scores": [
+          0.13957232127122804,
+          0.14753259788102754,
+          0.1278911367849367
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_TNM",
+    "outer_fold": 2,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14377231872395577,
+        "inner_fold_scores": [
+          0.1474399478645253,
+          0.1531527413635027,
+          0.13072426694383932
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14187442422191593,
+        "inner_fold_scores": [
+          0.1448554140618893,
+          0.15112041755668926,
+          0.12964744104716924
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14017702046298272,
+        "inner_fold_scores": [
+          0.14011873039203715,
+          0.150289259620284,
+          0.13012307137662696
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_history",
+    "outer_fold": 2,
+    "selected_params": {
+      "alpha": 1.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.13522740015094306,
+        "inner_fold_scores": [
+          0.13697517641869783,
+          0.14511419128704844,
+          0.12359283274708294
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13496927315009175,
+        "inner_fold_scores": [
+          0.13617093302563105,
+          0.14519438586558436,
+          0.12354250055905977
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13815671134723523,
+        "inner_fold_scores": [
+          0.13853558224078705,
+          0.1483919890438331,
+          0.12754256275708553
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_clinical",
+    "outer_fold": 3,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.1469468577152703,
+        "inner_fold_scores": [
+          0.1628438523974966,
+          0.14680589982503145,
+          0.13119082092328282
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14567655455896564,
+        "inner_fold_scores": [
+          0.16239513692373458,
+          0.14561572010527943,
+          0.1290188066478829
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14422099888327808,
+        "inner_fold_scores": [
+          0.16282145183981145,
+          0.14536161909781006,
+          0.12447992571221267
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_substage",
+    "outer_fold": 3,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.15380896908481623,
+        "inner_fold_scores": [
+          0.16804292581789643,
+          0.15310605499820057,
+          0.14027792643835166
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14921735691025317,
+        "inner_fold_scores": [
+          0.16623409124187227,
+          0.14944652377974194,
+          0.13197145570914534
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14537853542068743,
+        "inner_fold_scores": [
+          0.16461901458698794,
+          0.14607734713875417,
+          0.12543924453632022
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_TNM",
+    "outer_fold": 3,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.15056894262631623,
+        "inner_fold_scores": [
+          0.17204275599808105,
+          0.14465040245603358,
+          0.13501366942483412
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.1482698452215457,
+        "inner_fold_scores": [
+          0.16953479633095286,
+          0.14502339671427852,
+          0.1302513426194058
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.1455625231726659,
+        "inner_fold_scores": [
+          0.16486095374272083,
+          0.14567019048328153,
+          0.1261564252919954
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_history",
+    "outer_fold": 3,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.1467304028328454,
+        "inner_fold_scores": [
+          0.16310793347398445,
+          0.14732240968308802,
+          0.12976086534146375
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14534510597303324,
+        "inner_fold_scores": [
+          0.16232254147234654,
+          0.14588026484771766,
+          0.12783251159903553
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14401414468715687,
+        "inner_fold_scores": [
+          0.16250997438219378,
+          0.14540143316727774,
+          0.124131026511999
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_clinical",
+    "outer_fold": 4,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14597102624470001,
+        "inner_fold_scores": [
+          0.12570832660852163,
+          0.1628333633860218,
+          0.1493713887395566
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.1435615332015663,
+        "inner_fold_scores": [
+          0.12679901319224543,
+          0.15408796599755345,
+          0.14979762041490008
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.1433245384106595,
+        "inner_fold_scores": [
+          0.13428051315480094,
+          0.14178129798185463,
+          0.15391180409532293
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_substage",
+    "outer_fold": 4,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.15373403102396418,
+        "inner_fold_scores": [
+          0.13296141400417305,
+          0.17105675851863092,
+          0.15718392054908858
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14872031395022547,
+        "inner_fold_scores": [
+          0.13002937482359733,
+          0.16142123814367004,
+          0.15471032888340902
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14406193462322092,
+        "inner_fold_scores": [
+          0.13297631544140176,
+          0.14487736015030783,
+          0.15433212827795317
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_TNM",
+    "outer_fold": 4,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14945250248278572,
+        "inner_fold_scores": [
+          0.1268867880465832,
+          0.17018830208417135,
+          0.15128241731760253
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.1475721459075714,
+        "inner_fold_scores": [
+          0.12662160403396752,
+          0.16384175265339293,
+          0.1522530810353537
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.14425721515774745,
+        "inner_fold_scores": [
+          0.13290287243235582,
+          0.14438745365183664,
+          0.15548131938904983
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_history",
+    "outer_fold": 4,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14609016005525513,
+        "inner_fold_scores": [
+          0.12690725059579247,
+          0.16413292943059882,
+          0.1472303001393741
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14346849454632657,
+        "inner_fold_scores": [
+          0.12734081645439832,
+          0.1553518770315036,
+          0.1477127901530778
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.1432087936361575,
+        "inner_fold_scores": [
+          0.13423451908838535,
+          0.14260705837112647,
+          0.15278480344896064
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_clinical",
+    "outer_fold": 5,
+    "selected_params": {
+      "alpha": 0.1
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.13710524404896496,
+        "inner_fold_scores": [
+          0.12886798875875602,
+          0.1381702535136833,
+          0.14427748987445557
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13722530863140417,
+        "inner_fold_scores": [
+          0.12956913538462955,
+          0.13853920364254074,
+          0.14356758686704219
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.138831980784167,
+        "inner_fold_scores": [
+          0.13341936982172853,
+          0.14156882215603556,
+          0.14150775037473695
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_substage",
+    "outer_fold": 5,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.1443437208279299,
+        "inner_fold_scores": [
+          0.13547366702305466,
+          0.14004418142761957,
+          0.15751331403311544
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14239018134543086,
+        "inner_fold_scores": [
+          0.13548585054620021,
+          0.14031129437673084,
+          0.1513733991133615
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13981892527474224,
+        "inner_fold_scores": [
+          0.13477959339316042,
+          0.14203207332780102,
+          0.1426451091032652
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_TNM",
+    "outer_fold": 5,
+    "selected_params": {
+      "alpha": 10.0
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.14324583490118303,
+        "inner_fold_scores": [
+          0.1338808020438907,
+          0.1422194324749093,
+          0.15363727018474913
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.14132173842746884,
+        "inner_fold_scores": [
+          0.13328715942082364,
+          0.14186333139518484,
+          0.14881472446639804
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13830850493454883,
+        "inner_fold_scores": [
+          0.13228192275973516,
+          0.14235557736965318,
+          0.1402880146742581
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Cox_history",
+    "outer_fold": 5,
+    "selected_params": {
+      "alpha": 0.1
+    },
+    "search": [
+      {
+        "params": {
+          "alpha": 0.1
+        },
+        "inner_mean_brier": 0.13639824655401364,
+        "inner_fold_scores": [
+          0.12626737523016643,
+          0.1389567026081447,
+          0.14397066182372972
+        ]
+      },
+      {
+        "params": {
+          "alpha": 1.0
+        },
+        "inner_mean_brier": 0.13655002285688891,
+        "inner_fold_scores": [
+          0.12697928250012497,
+          0.139297270786004,
+          0.1433735152845378
+        ]
+      },
+      {
+        "params": {
+          "alpha": 10.0
+        },
+        "inner_mean_brier": 0.13834987497194715,
+        "inner_fold_scores": [
+          0.13189076072631944,
+          0.14173209716453256,
+          0.14142676702498946
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "case_ids": 585,
+  "primary_diagnosis_patients": 522,
+  "eligible_patients": 509,
+  "deaths": 183,
+  "censored": 326,
+  "excluded_patients": 76,
+  "exclusion_flags_overlap": {
+    "no_primary_diagnosis": 63,
+    "index_not_diagnosis": 63,
+    "unknown_vital_status": 63,
+    "missing_endpoint_time": 72,
+    "nonpositive_endpoint_time": 4,
+    "followup_after_death": 0
+  },
+  "missing_predictors_in_cohort": {
+    "age": 10,
+    "sex": 0,
+    "stage": 8,
+    "smoking_status": 14,
+    "pack_years": 162
+  },
+  "stage_counts": {
+    "I": 273,
+    "II": 122,
+    "III": 81,
+    "IV": 25,
+    "Missing": 8
+  },
+  "horizon_support": [
+    {
+      "day": 365,
+      "observed_at_or_beyond": 402,
+      "deaths_by_horizon": 57,
+      "censored_before_horizon": 50
+    },
+    {
+      "day": 730,
+      "observed_at_or_beyond": 225,
+      "deaths_by_horizon": 105,
+      "censored_before_horizon": 179
+    }
+  ],
+  "timing_limitation": "Initial pathological stage and exposure availability dates are not established. Diagnosis-anchored retrospective research benchmark only."
+}

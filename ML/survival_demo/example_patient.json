@@ -1,0 +1,8 @@
+{
+  "patient_id": "ILLUSTRATIVE_NOT_A_REAL_PATIENT",
+  "age": 65,
+  "sex": "female",
+  "stage": "II",
+  "smoking_status": "former_recent",
+  "pack_years": 40
+}

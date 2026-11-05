@@ -1,0 +1,63 @@
+{
+  "design": "Prespecified follow-up after inspecting the first benchmark; exploratory, not an untouched test",
+  "source_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+  "base_module_sha256": "da2e9aa7ebafbd70f89213b80a6def2da7d3a398164175b24f64985ef8219049",
+  "outer_folds": "Reuse the original five patient-level folds exactly",
+  "candidate_features": {
+    "Cox_clinical": [
+      "age",
+      "sex",
+      "stage",
+      "smoking_status",
+      "pack_years"
+    ],
+    "Cox_substage": [
+      "age",
+      "sex",
+      "stage_detail",
+      "smoking_status",
+      "pack_years"
+    ],
+    "Cox_TNM": [
+      "age",
+      "sex",
+      "path_t",
+      "path_n",
+      "path_m",
+      "smoking_status",
+      "pack_years"
+    ],
+    "Cox_history": [
+      "age",
+      "sex",
+      "stage",
+      "smoking_status",
+      "pack_years",
+      "prior_malignancy"
+    ]
+  },
+  "alpha_grid": [
+    {
+      "alpha": 0.1
+    },
+    {
+      "alpha": 1.0
+    },
+    {
+      "alpha": 10.0
+    }
+  ],
+  "selection": "inner 3-fold mean IPCW Brier at 365/730 days",
+  "calibration": "Original Cox only: S_cal(t)=S(t)^c, one positive c in [0.25,4], minimizing IPCW binary log loss at both horizons",
+  "calibration_crossfit": "3 folds within outer training; each base alpha is itself tuned inside its crossfit training partition",
+  "bootstrap": "2000 paired patient resamples within fixed outer folds; fitted models and IPCW weights fixed; conditional intervals only",
+  "default_model": "Keep original Cox pending independent evidence; no automatic replacement based on explored validation",
+  "limitations": [
+    "Historical pathological features are not timestamped; retrospective annotation benchmark only",
+    "Mixed AJCC editions; not re-staged into a modern system",
+    "Marginal censoring weights assume adequate independent censoring",
+    "Small late-stage groups and sparse deaths at the prediction horizons",
+    "Multiple exploratory comparisons; no confirmatory significance claim",
+    "Recalibration is not personalized uncertainty or external validation"
+  ]
+}

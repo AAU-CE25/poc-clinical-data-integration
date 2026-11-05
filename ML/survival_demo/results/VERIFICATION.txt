@@ -1,0 +1,22 @@
+Verification performed for the supplied first experiment
+
+Training: completed 5 outer folds, with 3 inner folds for clinical-model tuning.
+Cohort: 509 patients; 183 observed deaths; 326 right-censored observations.
+Source archive and model-module hashes: results/run_manifest.json.
+
+Unit checks: 9 passed (python -m unittest discover -s tests -v).
+Checks cover patient uniqueness, duplicate export handling, missing death times,
+horizon censoring, training-only imputation, exclusion of outcome features,
+model serialization, probability constraints, input schema and complete OOF coverage.
+
+Notebook: all 11 code cells executed successfully, without error outputs.
+Execution method: IPython in-process; the build environment does not allow TCP
+or IPC kernel sockets. Notebook remains a standard Python 3 Jupyter notebook.
+Interactive Jupyter UI behavior was not tested.
+
+Figures: comparison, calibration and example survival curves visually inspected.
+CLI: new-profile prediction executed successfully from the saved Cox model.
+Notebook: both saved models loaded and produced predictions for the example input.
+
+Validation remains internal and exploratory. No independent external cohort,
+prospective clinical evaluation, or individual prediction intervals are available.

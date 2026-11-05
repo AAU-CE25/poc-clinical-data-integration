@@ -1,0 +1,6 @@
+patient_id,survival_12m,survival_24m,model,missing_inputs,context
+fictional_example,0.8286597718218951,0.6521148411949184,Cox_clinical,,Retrospective initial-clinical-annotation estimate; not a validated at-diagnosis clinical prediction
+fictional_example,0.8368383453280936,0.6642104653294625,Cox_history,,Exploratory retrospective research estimate; not clinically validated
+fictional_example,0.8641209879231256,0.718598256097467,Cox_substage,,Exploratory retrospective research estimate; not clinically validated
+fictional_example,0.833045417602426,0.6615968231432714,Cox_TNM,,Exploratory retrospective research estimate; not clinically validated
+fictional_example,0.8307626271988475,0.6558853360546277,Cox_clinical_recalibrated,,Exploratory retrospective research estimate; not clinically validated

@@ -1,0 +1,16 @@
+{
+  "python": "3.12.14",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.9.1",
+    "scikit-survival": "0.28.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8"
+  },
+  "elapsed_seconds": 54.95,
+  "source_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+  "module_sha256": "da2e9aa7ebafbd70f89213b80a6def2da7d3a398164175b24f64985ef8219049",
+  "cohort_patients": 509
+}
