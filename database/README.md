@@ -2,7 +2,51 @@
 
 This repository focuses on batch ingestion and harmonization for a pan-cancer research lakehouse, starting with open-access TCGA-LUAD and TCGA-LUSC data from the [NCI GDC](https://api.gdc.cancer.gov). Planned outputs are a consolidated **patient snapshot / dashboard bundle with image and selected shape-asset references** and **survival-analysis research data**; this PoC does not claim clinical validity. The proposed infrastructure links and versions existing patient-specific segmentation/model assets for downstream 3D visualization. Generating segmentations, mesh conversion algorithms, dashboard/timeline UI, rendering and dynamic time-aligned anatomy remain downstream, not implemented here. References do not imply local pixels, verified meshes or guaranteed previews/downloads.
 
-Status: pinned GDC manifest/raw landing and CT metadata references, plus an **optional local Python/Delta metadata pilot for TCGA-50-5045** described below. The [revised logical models](docs/data-models/data-model-imaging.md) remain proposals for final all-domain review; the pilot implements only bounded projections. Full harmonization, orchestration and production products remain future work; no cloud platform is selected.
+Current status: patient-scoped GDC publications and an offline **five-patient A/B/C demographics/diagnosis simulation** reuse the shared local Delta lakehouse. The integrated checkout also contains the existing imaging/dashboard and cached prediction consumers. See the [dated acquisition evidence](PROJECT_CONSIDERATIONS.md#five-selected-dashboard-patients-verified-local-acquisition-2026-11-11) and [clinic workflow](#simulated-clinic-clinical-slice) below. The TCGA-50-5045 pilot counts describe the original acceptance, not current multi-patient coverage. Full all-domain harmonization, scheduling and production architecture remain unimplemented; no cloud platform is selected.
+
+## Simulated clinic clinical slice
+
+Run from the checkout root containing `database` and `Visuals`, using the **existing** virtual environment and downloaded five-patient inputs. This workflow makes no network calls and needs no new dependencies.
+
+```powershell
+$clinicInputs = @(
+  "--mapping", ".\database\mappings\simulated_clinics_v1.json",
+  "--seed-plan", ".\database\data\selected_patients\dashboard_five\plan.json",
+  "--raw-root", ".\database\data\raw\gdc",
+  "--exports-root", ".\database\data\simulated_clinics\clinical_v1\exports",
+  "--lakehouse-root", ".\database\data\lakehouse_pilot"
+)
+.\.venv\Scripts\python.exe -m lakehouse_poc.lakehouse.clinical_harmonization export @clinicInputs
+.\.venv\Scripts\python.exe -m lakehouse_poc.lakehouse.clinical_harmonization ingest @clinicInputs `
+  --metadata-zip .\Visuals\integration_inputs\VHT_Data_Metadata_Export.zip `
+  --report .\database\data\simulated_clinics\clinical_v1\initial_publication.json
+
+# The same ingest is an exact replay, not a new clinical observation.
+.\.venv\Scripts\python.exe -m lakehouse_poc.lakehouse.clinical_harmonization correct @clinicInputs
+.\.venv\Scripts\python.exe -m lakehouse_poc.lakehouse.clinical_harmonization ingest @clinicInputs --revision 2 `
+  --metadata-zip .\Visuals\integration_inputs\VHT_Data_Metadata_Export.zip `
+  --report .\database\data\simulated_clinics\clinical_v1\correction_publication.json
+```
+
+Clinic A uses plain NDJSON, B long-form CSV and C namespaced XML. These are custom demo formats, **not FHIR/mCODE**. Explicit aliases map fifteen clinic representations to the same five canonical patients. Only gender, initial-pathologic age, histology, anatomic subdivision, clinical/pathologic stage and edition are harmonized. Outcomes, treatments, visits, dates and offsets are not imported. No imaging or predictions are republished.
+
+Generated exports are immutable per patient/revision and isolated under `database\data\simulated_clinics\clinical_v1`. Bronze preserves their bytes, manifests, upstream XML and mapping evidence in the **existing** `database\data\lakehouse_pilot`. Its nine Silver graph schemas and Gold `patient_bundles` row schema are unchanged; synthetic rows have clinic namespaces and derived/synthetic provenance. Two append-only Silver audit tables, `clinic_identity_mappings` and `clinic_validation_results`, supply exact verified mapping/validation pins. A `valid` audit result means preflight passed, not that Gold publication succeeded.
+
+B-001 revision 1 intentionally omits the recorded age; revision 2 restores the original **72** and pins the previous export hash. Both publications remain selectable. `source_values_json` separates raw clinic cells, canonical missingness and original GDC values/attributes; a synthetic omission never rewrites the source's missingness. Changes to a used mapping version fail; use a new mapping version and isolated export location. Old snapshots verify against their stored mapping, not the active config.
+
+Unknown IDs/codes, malformed/contradictory records, invalid values and unapproved source changes are retained with rejection reasons and a nonzero result. If any submitted export is invalid, that batch publishes no clinical/Gold rows. Storage failures after preflight can leave completed publications/unpublished revisions: the report distinguishes that state, and replay recovers without deleting history. Optional repeated `--manifest` flags select specific exports inside the isolated exports root.
+
+The existing dashboard labels each synthetic clinic/revision and exposes original-vs-export values. Cached predictions are not loaded for synthetic snapshots. **Refresh does not reload Python code in an already-running notebook kernel.** Reload the updated modules, then rerun the existing dashboard construction cell to create a new widget; no notebook file edit or kernel restart is required:
+
+```python
+import importlib
+from lakehouse_poc.lakehouse import prototype
+import vht_predictions, vht_lakehouse, vht_lakehouse_browser
+for module in (prototype, vht_predictions, vht_lakehouse, vht_lakehouse_browser):
+    importlib.reload(module)
+```
+
+Measured verification and preserved-history details are recorded in [project considerations](PROJECT_CONSIDERATIONS.md#simulated-clinic-clinical-slice-approved-and-verified-2026-11-11). This is a manual batch slice, not scheduling, production ingestion or clinical validation.
 
 ## Quickstart: obtain the sample
 
@@ -58,7 +102,7 @@ $metadataZip = "C:\path\to\VHT_Data_Metadata_Export_9252.zip" # Supply the actua
   --output .\data\lakehouse_pilot
 ```
 
-The SHA256 above identifies the inspected metadata export, **not SEG/STL bytes**. `--metadata-sha256` is optional for another explicitly chosen export; every run records the actual archive hash. The fixed pilot cannot be changed through a participant flag. `--cohort`, `--manifest`, `--imaging-manifest` and `--raw-root` support local input-path overrides, not source refresh. Missing/corrupt clinical XML fails with the existing `gdc-sample-data` setup/repair instructions; the pilot never downloads anything.
+The SHA256 above identifies the inspected metadata export, **not SEG/STL bytes**. `--metadata-sha256` is optional for another explicitly chosen export; every run records the actual archive hash. The current CLI supports `--participant` or `--all-patients` using explicitly pinned inputs; the counts below describe the original one-patient run. `--cohort`, `--manifest`, `--imaging-manifest` and `--raw-root` support local input-path overrides, not source refresh. Missing/corrupt clinical XML fails with the existing `gdc-sample-data` setup/repair instructions; the publisher never downloads anything.
 
 | Output under `data\lakehouse_pilot` | Physical prototype projection / selected rows per real-input bundle |
 |---|---|

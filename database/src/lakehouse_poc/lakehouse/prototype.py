@@ -153,10 +153,21 @@ def project(inputs: dict, execution: dict, batch_id: str, now: str) -> dict[str,
                              offset_origin=("GDC BCR initial pathologic diagnosis; retain field attributes"
                                             if clinical_source == "clinical.xml" else
                                             "Not applicable: case identity metadata without clinical observations"))
-    add("participants", participant_id, inputs["participant"], "GDC", clinical_hash, "observed", clinical_evidence)
+    clinical_namespace, clinical_origin = "GDC", "observed"
+    if "clinic_profile" in inputs:
+        from .clinical_harmonization import validate_profile
+
+        profile = inputs["clinic_profile"]
+        validate_profile(profile)
+        require(execution.get("clinic_profile") == profile and clinical_hash == profile["export_sha256"],
+                "Synthetic clinical execution/source profile mismatch")
+        clinical_namespace, clinical_origin = f"SIMULATED_CLINIC/{profile['clinic_id']}", "derived"
+        clinical_evidence.update(clinic_profile=profile, upstream_origin="observed",
+                                 offset_origin="Clinical-only synthetic representation; no offsets/dates imported")
+    add("participants", participant_id, inputs["participant"], clinical_namespace, clinical_hash, clinical_origin, clinical_evidence)
     for record in inputs["clinical"]:
         add("clinical_facts", (record["kind"], record["record_context"], record["source_record_id"]),
-            record, "GDC", clinical_hash, "observed", clinical_evidence)
+            record, clinical_namespace, clinical_hash, clinical_origin, clinical_evidence)
     refs = inputs["ct_references"]
     annotations = inputs["annotations"]
     inventory = unique(inputs["export"]["SOURCE_INVENTORY.json"], ("collection_id", "sop_uid"), "inventory")
@@ -397,6 +408,14 @@ def verify_pinned(root: Path, bundle: dict) -> None:
     validate_graph(tables)
     require(tables["participants"][0]["participant_id"] == bundle["participant_id"],
             "Publication/pinned patient identities disagree")
+    if "clinic_profile" in bundle["execution"]:
+        from .clinical_harmonization import verify_clinic_pins
+
+        verify_clinic_pins(root, bundle)
+    else:
+        require(not any(r["source_system"].startswith("SIMULATED_CLINIC/")
+                        for name in ("participants", "clinical_facts") for r in tables[name]),
+                "Synthetic clinical rows require an explicit publication profile")
 
 
 def public_row(row: dict) -> dict:
@@ -430,6 +449,12 @@ def _publish_loaded(inputs: dict, output: Path, execution_extra: dict | None = N
     from deltalake.exceptions import DeltaError
 
     execution = dict(runtime(), **(execution_extra or {}))
+    if "clinic_profile" in inputs:
+        from .clinical_harmonization import validate_profile
+
+        validate_profile(inputs["clinic_profile"])
+        require("clinic_profile" not in execution, "Synthetic execution profile must come from validated inputs")
+        execution["clinic_profile"] = inputs["clinic_profile"]
     now = datetime.now(timezone.utc).isoformat()
     batch_id = str(uuid4())
     tables = project(inputs, execution, batch_id, now)
@@ -497,6 +522,14 @@ def publish(output: Path, tables: dict, declared_schemas: dict, source_records: 
             "Clinical observations unreconciled; no colleague clinical rows or survival labels imported",
         ],
     }
+    if "clinic_profile" in execution:
+        bundle["selection_policy"] = "one explicitly selected clinic demographics/diagnosis export"
+        bundle["limitations"] = [
+            "Synthetic clinic representation of existing observed GDC values, not a treating clinic",
+            "Demographics and diagnosis only; no outcomes, treatments, clinical dates or offsets imported",
+            "Clinic copies are not independent patients or clinical assessments; omissions remain explicit",
+            "No imaging/prediction publication, clinical alignment, reconciliation or clinical-validity claim",
+        ]
     bundle_id = identity(bundle)
     verify_pinned(output, bundle)
     append_revisions(output / "gold" / "patient_bundles", [{

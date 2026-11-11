@@ -1,6 +1,6 @@
 # Project considerations and report sources
 
-Last updated: 2026-10-29
+Last updated: 2026-11-11
 
 Working notes for the final lung cancer research lakehouse PoC report. This file records requirements, evidence, design considerations and unresolved questions; it is not the final report or an approved implementation schema.
 
@@ -313,3 +313,64 @@ Links below identify the repository revision inspected during the initial review
 ## Maintenance for the final report
 
 Update this file as evidence arrives or decisions are agreed. Record the date, decision, rationale and supporting reference. Keep unresolved assumptions visible, distinguish implementation from plans, and add actual results only when produced.
+
+## Five selected dashboard patients: verified local acquisition (2026-11-11)
+
+The user requested **only TCGA-50-6590, TCGA-50-5941, TCGA-50-5072, TCGA-J2-A4AD and TCGA-J2-A4AG**. This run reused the already integrated `feature/dashboard-integration` checkout at `ad1bacd`, its `full_cohort` filtered-plan helpers, existing `prepare_imaging.decode_seg` version 1.1 and unchanged Silver/Gold contracts. No second adapter, new schema, full-cohort import or lakehouse migration was introduced. The earlier sections above remain historical evidence, not the scope of this run.
+
+| Selected patient | Clinical source records | Imaging studies / annotation sets | Verified local STL roles | Publication ID prefix |
+| --- | ---: | ---: | --- | --- |
+| TCGA-50-6590 | 5 | 1 / 1 | Lung, tumour | `9c2f7547324d5bd0` |
+| TCGA-50-5941 | 6 | 1 / 1 | Lung, tumour | `bfb414194afa535e` |
+| TCGA-50-5072 | 8 | 2 / 3 | Lung/tumour set and two lung/nodule sets | `cc9be850b9e6fd62` |
+| TCGA-J2-A4AD | 3 | 1 / 1 | Lung, tumour | `f75a58c7262aad75` |
+| TCGA-J2-A4AG | 4 | 1 / 1 | Lung, tumour | `7bc943c2e722cbf6` |
+
+Actual acquisition was **five open GDC Clinical Supplement BCR XML files (243,650 bytes) and seven existing IDC BINARY SEG objects (8,722,800 bytes)**: 8,966,450 source bytes downloaded, no pre-existing selected sources to reuse. Exact patient/project/case UUID, file association, XML size/MD5/SHA256 and parsed identities were checked. The saved GDC status identifies **Data Release 46.0, August 10, 2026**. Case/file queries and clinical download URLs were restricted to the five-ID allowlist.
+
+The seven bundled annotation series were resolved in the official **IDC v25** index and each exact series UUID prefix was authoritatively listed before its single object was fetched. Receipts retain object URLs/keys, bytes, MD5, declared SHA256, patient/study/SEG-series/SOP/frame identity, source references and IDC provenance. All seven index rows report initial/revised IDC version **19**, **CC BY 4.0**, DOI **10.5281/zenodo.8345959**. SEG series are not misidentified as their referenced CT/PET source series. No source CT/PET volumes, other annotation variants, biospecimen or molecular files were acquired.
+
+The existing unsmoothed, zero-padded marching-cubes decoder generated **14 STLs (72,693,176 bytes)** in the paths already declared by the bundled metadata. All seven SEG and fourteen STL SHA256 values match that unchanged export; source grids, affine transforms, LPS/mm and frame/reference identities were checked. The original 36-record imaging manifest was not rewritten or filtered in place. The metadata ZIP remains SHA256 `54cfed7a490efc0cc40410a9ad3b055a787b81d9a64c26ad21bc482f0234a634`.
+
+Only these five patients were published into the existing dashboard's default `database\data\lakehouse_pilot`: **five Gold bundles, 26 clinical facts, six imaging studies, seven annotation revisions and fourteen model assets**. Full bundle IDs, filtered reproducible GDC plan, acquisition receipts, preparation/readback results and replay evidence are under ignored `database\data\selected_patients\dashboard_five\`. The full-cohort plan was not created or modified.
+
+Five existing **out-of-fold** prediction records were selected from the packaged export without changing their content or IDs, independently matched to the archived curves/horizons and fold assignments, and published to the existing prediction table. No training, inference or executable model loading occurred. Git's Windows checkout uses CRLF for the fold-map CSV and feature-pipeline source: their committed LF blobs match the recorded source SHA256, and local bytes were verified to differ only by that lossless checkout conversion; no artifact or recorded hash was rewritten.
+
+Actual Delta pin/hash readback and Python dashboard widgets verified all five patients, all seven selectable annotation sets, all fourteen surfaces and all five survival curves, including the verified-3D filter and refresh. This is not a browser-rendering test. An exact replay reused five XML files, seven SEG objects and fourteen STLs, downloaded **zero source bytes**, added zero prediction records, and retained identical bundle IDs, table versions and row counts. Hash readback confirmed **185 pre-existing files unchanged**, including the original raw/Delta history, imaging, ML artifacts and notebook cells/outputs. The live Jupyter process was not restarted or stopped.
+
+Open the existing `Visuals\06_lakehouse_dashboard.ipynb` from `Visuals` and use **Refresh patients**. For TCGA-50-5072, the **Scan** selector exposes its three annotation sets across two studies. The current editable database package was repointed within the existing `.venv` because it initially could not import this branch's `full_cohort` module; no global dependency install or notebook edit was needed.
+
+**Limits preserved:** clinical stage remains unrecorded with source reason `Not Applicable`; follow-up counts are source records, not necessarily dated visits, and conflicting/missing outcome observations remain unreconciled. Scan-to-clinical alignment is `unknown_unaligned`; a nodule label does not establish malignancy. Survival outputs remain retrospective TSV-derived research results with `patient_identity_only` binding and null `input_bundle_id`/clinical availability dates, not predictions generated from the newly downloaded XML. No clinical-completeness or clinical-readiness claim is made. No other patients were downloaded/prepared/published, existing other-patient data was preserved, and no branch switch, staging, commit, push or PR occurred.
+
+## Simulated clinic clinical slice: approved and verified (2026-11-11)
+
+After creating `feature/data-infrastructure` from the integrated branch, the user selected **simulated clinic feeds and clinical harmonization**. The approved scope was clarified to **demographics and diagnosis only**, separate selectable A/B/C snapshots, and an intentionally omitted field restored from the original source in a later export. Outcomes/treatments, new patients/downloads, scheduling, further Git operations and production architecture were not approved.
+
+The implementation reuses `pilot_inputs.clinical_projection`, the existing single-writer/content-addressed Bronze and append-only `prototype` publisher, and its pinned graph reader. Source transports are a standard-library-only extractor; a bounded lakehouse module handles explicit mapping, typed validation, audit and manual jobs. Two auxiliary Silver tables, `clinic_identity_mappings` and `clinic_validation_results`, were approved; the nine existing graph schemas and Gold row schema were not migrated. The public reader verifies synthetic profile/audit/source pins and still reads legacy publications.
+
+| Verified result | Measured evidence |
+| --- | --- |
+| Initial clinic batch | 15 separately labeled clinical-only publications: five canonical patients represented in A plain NDJSON, B long-form CSV and C namespaced XML. Each selects one participant and one existing diagnosis context, not a new clinical assessment. |
+| Exact replay | Identical publication IDs, table versions and row counts. No new graph, audit or Gold rows/Delta commits; operational attempt receipts may append. |
+| Correction | B-001 revision 1 omits initial-pathologic age with explicit synthetic missingness; revision 2 restores the original recorded **72**, pinning the old export hash. Both bundles and raw exports remain readable. Stable participant/diagnosis fact IDs remain unchanged; provenance revisions differ. |
+| Rejected feeds | Separate unmapped-code and unmapped-identity examples are retained in Bronze with visible rejection reasons. A valid-plus-invalid batch publishes no clinical/Gold rows. Exact rejected replay adds no audit rows or commits. |
+| Shared physical totals afterward | 21 participants, 42 clinical facts and 21 Gold bundles = the original five real bundles plus sixteen synthetic publications. Identity mappings: 15 rows; validation: 18 rows = fifteen initial valid, one valid correction and two rejected examples. |
+| Real imaging projections | Unchanged table versions/counts: six studies, seven annotations, fourteen segments, fourteen model assets and fourteen asset-input links. The synthetic profile does not select/rewrite imaging. |
+| Preservation | **198 original immutable files** remained size/hash-identical, **eight original bundles** across the shared and historical root-pilot stores remained checksum-identical/readable, and both original receipt prefixes were retained. The user's existing report notes are preserved before this appended section. |
+| Focused automated evidence | **87 tests passed** across independent transport/clinical fixtures, temporary-Delta replay/correction/mapping/quarantine/recovery, legacy producer/patient isolation and targeted dashboard/browser/prediction tests. |
+| Actual consumer evidence | Fresh Python widgets/readers verified synthetic labels, original-vs-wrapper values and no cached prediction loading for synthetic snapshots. This was not a browser-rendering test or a change to the live Jupyter kernel. |
+
+Correction bundle IDs:
+
+- Revision 1, omitted age: `0cf6f03cfab6a775f4ca8877ac29635a1c6b1143cb772872d863039509fafc9a`.
+- Revision 2, restored original age: `952ec813ba1d2d62d950e22e13711c1c5c5fb019e6face25b9fc5ff5c2383a1b`.
+
+Reproducible exports, initial/correction/replay/rejection reports and preservation evidence are under ignored `database\data\simulated_clinics\clinical_v1`. [Manual commands](README.md#simulated-clinic-clinical-slice) and [source contracts](docs/simulation-and-harmonization.md#implemented-demographicsdiagnosis-slice) distinguish new functionality from broader historical proposals. Runtime files remain local/untracked; this does not commit clinical data to Git.
+
+**Important considerations:** local aliases and diagnosis aliases are synthetic wrappers, not real treating clinics, TCGA TSS values, new biological observations or established occurrence correspondence. Rows use derived/synthetic wrapper provenance with original observed GDC values/text/attributes/missing reasons retained separately. Clinical stage remains source-null; no silent filling, adjudication, temporal alignment, clinical validity or FHIR/mCODE conformance is claimed. No random generation or generator-derived expected oracle is used.
+
+Mappings are immutable by version and exact content; old publications use their stored mappings/audit pins. A `valid` audit row is preflight evidence, not a publication-success claim. Delta writes remain per table: recover storage failures with reported completed subsets and replay, not deletion/reset/VACUUM. Recurrent scheduling remains a later decision.
+
+No new dependencies, source acquisition, SEG/STL preparation, prediction publication, inference/model loading, notebook file edits or Jupyter process changes occurred. In an already-running notebook, **refresh alone does not reload changed Python modules**: follow the README reload guidance and recreate the existing dashboard widget to enable synthetic labels and prediction guards.
+
+Source links retained for the report: [GDC clinical dictionary](https://docs.gdc.cancer.gov/Data_Dictionary/viewer/#?view=table-definition-view&id=clinical), [NCI GDC API](https://api.gdc.cancer.gov), [shared identity/time/provenance contract](docs/overview.md#shared-identity-time-revision-and-provenance-contract), and [Delta history/retention documentation](https://docs.delta.io/delta-utility/). These are project references, not a new live acquisition, fresh external-documentation audit or clinical-standard conformance assessment.

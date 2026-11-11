@@ -1,16 +1,32 @@
 # Simulated clinics and harmonization
 
-Related conceptual models: [Clinical](data-models/data-model-clinical.md), [Biospecimen](data-models/data-model-biospecimen.md), [Molecular](data-models/data-model-molecular.md) and [Imaging](data-models/data-model-imaging.md). The [local pilot](overview.md#implemented-local-pilot-projection) implements bounded one-participant projections; the full models and simulated feeds remain unimplemented.
+Related conceptual models: [Clinical](data-models/data-model-clinical.md), [Biospecimen](data-models/data-model-biospecimen.md), [Molecular](data-models/data-model-molecular.md) and [Imaging](data-models/data-model-imaging.md). The current implementation includes the bounded A/B/C clinical slice below and the existing multi-patient publisher; historical one-participant documentation is not its full coverage. Full-domain simulation/harmonization and orchestration remain proposals.
+
+## Implemented demographics/diagnosis slice
+
+The approved local slice reuses five existing patients: TCGA-50-6590, TCGA-50-5941, TCGA-50-5072, TCGA-J2-A4AD and TCGA-J2-A4AG. Each clinic has five explicit local patient/diagnosis mappings; copies are not independent people or assessments. The importer resolves identities from `database\mappings\simulated_clinics_v1.json`, never from demographics, alias numbering or clinical day.
+
+Clinic A emits plain NDJSON, B long-form CSV and C small namespaced XML, one immutable patient export per revision. Mappings define exact field/code/missing-reason translations. They preserve original GDC meanings, clinical/pathologic stage separation and edition; they do not claim standard clinical terminology or FHIR/mCODE conformance. Free text remains source text. No visits, outcomes, treatment records, calendar dates or offsets are invented/imported.
+
+`extractors\clinic_feeds.py` handles bounded transports without Delta/network dependencies. `lakehouse\clinical_harmonization.py` drives verified cached source projection, deterministic generation, strict harmonization and manual shared-root ingestion. Handcrafted expected test fixtures are independent of generator/importer logic; there is no random seed or pipeline-generated expected-results oracle.
+
+The existing Bronze/Silver/Gold root is reused, not recreated. Exports/reports live separately under ignored `database\data\simulated_clinics\clinical_v1`; source bundles and existing runtime assets are untouched. Shared participant/clinical rows have `SIMULATED_CLINIC/A`, `/B` or `/C` namespaces, `origin=derived`, explicit synthetic profiles and preserved upstream observed provenance. Other patient-graph tables are empty in this profile. Gold retains separately selectable clinic snapshots and exact Silver/identity/mapping/validation pins.
+
+The additional `silver\clinic_identity_mappings` and `silver\clinic_validation_results` tables are append-only audit evidence, not extra clinical observations. The latter separates `valid`/`rejected` preflight from the publication status in the run report. All submitted exports are checked first: any invalid input produces visible Bronze/quarantine evidence, nonzero status, and no clinical/Gold publication from that batch. Per-table storage failures can still leave completed/unpublished work; explicit reports and replay handle recovery.
+
+B-001's first export deliberately omits TCGA-50-6590's recorded age. Its second restores **72**, with a predecessor hash. Both raw exports, stable fact IDs, immutable row revisions and old/new publications are retained. Original GDC cells remain separate from synthetic missingness; the importer does not silently fill omissions from upstream evidence. A new mapping version preserves previous mapping rows and publications; verification reads pinned bytes, not the active config.
+
+The dashboard labels synthetic snapshots, shows raw/canonical/original values and does not load cached predictions for them. Existing real snapshot behavior remains supported. See [manual commands and notebook reload guidance](../README.md#simulated-clinic-clinical-slice) and [dated measured evidence](../PROJECT_CONSIDERATIONS.md#simulated-clinic-clinical-slice-approved-and-verified-2026-11-11).
 
 ## Why simulate centers
 TCGA/TCIA are curated archives, not ready operational clinic feeds. Simulated source centers remain necessary to test multi-site ingestion, schema variation, and harmonization. Keep `synthetic_clinic_id` distinct from the TCGA tissue source site (TSS) and barcode sequencing/characterization center. Preserve biological values as observed unless they were explicitly synthetically generated; mark observed, synthetic, and derived data distinctly.
 
-Example simulated exports:
+Future full-domain export ideas, not implemented exchange contracts:
 - Clinic A: FHIR/mCODE NDJSON + DICOM
 - Clinic B: CSV + DICOM + MAF
 - Clinic C: XML/JSON + DICOM
 
-Introduce controlled schema, code, unit, date, structure, and missingness differences first; add intentional errors only later. Use codebooks and keep generator settings, seeds, and expected results as a test oracle separate from the pipeline.
+Introduce controlled differences with explicit source semantics. The current clinical slice varies fields, codes, structure and missingness only, with separate rejected-input examples; it does not vary units/dates. Keep generator settings/seeds documented and expected results independently authored, rather than deriving a test oracle from the pipeline.
 
 ## Principles
 - TCGA source stays immutable with original IDs and provenance.

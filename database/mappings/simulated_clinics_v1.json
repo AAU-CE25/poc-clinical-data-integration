@@ -1,0 +1,49 @@
+{
+  "format": "clinical-demographics-diagnosis-1",
+  "mapping_version": "clinic-mapping-1",
+  "patients": [
+    {"participant_id": "TCGA-50-6590", "case_id": "114a34c0-983b-4d90-9181-1823c9637a63", "project_id": "TCGA-LUAD", "file_id": "b41a9fe7-40b8-4411-8685-3c443436b200", "xml_sha256": "ed84df04b8d38ce599879dc503979f39d8f8374bf746cefca1362324499e9ab7"},
+    {"participant_id": "TCGA-50-5941", "case_id": "f3f024c2-52f1-400e-946c-398f5b72e6dc", "project_id": "TCGA-LUAD", "file_id": "8fc29a3a-e851-45ed-9c4f-267ff4a04a28", "xml_sha256": "aad1132201f3edbcf7740f694e48a4494af7537547c4dcf1edfcfddaab77c0a3"},
+    {"participant_id": "TCGA-50-5072", "case_id": "1575148b-0f63-44ee-86fd-93ae1a02be0b", "project_id": "TCGA-LUAD", "file_id": "60d5f0c2-8aa0-4448-92f3-141afb00fed7", "xml_sha256": "f1619c49afeaff769b808517fc6255337c14b1c56a9fb93f8ab0b449a9ab03a8"},
+    {"participant_id": "TCGA-J2-A4AD", "case_id": "096bd95f-9900-4db2-b1c4-103902c3b31f", "project_id": "TCGA-LUAD", "file_id": "4299a677-458d-4324-989b-89edbdb8761d", "xml_sha256": "4accb1b6288af5812499e8999b6a7d6982a740332c85ce0334a1178aeed07f9f"},
+    {"participant_id": "TCGA-J2-A4AG", "case_id": "e21e2af3-dc71-41fa-94ba-7a7929f47d90", "project_id": "TCGA-LUAD", "file_id": "8c673b5b-786e-44f9-9064-0f63a71a2b2b", "xml_sha256": "bbe046ef4637dcda98875da891e04e50252d35e9507a4101ddac3c262b758873"}
+  ],
+  "identities": [
+    {"clinic_id": "A", "local_patient_id": "A-001", "local_diagnosis_id": "A-001-diagnosis", "participant_id": "TCGA-50-6590"},
+    {"clinic_id": "A", "local_patient_id": "A-002", "local_diagnosis_id": "A-002-diagnosis", "participant_id": "TCGA-50-5941"},
+    {"clinic_id": "A", "local_patient_id": "A-003", "local_diagnosis_id": "A-003-diagnosis", "participant_id": "TCGA-50-5072"},
+    {"clinic_id": "A", "local_patient_id": "A-004", "local_diagnosis_id": "A-004-diagnosis", "participant_id": "TCGA-J2-A4AD"},
+    {"clinic_id": "A", "local_patient_id": "A-005", "local_diagnosis_id": "A-005-diagnosis", "participant_id": "TCGA-J2-A4AG"},
+    {"clinic_id": "B", "local_patient_id": "B-001", "local_diagnosis_id": "B-001-diagnosis", "participant_id": "TCGA-50-6590"},
+    {"clinic_id": "B", "local_patient_id": "B-002", "local_diagnosis_id": "B-002-diagnosis", "participant_id": "TCGA-50-5941"},
+    {"clinic_id": "B", "local_patient_id": "B-003", "local_diagnosis_id": "B-003-diagnosis", "participant_id": "TCGA-50-5072"},
+    {"clinic_id": "B", "local_patient_id": "B-004", "local_diagnosis_id": "B-004-diagnosis", "participant_id": "TCGA-J2-A4AD"},
+    {"clinic_id": "B", "local_patient_id": "B-005", "local_diagnosis_id": "B-005-diagnosis", "participant_id": "TCGA-J2-A4AG"},
+    {"clinic_id": "C", "local_patient_id": "C-001", "local_diagnosis_id": "C-001-diagnosis", "participant_id": "TCGA-50-6590"},
+    {"clinic_id": "C", "local_patient_id": "C-002", "local_diagnosis_id": "C-002-diagnosis", "participant_id": "TCGA-50-5941"},
+    {"clinic_id": "C", "local_patient_id": "C-003", "local_diagnosis_id": "C-003-diagnosis", "participant_id": "TCGA-50-5072"},
+    {"clinic_id": "C", "local_patient_id": "C-004", "local_diagnosis_id": "C-004-diagnosis", "participant_id": "TCGA-J2-A4AD"},
+    {"clinic_id": "C", "local_patient_id": "C-005", "local_diagnosis_id": "C-005-diagnosis", "participant_id": "TCGA-J2-A4AG"}
+  ],
+  "clinics": {
+    "A": {
+      "encoding": "ndjson",
+      "fields": {"gender": "gender", "age_at_initial_pathologic_diagnosis": "age_at_initial_pathologic_diagnosis", "histological_type": "histological_type", "anatomic_neoplasm_subdivision": "anatomic_neoplasm_subdivision", "clinical_stage": "stage_event/clinical_stage", "pathologic_stage": "stage_event/pathologic_stage", "system_version": "stage_event/system_version"},
+      "codes": {},
+      "missing_codes": {"Not Applicable": "Not Applicable", "Not Available": "Not Available", "Discrepancy": "Discrepancy", "[Not Available]": "[Not Available]", "[Not Applicable]": "[Not Applicable]", "[Unknown]": "[Unknown]", "element_absent": "element_absent", "xsi:nil": "xsi:nil", "empty": "empty"}
+    },
+    "B": {
+      "encoding": "csv",
+      "fields": {"sex": "gender", "age_years": "age_at_initial_pathologic_diagnosis", "histology": "histological_type", "site": "anatomic_neoplasm_subdivision", "c_stage": "stage_event/clinical_stage", "p_stage": "stage_event/pathologic_stage", "edition": "stage_event/system_version"},
+      "codes": {"gender": {"F": "FEMALE", "M": "MALE"}, "stage_event/pathologic_stage": {"IA": "Stage IA", "IB": "Stage IB", "IIIA": "Stage IIIA"}, "stage_event/system_version": {"6": "6th", "7": "7th"}},
+      "missing_codes": {"NAPP": "Not Applicable", "NAV": "Not Available", "DISC": "Discrepancy", "BRACKET_NAV": "[Not Available]", "BRACKET_NAPP": "[Not Applicable]", "UNKNOWN": "[Unknown]", "ABSENT": "element_absent", "NIL": "xsi:nil", "EMPTY": "empty"}
+    },
+    "C": {
+      "encoding": "xml",
+      "fields": {"reported_gender": "gender", "diagnosis_age": "age_at_initial_pathologic_diagnosis", "histology_text": "histological_type", "anatomic_site": "anatomic_neoplasm_subdivision", "clinical": "stage_event/clinical_stage", "pathological": "stage_event/pathologic_stage", "staging_edition": "stage_event/system_version"},
+      "codes": {"gender": {"female": "FEMALE", "male": "MALE"}, "stage_event/pathologic_stage": {"ia": "Stage IA", "ib": "Stage IB", "iiia": "Stage IIIA"}, "stage_event/system_version": {"sixth": "6th", "seventh": "7th"}},
+      "missing_codes": {"NOT_APPLICABLE": "Not Applicable", "NOT_AVAILABLE": "Not Available", "DISCREPANCY": "Discrepancy", "BRACKET_NOT_AVAILABLE": "[Not Available]", "BRACKET_NOT_APPLICABLE": "[Not Applicable]", "UNKNOWN": "[Unknown]", "ABSENT": "element_absent", "NIL": "xsi:nil", "EMPTY": "empty"}
+    }
+  },
+  "omission": {"clinic_id": "B", "local_patient_id": "B-001", "revision": 1, "field": "age_at_initial_pathologic_diagnosis", "reason": "synthetic_export_omission"}
+}
