@@ -23,7 +23,13 @@ class PredictionPanel:
         self.widget = widgets.VBox([self.version, self.status, self.body])
         self.records = {}
         patient = snapshot.participant
-        if patient["project_id"] != "TCGA-LUAD":
+        profile = getattr(snapshot, "bundle", {}).get("execution", {}).get("clinic_profile")
+        if profile is not None:
+            from lakehouse_poc.lakehouse.clinical_harmonization import validate_profile
+            validate_profile(profile)
+            self.status.value = ("<p><b>Simulated clinical export.</b> Cached patient predictions are not "
+                "loaded for this snapshot; it is not a model-input publication.</p>")
+        elif patient["project_id"] != "TCGA-LUAD":
             self.status.value = ("<p><b>No prediction for this cohort.</b> "
                 "This model has not been validated for " + escape(patient["project_id"]) + ".</p>")
         else:

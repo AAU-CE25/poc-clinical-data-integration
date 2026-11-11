@@ -42,8 +42,18 @@ def list_publications(lakehouse_root):
                  == bundle['participant_id'], 'Publication listing patient mismatch.')
         listing.append(dict(**{k:row[k] for k in columns},
                             project_id=people[0]['project_id'],
-                            has_declared_model=bool(bundle['records']['model_assets'])))
-    return pd.DataFrame(listing, columns=columns + ['project_id', 'has_declared_model'])
+                            has_declared_model=bool(bundle['records']['model_assets']),
+                            source_label=publication_source_label(bundle)))
+    return pd.DataFrame(listing, columns=columns + ['project_id', 'has_declared_model', 'source_label'])
+
+
+def publication_source_label(bundle):
+    profile = bundle.get('execution', {}).get('clinic_profile')
+    if profile is None:
+        return ''
+    from lakehouse_poc.lakehouse.clinical_harmonization import validate_profile
+    validate_profile(profile)
+    return f"SIMULATED clinic {profile['clinic_id']} | {profile['local_patient_id']} | revision {profile['revision']}"
 
 
 def _safe_path(root, relative):
@@ -177,12 +187,27 @@ def clinical_facts_html(snapshot):
     parts = ['<p>These are the clinical facts in the selected publication. They are '
              '<b>unreconciled source records</b>, not a current-state summary or an as-of-day replay. '
              'Source offsets are shown with their original field names.</p>']
+    def cell_rows(values):
+        rows = []
+        for field, cell in values.items():
+            row = {'Source field':field, 'Recorded value':_value(cell.get('value')),
+                   'Missing reason':cell.get('missing_reason') or '',
+                   'Source attributes':json.dumps(cell.get('attributes',{}),ensure_ascii=False)}
+            if 'clinic_profile' in snapshot.bundle['execution']:
+                upstream = cell['upstream_gdc']
+                row.update({'Raw clinic cell':json.dumps(cell['clinic_raw'],ensure_ascii=False),
+                            'Original GDC value':_value(upstream['value']),
+                            'Original GDC missing reason':upstream['missing_reason'] or '',
+                            'Original GDC attributes':json.dumps(upstream['attributes'],ensure_ascii=False)})
+            rows.append(row)
+        return rows
+
+    if 'clinic_profile' in snapshot.bundle['execution']:
+        parts.append('<h4>Synthetic demographics and original GDC values</h4>'
+                     + _table(cell_rows(json.loads(snapshot.participant['source_values_json']))))
     for fact in snapshot.records['clinical_facts']:
         values = json.loads(fact['source_values_json'])
-        rows = [{'Source field':field, 'Recorded value':_value(cell.get('value')),
-                 'Missing reason':cell.get('missing_reason') or '',
-                 'Source attributes':json.dumps(cell.get('attributes',{}),ensure_ascii=False)}
-                for field,cell in values.items()]
+        rows = cell_rows(values)
         parts.append('<h4>'+html.escape(fact['kind']+' · '+fact['record_context'])+'</h4>'
                      '<p>Source record: '+html.escape(fact['source_record_id'])+'<br>'
                      'Time reference: '+html.escape(_value(fact.get('time_origin')))+'</p>'
@@ -301,6 +326,12 @@ class LakehouseDashboard:
         source_values = json.loads(p.get('source_values_json') or '{}')
         clinical_status = source_values.get('clinical_import_status')
         clinical_availability = ''
+        simulation = publication_source_label(snapshot.bundle)
+        if simulation:
+            profile = snapshot.bundle['execution']['clinic_profile']
+            clinical_availability = ('<p><b>' + html.escape(simulation) + '</b>: a synthetic export of '
+                'existing GDC demographics/diagnosis, not a treating clinic or a new clinical assessment. '
+                'Original values and deliberate export omissions are shown separately.</p>')
         if clinical_status:
             clinical_message = {'no_clinical_xml': 'No matching public clinical XML file was found',
                                 'ambiguous_clinical_xml': 'Several clinical XML files were found; none was selected'}.get(
@@ -326,6 +357,9 @@ class LakehouseDashboard:
             +_table(pins)+'<h4>Local imaging checks</h4>'
             +snapshot.asset_checks.to_html(index=False,escape=True,border=0)
             +'<h4>Source-series references</h4>'+_table(source_rows))
+        if simulation:
+            provenance.value += ('<h4>Synthetic source and pinned mapping/validation</h4><pre>'
+                + html.escape(json.dumps(profile,indent=2)) + '</pre>')
         self.provenance = widgets.Accordion(children=[provenance])
         self.provenance.set_title(0,'Publication provenance and asset checks')
         self.provenance.selected_index = None

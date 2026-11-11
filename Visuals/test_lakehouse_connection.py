@@ -131,6 +131,27 @@ class ConnectionTests(unittest.TestCase):
         for value in ['../outside.stl','/outside.stl','C:\\outside.stl']:
             with self.assertRaises(ValueError):_safe_path(self.assets,value)
 
+    def test_synthetic_demographic_display_distinguishes_omission_and_upstream_value(self):
+        s=self.load()
+        s.bundle=copy.deepcopy(s.bundle)
+        s.bundle['execution']['clinic_profile']={'format':'render-only fixture'}
+        s.participant=dict(s.participant,age_at_initial_pathologic_diagnosis=None,
+            source_values_json=json.dumps({'age_at_initial_pathologic_diagnosis':{
+                'value':None,'missing_reason':'synthetic_export_omission','attributes':{},
+                'clinic_raw':{'omitted':True},
+                'upstream_gdc':{'value':'57','missing_reason':None,'attributes':{'precision':'year'}}}}))
+        for fact in s.records['clinical_facts']:
+            cells=json.loads(fact['source_values_json'])
+            for cell in cells.values():
+                cell['upstream_gdc']=copy.deepcopy(cell)
+                cell['clinic_raw']={'value':cell['value']}
+            fact['source_values_json']=json.dumps(cells)
+        text=clinical_facts_html(s)
+        self.assertIn('synthetic_export_omission',text)
+        self.assertIn('Original GDC value',text)
+        self.assertIn('57',text)
+        self.assertIn('precision',text)
+
 
 if __name__ == '__main__':
     unittest.main()

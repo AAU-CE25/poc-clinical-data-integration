@@ -89,3 +89,23 @@ def test_refit_inference_label_does_not_claim_oof_evaluation():
             assert 'not an evaluated result' in ui.status.value
             assert not ui.record['evaluation_eligible']
         finally:ui.close()
+
+
+def test_synthetic_clinic_snapshot_does_not_load_cached_patient_predictions():
+    p=outputs()[0]
+    s=snap(p)
+    s.bundle={'execution':{'clinic_profile':{
+        'format':'clinical-demographics-diagnosis-1','is_synthetic':True,'clinic_id':'B',
+        'local_patient_id':'B-001','local_diagnosis_id':'B-001-diagnosis','revision':1,
+        'previous_export_sha256':None,'mapping_version':'clinic-mapping-1',
+        **{key:'0'*64 for key in ('export_sha256','manifest_sha256','mapping_sha256',
+            'identity_mapping_id','validation_id','seed_sha256','generator_sha256','adapter_sha256')},
+    }}}
+    with patch('vht_predictions.read_predictions') as read:
+        ui=PredictionPanel(s)
+        try:
+            read.assert_not_called()
+            assert ui.record is None and ui.figure_widget is None and not ui.body.children
+            assert 'Simulated clinical export' in ui.status.value
+            assert 'not a model-input publication' in ui.status.value
+        finally:ui.close()

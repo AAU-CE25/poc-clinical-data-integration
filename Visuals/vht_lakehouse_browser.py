@@ -113,7 +113,8 @@ class LakehouseBrowser:
         self._busy = True
         try:
             options = [('Select a snapshot…', None)] + [
-                (f'{row.published_at} | {row.bundle_id}', row.bundle_id)
+                (f'{getattr(row, "source_label", "") + " | " if getattr(row, "source_label", "") else ""}'
+                 f'{row.published_at} | {row.bundle_id}', row.bundle_id)
                 for row in rows.itertuples(index=False)]
             self.publication.options = options
             self.publication.disabled = len(rows) == 0

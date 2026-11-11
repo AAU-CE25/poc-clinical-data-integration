@@ -60,3 +60,17 @@ def test_multiple_publications_require_selection_and_wrong_patient_fails_closed(
             assert 'does not match' in ui.last_error
         finally:
             ui.close()
+
+
+def test_synthetic_source_and_revision_are_visible_in_explicit_snapshot_choices():
+    rows=pd.DataFrame([dict(participant_id='A',bundle_id=b,published_at='1',project_id='TCGA-LUAD',
+        has_declared_model=False,source_label=label) for b,label in [
+            ('real',''),('synthetic','SIMULATED clinic B | B-001 | revision 1')]])
+    with patch('vht_lakehouse_browser.list_publications',return_value=rows):
+        ui=LakehouseBrowser('.','.')
+        try:
+            assert ui.publication.value is None
+            labels=dict((value,label) for label,value in ui.publication.options)
+            assert labels['real']=='1 | real'
+            assert 'SIMULATED clinic B | B-001 | revision 1' in labels['synthetic']
+        finally:ui.close()
