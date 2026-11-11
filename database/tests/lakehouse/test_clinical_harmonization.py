@@ -7,8 +7,10 @@ import pytest
 from deltalake import DeltaTable
 
 from lakehouse_poc.extractors.landing import target_path
+from lakehouse_poc.extractors import clinic_feeds
 from lakehouse_poc.lakehouse import clinical_harmonization as h
 from lakehouse_poc.lakehouse import prototype as p
+from lakehouse_poc.lakehouse.clinics import audit, exports, source
 
 CONFIG = Path(__file__).resolve().parents[2] / "mappings" / "simulated_clinics_v1.json"
 
@@ -97,6 +99,46 @@ def test_initial_five_patient_three_clinic_batch_and_exact_replay(clinic):
     assert versions(kwargs["output"]) == before
     assert len(rows(kwargs["output"], "clinic_identity_mappings")) == 15
     assert len(rows(kwargs["output"], "clinic_validation_results")) == 15
+
+
+def test_existing_export_and_publication_replay_after_code_fingerprint_changes(clinic, monkeypatch):
+    manifests, kwargs, export_root = clinic
+    for path in manifests:
+        manifest = json.loads(path.read_text())
+        manifest["generator_sha256"] = "0" * 64
+        path.write_bytes((h.canonical(manifest) + "\n").encode())
+    with monkeypatch.context() as old:
+        old.setattr(h, "adapter_fingerprint", lambda: "0" * 64)
+        old.setattr(exports, "adapter_fingerprint", lambda: "0" * 64)
+        old_export = h.export_batch(kwargs["mapping_path"], kwargs["plan_path"], kwargs["raw_root"],
+                                    export_root, correction=True)
+        first = h.ingest_batch(manifests, **kwargs)
+        correction = h.ingest_batch(old_export, **kwargs)
+    original_manifests = {path: path.read_bytes() for path in (*manifests, *old_export)}
+    before = versions(kwargs["output"])
+    assert h.adapter_fingerprint() != "0" * 64
+    assert h.export_batch(kwargs["mapping_path"], kwargs["plan_path"], kwargs["raw_root"],
+                          export_root) == manifests
+    assert h.export_batch(kwargs["mapping_path"], kwargs["plan_path"], kwargs["raw_root"],
+                          export_root, correction=True) == old_export
+    assert all(path.read_bytes() == original for path, original in original_manifests.items())
+    assert h.ingest_batch(manifests, **kwargs)["publications"] == first["publications"]
+    assert h.ingest_batch(old_export, **kwargs)["publications"] == correction["publications"]
+    assert versions(kwargs["output"]) == before
+
+
+@pytest.mark.parametrize("module", [h, source, audit, clinic_feeds])
+def test_refactored_adapter_fingerprints_actual_dependency_sources(module, tmp_path, monkeypatch):
+    before = h.adapter_fingerprint()
+    copied = tmp_path / Path(module.__file__).name
+    copied.write_bytes(Path(module.__file__).read_bytes())
+    monkeypatch.setattr(module, "__file__", str(copied))
+    assert h.adapter_fingerprint() == before
+    copied.write_bytes(copied.read_bytes() + b"\n# modified source\n")
+    assert h.adapter_fingerprint() != before
+    copied.unlink()
+    with pytest.raises(FileNotFoundError):
+        h.adapter_fingerprint()
 
 
 def test_correction_retains_old_values_fact_ids_publications_and_replay(clinic):

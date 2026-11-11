@@ -48,6 +48,21 @@ for module in (prototype, vht_predictions, vht_lakehouse, vht_lakehouse_browser)
 
 Measured verification and preserved-history details are recorded in [project considerations](PROJECT_CONSIDERATIONS.md#simulated-clinic-clinical-slice-approved-and-verified-2026-11-11). This is a manual batch slice, not scheduling, production ingestion or clinical validation.
 
+### Where the clinic code lives
+
+The public import and `python -m lakehouse_poc.lakehouse.clinical_harmonization` command still work. Internally, the clinic-specific code is grouped by responsibility:
+
+| Module under `database\src\lakehouse_poc` | Responsibility |
+| --- | --- |
+| `extractors\clinic_feeds.py` | Bounded NDJSON, CSV and XML transport encoding/decoding; no Delta dependency. |
+| `lakehouse\clinics\source.py` | Explicit mappings, checked GDC seed inputs and clinical field normalization. |
+| `lakehouse\clinics\exports.py` | Immutable synthetic export generation and revision directories. |
+| `lakehouse\clinics\audit.py` | Mapping/validation schemas, content-addressed evidence and predecessor checks. |
+| `lakehouse\clinical_harmonization.py` | Compatible CLI, batch preflight, Bronze landing and controlled publication. |
+| `lakehouse\prototype.py` | Existing shared Bronze/Silver/Gold publisher and pinned Gold reader; deliberately left at its established import path. |
+
+This is a **code organization** change, not a new storage layer, a generic clinic framework or a move of `database\data`. Existing manifests retain their original generator fingerprint; re-exporting identical bytes leaves them unchanged. Identical previously validated inputs reuse the original audit/publication pins after this refactor. New exports record a fingerprint of the actual responsible source modules.
+
 ## Quickstart: obtain the sample
 
 Requires **Python 3.11+** and internet access to public GDC endpoints. Run from the cloned repository root. No activation or imaging account is needed.
@@ -157,10 +172,19 @@ src\lakehouse_poc\
         manifest.py
         landing.py
         sample_data.py
+        clinic_feeds.py
     lakehouse\
         __init__.py
         pilot_inputs.py
         prototype.py
+        full_cohort.py
+        predictions.py
+        clinical_harmonization.py
+        clinics\
+            __init__.py
+            source.py
+            exports.py
+            audit.py
 tests\
     extractors\
         test_pipeline.py
