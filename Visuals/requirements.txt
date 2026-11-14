@@ -27,6 +27,7 @@ idc-index==0.13.4
 # Use compatible ranges rather than the old Python 3.12-only validation pins.
 deltalake>=1.2,<2
 pyarrow>=19,<24
+duckdb>=1.1,<2
 
 # Local database project; its dependencies include requests.
 -e ../database

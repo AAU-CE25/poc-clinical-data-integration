@@ -23,6 +23,7 @@ def _require(condition, message):
 
 def list_publications(lakehouse_root):
     """List publication IDs for explicit selection; never choose latest implicitly."""
+    import duckdb
     from deltalake import DeltaTable
     root = Path(lakehouse_root).resolve()
     table = root / 'gold' / 'patient_bundles'
@@ -30,21 +31,27 @@ def list_publications(lakehouse_root):
         raise FileNotFoundError(
             f'No published patient bundles at {table}. Run your coworker\'s lakehouse-pilot first, '
             'or point lakehouse_root at its existing output directory.')
-    rows = DeltaTable(str(table)).to_pyarrow_table().to_pylist()
-    columns = ['bundle_id', 'participant_id', 'published_at']
-    listing = []
-    from lakehouse_poc.lakehouse.pilot_inputs import identity
-    for row in rows:
-        bundle = json.loads(row['bundle_json'])
-        _require(identity(bundle) == row['bundle_id'], 'Publication listing checksum mismatch.')
-        people = bundle['records']['participants']
-        _require(len(people) == 1 and people[0]['participant_id'] == row['participant_id']
-                 == bundle['participant_id'], 'Publication listing patient mismatch.')
-        listing.append(dict(**{k:row[k] for k in columns},
-                            project_id=people[0]['project_id'],
-                            has_declared_model=bool(bundle['records']['model_assets']),
-                            source_label=publication_source_label(bundle)))
-    return pd.DataFrame(listing, columns=columns + ['project_id', 'has_declared_model', 'source_label'])
+    dt = DeltaTable(str(table))
+    columns = ['bundle_id', 'participant_id', 'published_at', 'project_id', 'has_declared_model', 'source_label']
+    ds = dt.to_pyarrow_dataset()
+    query = """
+        SELECT 
+            bundle_id,
+            participant_id,
+            published_at,
+            json_extract_string(bundle_json, '$.records.participants[0].project_id') AS project_id,
+            COALESCE(json_array_length(json_extract(bundle_json, '$.records.model_assets')) > 0, false) AS has_declared_model,
+            COALESCE(CASE 
+                WHEN json_extract_string(bundle_json, '$.execution.clinic_profile.clinic_id') IS NOT NULL
+                THEN 'SIMULATED clinic ' || json_extract_string(bundle_json, '$.execution.clinic_profile.clinic_id') || ' | ' || json_extract_string(bundle_json, '$.execution.clinic_profile.local_patient_id') || ' | revision ' || json_extract_string(bundle_json, '$.execution.clinic_profile.revision')
+                ELSE ''
+            END, '') AS source_label
+        FROM ds
+    """
+    df = duckdb.query(query).df()
+    if df.empty:
+        return pd.DataFrame(columns=columns)
+    return df[columns]
 
 
 def publication_source_label(bundle):
