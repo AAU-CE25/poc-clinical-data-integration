@@ -351,6 +351,7 @@ def bronze(root: Path, sources: dict[str, bytes]) -> dict:
 
 
 def append_revisions(path: Path, rows: list[dict], schema, key: str) -> int:
+    import duckdb
     import pyarrow as pa
     from deltalake import DeltaTable, write_deltalake
 
@@ -358,9 +359,19 @@ def append_revisions(path: Path, rows: list[dict], schema, key: str) -> int:
     if DeltaTable.is_deltatable(str(path)):
         table = DeltaTable(str(path))
         require(table.to_pyarrow_table().schema.equals(schema), f"Delta schema differs from prototype: {path}")
-        current = table.to_pyarrow_table().to_pylist()
-        existing = {r[key]: r for r in current}
-        require(len(existing) == len(current), f"Duplicate stored keys: {path}")
+        ds = table.to_pyarrow_dataset()
+        counts = duckdb.execute(f"SELECT count(*), count(DISTINCT {key}) FROM ds").fetchone()
+        total_stored, distinct_stored = counts[0], counts[1]
+        require(total_stored == distinct_stored, f"Duplicate stored keys: {path}")
+
+        input_keys = [r[key] for r in rows]
+        if input_keys:
+            placeholders = ",".join(["?"] * len(input_keys))
+            colliding = duckdb.execute(
+                f"SELECT * FROM ds WHERE {key} IN ({placeholders})",
+                input_keys
+            ).arrow().read_all().to_pylist()
+            existing = {r[key]: r for r in colliding}
     pending = []
     for row in rows:
         if row[key] in existing:
@@ -380,14 +391,22 @@ def append_revisions(path: Path, rows: list[dict], schema, key: str) -> int:
 
 def read_bundle(root: Path, bundle_id: str) -> dict:
     """Read an explicit published bundle and verify its pinned Silver graph."""
+    import duckdb
     from deltalake import DeltaTable
 
-    records = DeltaTable(str(root / "gold" / "patient_bundles")).to_pyarrow_table().to_pylist()
-    matches = [r for r in records if r["bundle_id"] == bundle_id]
+    path = root / "gold" / "patient_bundles"
+    require(DeltaTable.is_deltatable(str(path)), f"Gold table not found: {path}")
+    dt = DeltaTable(str(path))
+    ds = dt.to_pyarrow_dataset()
+    matches = duckdb.execute(
+        "SELECT bundle_id, participant_id, bundle_json FROM ds WHERE bundle_id = ?",
+        [bundle_id]
+    ).fetchall()
     require(len(matches) == 1, f"Unknown/duplicate published bundle: {bundle_id}")
-    bundle = json.loads(matches[0]["bundle_json"])
+    bid, pid, bundle_json = matches[0]
+    bundle = json.loads(bundle_json)
     require(identity(bundle) == bundle_id, "Published bundle checksum/identity mismatch")
-    require(matches[0]["participant_id"] == bundle["participant_id"],
+    require(pid == bundle["participant_id"],
             "Gold row/payload patient identities disagree")
     verify_pinned(root, bundle)
     return bundle

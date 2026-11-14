@@ -111,6 +111,7 @@ def source_bytes(root: Path, bundle: dict, name: str) -> bytes:
 
 
 def predecessor_exists(root: Path, manifest: dict) -> None:
+    import duckdb
     from deltalake import DeltaTable
 
     if manifest["revision"] == 1:
@@ -118,13 +119,22 @@ def predecessor_exists(root: Path, manifest: dict) -> None:
         return
     path = root / "gold" / "patient_bundles"
     require(DeltaTable.is_deltatable(str(path)), "Correction predecessor is not published")
-    matches = []
-    for row in DeltaTable(str(path)).to_pyarrow_table().to_pylist():
-        bundle = transport.loads(row["bundle_json"].encode())
-        old = bundle["execution"].get("clinic_profile")
-        if old and old["clinic_id"] == manifest["clinic_id"] and old["local_patient_id"] == manifest["local_patient_id"] \
-                and old["revision"] == 1 and old["export_sha256"] == manifest["previous_export_sha256"] \
-                and bundle["participant_id"] == manifest["participant_id"]:
-            prototype.read_bundle(root, row["bundle_id"])
-            matches.append(row)
+    dt = DeltaTable(str(path))
+    ds = dt.to_pyarrow_dataset()
+    query = """
+        SELECT bundle_id FROM ds
+        WHERE participant_id = ?
+          AND json_extract_string(bundle_json, '$.execution.clinic_profile.clinic_id') = ?
+          AND json_extract_string(bundle_json, '$.execution.clinic_profile.local_patient_id') = ?
+          AND CAST(json_extract(bundle_json, '$.execution.clinic_profile.revision') AS BIGINT) = 1
+          AND json_extract_string(bundle_json, '$.execution.clinic_profile.export_sha256') = ?
+    """
+    matches = duckdb.execute(query, [
+        manifest["participant_id"],
+        manifest["clinic_id"],
+        manifest["local_patient_id"],
+        manifest["previous_export_sha256"]
+    ]).fetchall()
+    for (bundle_id,) in matches:
+        prototype.read_bundle(root, bundle_id)
     require(bool(matches), "Correction does not reference an explicitly published source predecessor")

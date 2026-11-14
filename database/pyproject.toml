@@ -7,11 +7,11 @@ name = "lakehouse-poc"
 version = "0.1.0"
 description = "Lung cancer research lakehouse PoC: GDC manifest and raw landing"
 requires-python = ">=3.11"
-dependencies = ["requests>=2.31"]
+dependencies = ["requests>=2.31", "duckdb>=1.1,<2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-prototype = ["deltalake>=1.2,<2", "pyarrow>=19,<24"]
+prototype = ["deltalake>=1.2,<2", "pyarrow>=19,<24", "duckdb>=1.1,<2"]
 
 [project.scripts]
 gdc-sample-data = "lakehouse_poc.extractors.sample_data:main"
