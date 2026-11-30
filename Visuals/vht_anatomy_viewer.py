@@ -1,4 +1,5 @@
 """Standalone controls for verified, scan-specific segmentation surfaces."""
+import base64
 import json
 import numpy as np
 from vht_imaging import imaging_figure, read_surface
@@ -29,6 +30,60 @@ def compact_surface(vertices, faces):
     """Merge only exactly identical vertices; every triangle keeps its coordinates."""
     unique, inverse = np.unique(vertices, axis=0, return_inverse=True)
     return unique, inverse.reshape(-1)[faces]
+
+
+def smooth_lung_geometry(vertices, faces, spacing_mm):
+    """Bounded Taubin-style smoothing of a display copy; preserve connectivity."""
+    from scipy.sparse import csr_matrix
+    vertices = np.asarray(vertices, dtype=np.float64)
+    faces = np.asarray(faces, dtype=np.int64)
+    spacing = np.asarray(spacing_mm, dtype=float)
+    if spacing.size != 3 or not np.isfinite(spacing).all() or (spacing <= 0).any():
+        raise ValueError("Valid source voxel spacing is required for geometric smoothing.")
+    # Cap displacement relative to the smallest voxel dimension.
+    limit = min(3.0, float(spacing.max()))
+    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
+    edges, counts = np.unique(edges, axis=0, return_counts=True)
+    # Pin boundaries and non-manifold edge vertices.
+    pinned = np.zeros(len(vertices), dtype=bool)
+    pinned[edges[counts != 2].ravel()] = True
+    row = np.concatenate([edges[:, 0], edges[:, 1]])
+    col = np.concatenate([edges[:, 1], edges[:, 0]])
+    adj = csr_matrix((np.ones(len(row)), (row, col)), shape=(len(vertices), len(vertices)))
+    degree = np.asarray(adj.sum(axis=1)).ravel()
+    pinned |= degree == 0
+    denominator = np.maximum(degree, 1)[:, None]
+    result = vertices.copy()
+    for _ in range(20):
+        for weight in (.5, -.42):
+            delta = adj @ result / denominator - result
+            candidate = result + weight * delta
+            displacement = candidate - vertices
+            norm = np.linalg.norm(displacement, axis=1)
+            scale = np.minimum(1., limit / np.maximum(norm, 1e-15))
+            result = vertices + displacement * scale[:, None]
+            result[pinned] = vertices[pinned]
+    distances = np.linalg.norm(result - vertices, axis=1)
+    metrics = {"limit_mm": limit, "mean_mm": float(distances.mean()),
+               "rms_mm": float(np.sqrt(np.mean(distances ** 2))),
+               "max_mm": float(distances.max())}
+    return result, metrics
+
+
+def _geometry_payload(fig, roles, study):
+    if "lung" not in roles:
+        return None
+    trace = fig.data[roles.index("lung")]
+    vertices = np.column_stack([trace.x, trace.y, trace.z])
+    faces = np.column_stack([trace.i, trace.j, trace.k])
+    try:
+        smoothed, metrics = smooth_lung_geometry(vertices, faces, study.get("seg_spacing_mm"))
+    except (ValueError, TypeError):
+        return None
+    # Transfer only smoothed coordinates, not a second copy of faces or lesions.
+    encoded = [base64.b64encode(np.ascontiguousarray(smoothed[:, i], dtype="<f8").tobytes()).decode("ascii")
+               for i in range(3)]
+    return {"coords": encoded, "metrics": metrics}
 
 
 def enhanced_figure(study):
@@ -85,6 +140,18 @@ def viewer_html(study, theme=None):
     """Self-contained Plotly viewer with Streamlit-style browser-local controls."""
     roles = available_roles(study)
     fig = enhanced_figure(study)
+    geometry = _geometry_payload(fig, roles, study)
+    if geometry is not None:
+        metrics = geometry["metrics"]
+        geometry_control = (
+            '<label class="axis"><input type="checkbox" id="smooth-geometry">Smooth lung geometry (optional)</label>'
+            '<p id="geometry-note">Original segmentation surface displayed.</p>'
+            '<p>Display-only smoothing. Tumor and nodule geometry is unchanged. '
+            f'Mean vertex displacement: {metrics["mean_mm"]:.3f} mm; '
+            f'RMS: {metrics["rms_mm"]:.3f} mm; maximum: {metrics["max_mm"]:.3f} mm.</p>'
+        )
+    else:
+        geometry_control = '<p>Geometric smoothing unavailable for this study.</p>'
     role_options = "".join(
         f'<label class="option"><input type="checkbox" data-trace="{i}" checked>'
         f'<span class="surface-swatch" style="background:{SURFACE_COLORS[role]}"></span>'
@@ -105,6 +172,36 @@ def viewer_html(study, theme=None):
     const camera = document.getElementById('camera');
     const opacity = document.getElementById('opacity');
     const chips = document.getElementById('chips');
+    const geometry = GEOMETRY_JSON;
+    const geometryToggle = document.getElementById('smooth-geometry');
+    if (geometry && geometryToggle) {
+      const lung = graph.data[LUNG_INDEX];
+      let smoothed = null;
+      function decode(encoded, dtype = 'f8') {
+        const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+        const view = new DataView(bytes.buffer);
+        const width = dtype === 'f4' ? 4 : 8;
+        const values = new Float64Array(bytes.length / width);
+        for (let i = 0; i < values.length; i++) {
+          values[i] = width === 4 ? view.getFloat32(i * width, true) : view.getFloat64(i * width, true);
+        }
+        return values;
+      }
+      const original = [lung.x, lung.y, lung.z].map(values =>
+        values && values.bdata ? decode(values.bdata, values.dtype) : Array.from(values));
+      geometryToggle.addEventListener('change', event => {
+        if (event.target.checked && !smoothed) smoothed = geometry.coords.map(encoded => decode(encoded));
+        const coords = event.target.checked ? smoothed : original;
+        Plotly.restyle(graph, {
+          x: [Array.from(coords[0])],
+          y: [Array.from(coords[1])],
+          z: [Array.from(coords[2])]
+        }, [LUNG_INDEX]);
+        document.getElementById('geometry-note').textContent = event.target.checked
+          ? 'Smoothed display surface; geometry differs from original.'
+          : 'Original segmentation surface displayed.';
+      });
+    }
     const inputs = [...document.querySelectorAll('[data-trace]')];
     function renderChips() {
       chips.replaceChildren();
@@ -164,7 +261,8 @@ def viewer_html(study, theme=None):
     }
     """.replace("CAMERAS_JSON", json.dumps({name: _camera(name) for name in CAMERAS})).replace(
         "ROLES_JSON", json.dumps([ROLES[role] for role in roles])).replace(
-        "LUNG_INDEX", str(roles.index("lung") if "lung" in roles else -1))
+        "LUNG_INDEX", str(roles.index("lung") if "lung" in roles else -1)).replace(
+        "GEOMETRY_JSON", json.dumps(geometry))
     plot = fig.to_html(full_html=False, include_plotlyjs=True, div_id="anatomy-plot",
                        config={"scrollZoom": True, "displaylogo": False, "responsive": True},
                        post_script=script, default_width="100%")
@@ -220,6 +318,7 @@ def viewer_html(study, theme=None):
         <select id="camera">{camera_options}</select>
         <label class="axis"><input type="checkbox" id="axes" checked>Show anatomical axes (mm)</label>
         <label class="axis"><input type="checkbox" id="smooth-shading" checked>Smooth shading</label>
+        {geometry_control}
         <button type="button" class="reset" id="reset">Reset camera</button>
         <p>Drag to rotate, scroll to zoom. All surfaces retain their original relative geometry. Smooth shading changes lighting only.</p>
       </aside>
