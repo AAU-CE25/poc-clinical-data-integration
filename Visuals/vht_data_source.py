@@ -22,6 +22,7 @@ class PatientView:
     asset_checks: pd.DataFrame
     annotation_count: int
     simulated: bool
+    timeline: dict
 
 
 class PatientDataSource(Protocol):
@@ -42,6 +43,7 @@ class LakehouseDataSource:
     def patient(self, patient_id, publication_id):
         from vht_lakehouse import (load_lakehouse_snapshot, publication_source_label,
                                    clinical_summary, clinical_facts_html)
+        from vht_timeline import extract_timeline
         snap = load_lakehouse_snapshot(self.root, publication_id, self.assets)
         p = snap.participant
         if p["participant_id"] != patient_id or snap.bundle_id != publication_id:
@@ -56,6 +58,7 @@ class LakehouseDataSource:
              "silver": snap.bundle["silver"],
              "source_references": snap.records["source_references"]},
             snap.asset_checks, len(snap.records["annotations"]), bool(source),
+            extract_timeline(snap.records["clinical_facts"]),
         )
 
     def predictions(self, patient):

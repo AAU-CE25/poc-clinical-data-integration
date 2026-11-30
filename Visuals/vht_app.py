@@ -8,6 +8,7 @@ import streamlit as st
 from vht_data_source import IsolatedLakehouseDataSource
 from vht_imaging import imaging_figure, study_description, read_surface
 from vht_body import body_figure, REGIONS
+from vht_timeline import timeline_figure, COLORS
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -81,7 +82,7 @@ st.subheader(f"{patient.patient_id} · {patient.cohort_id}")
 st.caption(f"Publication: {patient.publication_id}")
 if patient.simulated:
     st.info("Simulated clinic export, not a new clinical assessment.")
-page = st.radio("Patient view", ["Overview", "Anatomy", "Clinical records", "Predictions", "Provenance"],
+page = st.radio("Patient view", ["Overview", "Anatomy", "Timeline", "Clinical records", "Predictions", "Provenance"],
                 horizontal=True, key="patient_view_page")
 
 if page == "Overview":
@@ -170,6 +171,65 @@ elif page == "Anatomy":
         st.plotly_chart(imaging_figure(study), use_container_width=True, key=f"mesh-{bid}-{idx}")
         with st.expander("Imaging source and interpretation"):
             st.markdown(study_description(study), unsafe_allow_html=True)
+
+elif page == "Timeline":
+    st.subheader("Recorded clinical events")
+    st.caption("Events from the selected publication, positioned using their own recorded day offsets.")
+    if patient.simulated:
+        st.info("This is a simulated clinical export, not a new clinical assessment.")
+    events = patient.timeline["events"]
+    undated = patient.timeline["undated_records"]
+    c1, c2 = st.columns(2)
+    c1.metric("Dated source entries", len(events))
+    c2.metric("Records without a supported offset", len(undated))
+    if events:
+        origins = sorted({e["time_origin"] for e in events})
+        origin = st.selectbox("Source time reference", origins, key=f"timeline-origin-{bid}")
+        categories = st.multiselect("Event categories", list(COLORS), default=list(COLORS),
+                                    key=f"timeline-categories-{bid}")
+        visible = [e for e in events if e["time_origin"] == origin and e["category"] in categories]
+        if visible:
+            chart_key = f"timeline-chart-{bid}-{origins.index(origin)}-{'-'.join(categories)}"
+            event_key = f"timeline-selection-{chart_key}"
+
+            def inspect_point():
+                event = st.session_state.get(chart_key, {})
+                points = event.get("selection", {}).get("points", [])
+                if points:
+                    selected = points[-1].get("customdata")
+                    if isinstance(selected, int) and 0 <= selected < len(visible):
+                        st.session_state[event_key] = selected
+
+            st.plotly_chart(timeline_figure(visible), use_container_width=True,
+                            key=chart_key, on_select=inspect_point, selection_mode="points",
+                            config={"displayModeBar": False})
+            selected = st.selectbox(
+                "Inspect recorded event", range(len(visible)),
+                format_func=lambda i: f"Day {visible[i]['day']} · {visible[i]['label']} · record {i + 1}",
+                key=event_key,
+            )
+            e = visible[selected]
+            with st.container(border=True):
+                st.markdown(f"**{e['label']} · day {e['day']}**")
+                st.write("Category:", e["category"])
+                if e["drug_name"]:
+                    st.write("Drug recorded in source:", e["drug_name"])
+                if e["radiation_type"]:
+                    st.write("Radiation type recorded in source:", e["radiation_type"])
+                st.write("Source field:", e["field"])
+                st.write("Record context:", e["context"])
+                st.write("Source record ID:", e["source_record_id"])
+                st.write("Time reference:", e["time_origin"])
+                st.caption("Repeated source entries are retained; they are not necessarily separate clinical events.")
+        else:
+            st.info("No dated entries match the selected filters.")
+    else:
+        st.info("No supported dated clinical offsets are available in this publication.")
+    if undated:
+        with st.expander("Source records without a supported time offset"):
+            st.dataframe(undated, use_container_width=True, hide_index=True)
+    st.info("This timeline does not reconstruct tumor progression or infer a current disease state. "
+            "Imaging acquisition dates and lakehouse publication timestamps are separate time references.")
 
 elif page == "Clinical records":
     st.subheader("Clinical source records")
