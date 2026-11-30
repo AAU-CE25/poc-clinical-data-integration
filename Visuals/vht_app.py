@@ -4,9 +4,11 @@ import os
 
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 from vht_data_source import IsolatedLakehouseDataSource
-from vht_imaging import imaging_figure, study_description, read_surface
+from vht_imaging import study_description, read_surface
+from vht_anatomy_viewer import ROLES, available_roles, viewer_html, inspect_role
 from vht_body import body_figure, REGIONS
 from vht_timeline import timeline_figure, COLORS
 
@@ -168,7 +170,30 @@ elif page == "Anatomy":
             key=f"study-{bid}")
         study = patient.studies[idx]
         st.warning("Separate imaging context: the imaging date has not been aligned to clinical follow-up.")
-        st.plotly_chart(imaging_figure(study), use_container_width=True, key=f"mesh-{bid}-{idx}")
+        roles = available_roles(study)
+        scope = f"{bid}-{idx}"
+        try:
+            components.html(viewer_html(study, theme=st.get_option("theme.base")), height=670, scrolling=True)
+        except Exception as exc:
+            st.error(f"Could not render verified surface: {exc}")
+        st.subheader("Annotation inspection")
+        if roles:
+            role = st.selectbox("Inspect annotation", roles, format_func=ROLES.get,
+                                key=f"inspect-role-{scope}")
+            try:
+                info = inspect_role(study, role)
+                with st.container(border=True):
+                    c1, c2 = st.columns(2)
+                    c1.metric("Mesh vertices", f"{info['vertices']:,}")
+                    c2.metric("Mesh triangles", f"{info['triangles']:,}")
+                    if info["segments"]:
+                        st.dataframe(info["segments"], use_container_width=True, hide_index=True)
+                    else:
+                        st.info("No per-segment preparation metadata was published.")
+                    st.caption("The surface combines source segments assigned to this role. Counts describe "
+                               "the prepared mesh and original segment masks, not individual lesions or clinical volumes.")
+            except Exception as exc:
+                st.error(f"Annotation metadata unavailable: {exc}")
         with st.expander("Imaging source and interpretation"):
             st.markdown(study_description(study), unsafe_allow_html=True)
 
