@@ -1,0 +1,162 @@
+"""Standalone research dashboard. Launch with python -m streamlit run vht_app.py."""
+from pathlib import Path
+import os
+
+import plotly.graph_objects as go
+import streamlit as st
+
+from vht_data_source import IsolatedLakehouseDataSource
+from vht_imaging import imaging_figure, study_description, read_surface
+
+ASSETS = Path(__file__).resolve().parent
+ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
+
+st.set_page_config(page_title="Virtual Human Twin | Research Prototype", layout="wide")
+st.title("Virtual Human Twin · research prototype")
+st.caption("Patient-specific clinical, imaging and model information. Research use only; no clinical validation.")
+
+@st.cache_data(show_spinner=False)
+def publication_index(root, assets):
+    return IsolatedLakehouseDataSource(root, assets).publications()
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def patient_view(root, assets, patient_id, publication_id):
+    return IsolatedLakehouseDataSource(root, assets).patient(patient_id, publication_id)
+
+source = IsolatedLakehouseDataSource(ROOT, ASSETS)
+with st.sidebar:
+    st.header("Patient browser")
+    if st.button("Refresh publications"):
+        publication_index.clear()
+        patient_view.clear()
+        read_surface.cache_clear()
+        st.rerun()
+    try:
+        index = publication_index(str(ROOT), str(ASSETS))
+    except Exception as exc:
+        st.error(f"Cannot read publications: {exc}")
+        st.stop()
+    cohort = st.selectbox("Cohort", ["All", "TCGA-LUAD", "TCGA-LUSC"])
+    rows = index if cohort == "All" else index[index.project_id.eq(cohort)]
+    declared = st.checkbox("Only publications declaring 3D assets")
+    if declared:
+        rows = rows[rows.has_declared_model]
+    search = st.text_input("Search patient ID").strip().upper()
+    if search:
+        rows = rows[rows.participant_id.str.contains(search, regex=False)]
+    st.caption(f"{rows.participant_id.nunique()} patients · {len(rows)} publications")
+    pid = st.selectbox("Patient", sorted(rows.participant_id.unique()), index=None,
+                       placeholder="Choose patient")
+    if pid is None:
+        st.session_state.pop("active_patient_selection", None)
+        st.stop()
+    available = rows[rows.participant_id.eq(pid)]
+    labels = {
+        row.bundle_id: f"{row.published_at} · {row.source_label or 'GDC'} · {row.bundle_id[:12]}"
+        for row in available.itertuples(index=False)
+    }
+    bid = st.selectbox("Publication", list(labels), format_func=labels.get,
+                       index=0 if len(labels) == 1 else None,
+                       key=f"publication-{pid}-{cohort}", placeholder="Choose publication")
+    if bid is None:
+        st.session_state.pop("active_patient_selection", None)
+        st.stop()
+
+# Reset navigation only when the selected patient/publication changes.
+selection = (str(ROOT), pid, bid)
+if st.session_state.get("active_patient_selection") != selection:
+    st.session_state["active_patient_selection"] = selection
+    st.session_state["patient_view_page"] = "Overview"
+
+try:
+    with st.spinner("Reading selected patient publication"):
+        patient = patient_view(str(ROOT), str(ASSETS), pid, bid)
+except Exception as exc:
+    st.error(f"Cannot load this publication: {exc}")
+    st.stop()
+
+st.subheader(f"{patient.patient_id} · {patient.cohort_id}")
+st.caption(f"Publication: {patient.publication_id}")
+if patient.simulated:
+    st.info("Simulated clinic export, not a new clinical assessment.")
+page = st.radio("Patient view", ["Overview", "Anatomy", "Clinical records", "Predictions", "Provenance"],
+                horizontal=True, key="patient_view_page")
+
+if page == "Overview":
+    st.subheader("Clinical summary")
+    for start in range(0, len(patient.summary["cards"]), 4):
+        cols = st.columns(4)
+        for col, item in zip(cols, patient.summary["cards"][start:start+4]):
+            with col:
+                st.caption(item["label"])
+                st.markdown("**" + item["value"] + "**")
+                if item["note"]:
+                    st.caption(item["note"])
+    st.subheader("Recorded follow-up information")
+    for item in patient.summary["followup"]:
+        st.write(item["label"] + ": " + item["value"])
+        if item["note"]:
+            st.caption(item["note"])
+    st.info("Source records are not a reconciled current disease state. Follow-up offsets are not dates of every field in those records.")
+    st.caption(f"Verified local 3D studies: {len(patient.studies)} of {patient.annotation_count} published annotation sets.")
+
+elif page == "Anatomy":
+    st.subheader("Patient-specific imaging")
+    st.caption(f"{len(patient.studies)} verified local annotation sets of {patient.annotation_count} published sets.")
+    if not patient.studies:
+        st.info("No verified local imaging available. This is a data-availability statement, not evidence of tumor absence.")
+    else:
+        idx = st.selectbox("Imaging study", range(len(patient.studies)), format_func=lambda i:
+            f"{patient.studies[i].get('study_date', 'Unknown date')} · {patient.studies[i].get('series_description', 'Annotation')}",
+            key=f"study-{bid}")
+        study = patient.studies[idx]
+        st.warning("Separate imaging context: the imaging date has not been aligned to clinical follow-up.")
+        st.plotly_chart(imaging_figure(study), use_container_width=True, key=f"mesh-{bid}-{idx}")
+        with st.expander("Imaging source and interpretation"):
+            st.markdown(study_description(study), unsafe_allow_html=True)
+
+elif page == "Clinical records":
+    st.subheader("Clinical source records")
+    st.markdown(patient.clinical_records_html, unsafe_allow_html=True)
+
+elif page == "Predictions":
+    st.subheader("Overall survival · research model")
+    if patient.simulated:
+        st.info("Cached predictions are withheld for simulated clinic publications.")
+    elif patient.cohort_id != "TCGA-LUAD":
+        st.info("No validated model output for this cohort.")
+    else:
+        try:
+            predictions = source.predictions(patient)
+        except Exception as exc:
+            st.error(f"Prediction unavailable: {exc}")
+            st.stop()
+        if not predictions:
+            st.info("No published model output. Run notebook 09 to publish the packaged predictions.")
+        else:
+            options = {r["model"]["version"]: r for r in predictions}
+            version = st.selectbox("Model output", list(options), index=0 if len(options) == 1 else None,
+                                   key=f"prediction-{bid}")
+            if version is not None:
+                p = options[version]
+                if p["status"] == "unavailable":
+                    st.info(f"Insufficient model inputs: {p['reason']}")
+                else:
+                    st.caption(f"Held-out prediction · fold {p['outer_fold']}" if p["mode"] == "out_of_fold"
+                               else "Inference for patient excluded from training · not an evaluated result")
+                    for col, h in zip(st.columns(len(p["horizons"])), p["horizons"]):
+                        col.metric(f"{h['day']}-day estimated survival", f"{h['probability']:.1%}")
+                    curve = p["survival_curve"]
+                    fig = go.Figure(go.Scatter(x=curve["days"], y=curve["probabilities"],
+                                                mode="lines", line_shape="hv"))
+                    fig.update_layout(template="plotly_white", xaxis_title="Days from recorded diagnosis",
+                                      yaxis_title="Estimated survival", yaxis=dict(range=[0, 1], tickformat=".0%"))
+                    st.plotly_chart(fig, use_container_width=True, key=f"curve-{bid}-{version}")
+                    st.info("Retrospective output from a separate clinical TSV snapshot, linked by patient ID. Not recalculated from this publication, clinical follow-up or 3D surfaces.")
+                    with st.expander("Model inputs and provenance"):
+                        st.json({k: v for k, v in p.items() if k != "survival_curve"})
+
+else:
+    st.subheader("Publication and asset provenance")
+    st.json(patient.provenance)
+    st.dataframe(patient.asset_checks, use_container_width=True, hide_index=True)
