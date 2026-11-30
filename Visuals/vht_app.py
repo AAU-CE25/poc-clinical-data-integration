@@ -109,7 +109,7 @@ if page == "Overview":
     with anatomy_col:
         st.subheader("Anatomical overview")
         st.caption("Generic anatomical navigation map · not reconstructed from this patient.")
-        st.plotly_chart(body_figure(len(patient.studies)), use_container_width=True,
+        st.plotly_chart(body_figure(len(patient.studies), theme=st.get_option("theme.base") or "dark"), use_container_width=True,
                         key=body_key, on_select=select_region, selection_mode="points",
                         config={"displayModeBar": False})
         if patient.studies:
