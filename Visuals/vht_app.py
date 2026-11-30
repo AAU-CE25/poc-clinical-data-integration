@@ -11,6 +11,7 @@ from vht_imaging import study_description, read_surface
 from vht_anatomy_viewer import ROLES, available_roles, viewer_html, inspect_role
 from vht_body import body_figure, REGIONS
 from vht_timeline import timeline_figure, COLORS
+from vht_scan_viewer import render_scan_viewer
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -176,6 +177,12 @@ elif page == "Anatomy":
             components.html(viewer_html(study, theme=st.get_option("theme.base")), height=670, scrolling=True)
         except Exception as exc:
             st.error(f"Could not render verified surface: {exc}")
+        render_scan_viewer(
+            study,
+            ASSETS / "data/dicom_source_scans",
+            scope
+        )
+        
         st.subheader("Annotation inspection")
         if roles:
             role = st.selectbox("Inspect annotation", roles, format_func=ROLES.get,

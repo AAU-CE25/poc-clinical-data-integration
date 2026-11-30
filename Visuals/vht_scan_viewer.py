@@ -1,0 +1,389 @@
+from pathlib import Path
+from collections import defaultdict
+
+import numpy as np
+import pydicom
+
+import streamlit as st
+from PIL import Image
+
+COLORS = {
+    "lung": "#568da5",
+    "nodule": "#8746bc",
+    "tumor": "#d64e2a",
+    "tumour": "#d64e2a",
+}
+
+
+@st.cache_data(show_spinner=False)
+def index_source_scans(root):
+    series = defaultdict(list)
+
+    for path in Path(root).rglob("*.dcm"):
+        ds = pydicom.dcmread(path, stop_before_pixels=True)
+
+        if ds.Modality in ("CT", "PT"):
+            series[str(ds.SeriesInstanceUID)].append(str(path))
+
+    return dict(series)
+
+
+def seg_attribute(seg, frame, sequence, attribute):
+    for group in (
+        frame,
+        *getattr(seg, "SharedFunctionalGroupsSequence", [])
+    ):
+        items = getattr(group, sequence, None)
+
+        if items and hasattr(items[0], attribute):
+            return np.asarray(
+                getattr(items[0], attribute),
+                dtype=float
+            )
+
+    raise ValueError(f"Missing SEG attribute: {attribute}")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def determine_alignment(seg, frame, scan):
+    position = seg_attribute(
+        seg, frame, "PlanePositionSequence", "ImagePositionPatient"
+    )
+
+    orientation = seg_attribute(
+        seg, frame, "PlaneOrientationSequence", "ImageOrientationPatient"
+    )
+
+    spacing = seg_attribute(
+        seg, frame, "PixelMeasuresSequence", "PixelSpacing"
+    )
+
+    target_position = np.asarray(scan.ImagePositionPatient, dtype=float)
+    target_orientation = np.asarray(scan.ImageOrientationPatient, dtype=float)
+    target_spacing = np.asarray(scan.PixelSpacing, dtype=float)
+
+    require(
+        (seg.Rows, seg.Columns) == (scan.Rows, scan.Columns),
+        "Image dimensions differ"
+    )
+
+    require(
+        np.allclose(spacing, target_spacing, atol=0.001, rtol=0),
+        "Pixel spacing differs"
+    )
+
+    for flip_rows, flip_columns in [
+        (False, False),
+        (True, False),
+        (False, True),
+        (True, True)
+    ]:
+        corrected_position = position.copy()
+        corrected_orientation = orientation.copy()
+
+        if flip_rows:
+            corrected_position += (
+                orientation[3:] * spacing[0] * (seg.Rows - 1)
+            )
+            corrected_orientation[3:] *= -1
+
+        if flip_columns:
+            corrected_position += (
+                orientation[:3] * spacing[1] * (seg.Columns - 1)
+            )
+            corrected_orientation[:3] *= -1
+
+        if (
+            np.linalg.norm(corrected_position - target_position) <= 0.1
+            and np.allclose(
+                corrected_orientation,
+                target_orientation,
+                atol=0.001,
+                rtol=0
+            )
+        ):
+            return flip_rows, flip_columns
+
+    raise ValueError("No matching orientation correction found")
+
+
+@st.cache_resource(show_spinner=False, max_entries=2)
+def load_scan_study(seg_path, scan_paths, expected_patient, expected_study, expected_series):
+    seg = pydicom.dcmread(seg_path)
+
+    slices = [
+        pydicom.dcmread(path, stop_before_pixels=True)
+        for path in scan_paths
+    ]
+
+    require(bool(slices), "No source slices available")
+    require(seg.SegmentationType == "BINARY", "Unsupported segmentation type")
+    require(str(seg.PatientID) == expected_patient, "SEG patient mismatch")
+    require(str(seg.StudyInstanceUID) == expected_study, "SEG study mismatch")
+
+    orientation = np.asarray(slices[0].ImageOrientationPatient, dtype=float)
+    normal = np.cross(orientation[:3], orientation[3:])
+
+    slices.sort(
+        key=lambda ds: np.dot(
+            np.asarray(ds.ImagePositionPatient, dtype=float),
+            normal
+        )
+    )
+
+    lookup = {}
+
+    for i, scan in enumerate(slices):
+        require(str(scan.PatientID) == expected_patient, "Patient mismatch")
+        require(str(scan.StudyInstanceUID) == expected_study, "Study mismatch")
+        require(str(scan.SeriesInstanceUID) == expected_series, "Series mismatch")
+
+        require(
+            str(scan.FrameOfReferenceUID) == str(seg.FrameOfReferenceUID),
+            "Frame of reference mismatch"
+        )
+
+        require(
+            np.allclose(scan.ImageOrientationPatient, orientation, atol=0.001, rtol=0),
+            "Inconsistent scan orientation"
+        )
+
+        uid = str(scan.SOPInstanceUID)
+        require(uid not in lookup, "Duplicate source slice")
+        lookup[uid] = i
+
+    labels = {
+        int(segment.SegmentNumber): str(segment.SegmentLabel)
+        for segment in seg.SegmentSequence
+    }
+
+    masks = defaultdict(list)
+    pixels = seg.pixel_array.astype(bool)
+
+    require(
+        len(seg.PerFrameFunctionalGroupsSequence) == int(seg.NumberOfFrames),
+        "Unexpected segmentation frame count"
+    )
+
+    for i, frame in enumerate(seg.PerFrameFunctionalGroupsSequence):
+        references = {
+            str(source.ReferencedSOPInstanceUID)
+            for derivation in getattr(frame, "DerivationImageSequence", [])
+            for source in getattr(derivation, "SourceImageSequence", [])
+        }
+
+        candidates = references.intersection(lookup)
+
+        require(
+            len(candidates) == 1,
+            "Missing or ambiguous source slice"
+        )
+
+        slice_index = lookup[next(iter(candidates))]
+        scan = slices[slice_index]
+
+        flip_rows, flip_columns = determine_alignment(seg, frame, scan)
+
+        mask = pixels[i]
+
+        if flip_rows:
+            mask = np.flipud(mask)
+
+        if flip_columns:
+            mask = np.fliplr(mask)
+
+        segment_number = int(
+            frame.SegmentIdentificationSequence[0]
+            .ReferencedSegmentNumber
+        )
+
+        require(segment_number in labels, "Unknown segment")
+
+        masks[slice_index].append((segment_number, mask))
+
+    return {
+        "paths": [str(ds.filename) for ds in slices],
+        "modality": str(slices[0].Modality),
+        "masks": dict(masks),
+        "labels": labels
+    }
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def read_scan_slice(path):
+    ds = pydicom.dcmread(path)
+
+    pixels = (
+        ds.pixel_array.astype(np.float32)
+        * float(getattr(ds, "RescaleSlope", 1))
+        + float(getattr(ds, "RescaleIntercept", 0))
+    )
+
+    return pixels, tuple(map(float, ds.PixelSpacing))
+
+
+@st.fragment
+def render_scan_viewer(study, source_root, scope):
+    st.subheader("Source imaging")
+
+    index = index_source_scans(str(source_root))
+
+    available = list(dict.fromkeys(
+        uid for uid in study.get("referenced_series_uids", [])
+        if uid in index
+    ))
+
+    if not available:
+        st.info("The referenced source scans are not available locally.")
+        return
+
+    series_uid = st.selectbox(
+        "Source series",
+        available,
+        key=f"scan-series-{scope}"
+    ) if len(available) > 1 else available[0]
+
+    try:
+        data = load_scan_study(
+            study["source_seg"],
+            tuple(index[series_uid]),
+            str(study["patient_id"]),
+            str(study["study_uid"]),
+            series_uid
+        )
+    except Exception as exc:
+        st.error(f"Source imaging could not be aligned: {exc}")
+        return
+
+    modality = data["modality"]
+    modality_name = "PET" if modality == "PT" else modality
+
+    st.caption(
+        f"{modality_name} · {len(data['paths'])} slices · "
+        "Source-referenced segmentation overlays"
+    )
+
+    controls, image_area = st.columns([1, 3])
+
+    with controls:
+        selected = st.multiselect(
+            "Visible annotations",
+            list(data["labels"]),
+            default=list(data["labels"]),
+            format_func=data["labels"].get,
+            key=f"scan-labels-{scope}-{series_uid}"
+        )
+
+        opacity = st.slider(
+            "Annotation opacity",
+            0.0, 1.0, 0.35, 0.05,
+            key=f"scan-opacity-{scope}-{series_uid}"
+        )
+
+        slice_index = st.slider(
+            "Slice",
+            0,
+            len(data["paths"]) - 1,
+            len(data["paths"]) // 2,
+            key=f"scan-index-{scope}-{series_uid}"
+        )
+
+        if modality == "CT":
+            window = st.selectbox(
+                "Display window",
+                ["Lung", "Soft tissue", "Bone"],
+                key=f"scan-window-{scope}-{series_uid}"
+            )
+
+            vmin, vmax = {
+                "Lung": (-1000, 400),
+                "Soft tissue": (-160, 240),
+                "Bone": (-450, 1050)
+            }[window]
+
+    pixels, spacing = read_scan_slice(data["paths"][slice_index])
+
+    if modality == "PT":
+        vmin = 0
+        vmax = max(float(np.percentile(pixels, 99.5)), 1e-6)
+
+    with image_area:
+        # Normalize pixel intensities to the display range.
+        normalized = np.clip(
+            (pixels - vmin) / (vmax - vmin),
+            0, 1
+        )
+
+        if modality == "PT":
+            normalized = 1 - normalized
+
+        grayscale = (normalized * 255).astype(np.uint8)
+
+        # Preserve physical image proportions.
+        display_width = 512
+        display_height = round(
+            display_width
+            * pixels.shape[0] / pixels.shape[1]
+            * spacing[0] / spacing[1]
+        )
+
+        display_size = (display_width, display_height)
+
+        # Smooth interpolation for the scan intensities.
+        base = Image.fromarray(grayscale).resize(
+            display_size,
+            resample=Image.Resampling.BILINEAR
+        )
+
+        rgb = np.asarray(base.convert("RGB")).copy()
+
+        # Overlay the original segmentation masks.
+        for segment_number, mask in data["masks"].get(slice_index, []):
+            if segment_number not in selected:
+                continue
+
+            label = data["labels"][segment_number].lower()
+
+            color = next(
+                (c for name, c in COLORS.items() if name in label),
+                "#e39e45"
+            )
+
+            color_rgb = np.array([
+                int(color[1:3], 16),
+                int(color[3:5], 16),
+                int(color[5:7], 16)
+            ])
+
+            # Preserve segmentation boundaries during resizing.
+            resized_mask = Image.fromarray(
+                mask.astype(np.uint8) * 255
+            ).resize(
+                display_size,
+                resample=Image.Resampling.NEAREST
+            )
+
+            visible_mask = np.asarray(resized_mask) > 0
+
+            rgb[visible_mask] = (
+                (1 - opacity) * rgb[visible_mask]
+                + opacity * color_rgb
+            ).astype(np.uint8)
+
+        st.image(
+            rgb,
+            caption=f"{modality_name} slice {slice_index + 1}/{len(data['paths'])}",
+            width=512
+        )
+
+        if modality == "PT":
+            st.caption(
+                "Native PET resolution: "
+                f"{pixels.shape[1]} × {pixels.shape[0]}. "
+                "Interpolated for display. "
+                "Intensity scaled per slice; not an SUV measurement."
+            )
