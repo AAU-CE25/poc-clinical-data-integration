@@ -7,6 +7,7 @@ import streamlit as st
 
 from vht_data_source import IsolatedLakehouseDataSource
 from vht_imaging import imaging_figure, study_description, read_surface
+from vht_body import body_figure, REGIONS
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -67,6 +68,7 @@ selection = (str(ROOT), pid, bid)
 if st.session_state.get("active_patient_selection") != selection:
     st.session_state["active_patient_selection"] = selection
     st.session_state["patient_view_page"] = "Overview"
+    st.session_state["anatomical_region"] = "Lungs"
 
 try:
     with st.spinner("Reading selected patient publication"):
@@ -83,29 +85,83 @@ page = st.radio("Patient view", ["Overview", "Anatomy", "Clinical records", "Pre
                 horizontal=True, key="patient_view_page")
 
 if page == "Overview":
-    st.subheader("Clinical summary")
-    for start in range(0, len(patient.summary["cards"]), 4):
-        cols = st.columns(4)
-        for col, item in zip(cols, patient.summary["cards"][start:start+4]):
-            with col:
-                st.caption(item["label"])
-                st.markdown("**" + item["value"] + "**")
-                if item["note"]:
-                    st.caption(item["note"])
-    st.subheader("Recorded follow-up information")
-    for item in patient.summary["followup"]:
-        st.write(item["label"] + ": " + item["value"])
-        if item["note"]:
-            st.caption(item["note"])
-    st.info("Source records are not a reconciled current disease state. Follow-up offsets are not dates of every field in those records.")
-    st.caption(f"Verified local 3D studies: {len(patient.studies)} of {patient.annotation_count} published annotation sets.")
+    anatomy_col, clinical_col = st.columns([1, 1.65], gap="large")
+    body_key = f"body-map-{bid}"
+
+    def select_region():
+        event = st.session_state.get(body_key, {})
+        points = event.get("selection", {}).get("points", [])
+        if points:
+            region = points[-1].get("customdata")
+            if region in REGIONS:
+                st.session_state["anatomical_region"] = region
+                st.session_state[f"anatomy-region-{bid}"] = region
+                st.session_state["patient_view_page"] = "Anatomy"
+
+    def open_anatomy():
+        st.session_state["anatomical_region"] = "Lungs"
+        st.session_state[f"anatomy-region-{bid}"] = "Lungs"
+        st.session_state["patient_view_page"] = "Anatomy"
+
+    with anatomy_col:
+        st.subheader("Anatomical overview")
+        st.caption("Generic anatomical navigation map · not reconstructed from this patient.")
+        st.plotly_chart(body_figure(len(patient.studies)), use_container_width=True,
+                        key=body_key, on_select=select_region, selection_mode="points",
+                        config={"displayModeBar": False})
+        if patient.studies:
+            st.success(f"{len(patient.studies)} verified local thoracic annotation set(s)")
+        elif patient.annotation_count:
+            st.warning("Thoracic annotations declared, but local files are not verified.")
+        else:
+            st.info("No thoracic imaging published for this selection.")
+        st.button("Inspect lungs and thoracic annotations", on_click=open_anatomy,
+                  use_container_width=True)
+        st.caption("Select any organ marker to inspect its data availability. Gray means unsupported or unavailable, not healthy.")
+
+    with clinical_col:
+        st.subheader("Clinical summary")
+        for start in range(0, len(patient.summary["cards"]), 2):
+            cols = st.columns(2)
+            for col, item in zip(cols, patient.summary["cards"][start:start+2]):
+                with col:
+                    with st.container(border=True):
+                        st.caption(item["label"])
+                        st.markdown("**" + item["value"] + "**")
+                        if item["note"]:
+                            st.caption(item["note"])
+        st.subheader("Recorded follow-up information")
+        for item in patient.summary["followup"]:
+            st.write(item["label"] + ": " + item["value"])
+            if item["note"]:
+                st.caption(item["note"])
+        st.info("Source records are not a reconciled current disease state. Follow-up offsets are not dates of every field in those records.")
 
 elif page == "Anatomy":
-    st.subheader("Patient-specific imaging")
-    st.caption(f"{len(patient.studies)} verified local annotation sets of {patient.annotation_count} published sets.")
-    if not patient.studies:
-        st.info("No verified local imaging available. This is a data-availability statement, not evidence of tumor absence.")
+    st.subheader("Anatomical region")
+    region = st.session_state.get("anatomical_region", "Lungs")
+    if region not in REGIONS:
+        region = "Lungs"
+    region_key = f"anatomy-region-{bid}"
+    if region_key not in st.session_state:
+        st.session_state[region_key] = region
+    region = st.selectbox("Region", list(REGIONS), key=region_key)
+    st.session_state["anatomical_region"] = region
+    if region != "Lungs":
+        st.info(f"{region} is outside the current lung-cancer prototype scope. "
+                "No patient-specific model is provided for this region.")
+        st.caption("This does not indicate whether the organ is healthy or diseased.")
+    elif not patient.studies:
+        st.subheader("Patient-specific thoracic imaging")
+        st.caption(f"0 verified local annotation sets of {patient.annotation_count} published sets.")
+        if patient.annotation_count:
+            st.warning("Thoracic imaging is declared, but its local files could not be verified.")
+        else:
+            st.info("No thoracic annotations are published for this selection.")
+        st.caption("This is a data-availability statement, not evidence of tumor absence.")
     else:
+        st.subheader("Patient-specific thoracic imaging")
+        st.caption(f"{len(patient.studies)} verified local annotation sets of {patient.annotation_count} published sets.")
         idx = st.selectbox("Imaging study", range(len(patient.studies)), format_func=lambda i:
             f"{patient.studies[i].get('study_date', 'Unknown date')} · {patient.studies[i].get('series_description', 'Annotation')}",
             key=f"study-{bid}")
