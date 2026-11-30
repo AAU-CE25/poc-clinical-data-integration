@@ -4,6 +4,7 @@ import numpy as np
 from vht_imaging import imaging_figure, read_surface
 
 ROLES = {"lung": "Lungs", "tumour": "Tumor annotation", "nodule": "Nodule annotation"}
+SURFACE_COLORS = {"lung": "#568da5", "tumour": "#d94736", "nodule": "#8746bc"}
 CAMERAS = {
     "Oblique": (1.35, 2.3, .7),
     "Anterior": (0, 2.8, 0),
@@ -43,7 +44,13 @@ def enhanced_figure(study):
         trace.hovertemplate = ROLES[role] + "<extra></extra>"
         trace.visible = True
         trace.showlegend = True
-        trace.flatshading = True
+        # Interpolate normals across shared vertices, without changing any vertex
+        # coordinates or face connectivity. Keep the original geometry intact.
+        trace.flatshading = False
+        trace.color = SURFACE_COLORS[role]
+        trace.lighting = dict(ambient=.55, diffuse=.85, specular=.21,
+                              roughness=.72, fresnel=.08)
+        trace.lightposition = dict(x=1000, y=2000, z=2500)
 
     revision = str(study.get("seg_sop_uid", study["study_uid"]))
     fig.update_layout(
@@ -80,6 +87,7 @@ def viewer_html(study, theme=None):
     fig = enhanced_figure(study)
     role_options = "".join(
         f'<label class="option"><input type="checkbox" data-trace="{i}" checked>'
+        f'<span class="surface-swatch" style="background:{SURFACE_COLORS[role]}"></span>'
         f'{ROLES[role]}</label>' for i, role in enumerate(roles)
     )
     camera_options = "".join(f'<option>{name}</option>' for name in CAMERAS)
@@ -141,6 +149,10 @@ def viewer_html(study, theme=None):
         'scene.zaxis.visible': visible
       });
     });
+    document.getElementById('smooth-shading').addEventListener('change', event => {
+      // Only lighting normals change. No geometry update or server interaction.
+      Plotly.restyle(graph, {flatshading: !event.target.checked});
+    });
     if (opacity && !opacity.disabled) {
       opacity.addEventListener('input', () => {
         document.getElementById('opacity-value').textContent = Number(opacity.value).toFixed(2);
@@ -182,6 +194,7 @@ def viewer_html(study, theme=None):
       .menu {{padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-top:4px}}
       .option,.axis {{display:flex;gap:8px;align-items:center;margin:8px 0}}
       .option {{padding:5px;cursor:pointer}}
+      .surface-swatch {{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}}
       .opacity-slider {{position:relative;padding:18px 0 6px;margin:0 6px 20px;--track:#c8c9ce}}
       :root[data-theme="dark"] .opacity-slider {{--track:#454545}}
       @media(prefers-color-scheme:dark) {{:root:not([data-theme="light"]) .opacity-slider {{--track:#454545}}}}
@@ -206,8 +219,9 @@ def viewer_html(study, theme=None):
         <label for="camera">Camera orientation</label>
         <select id="camera">{camera_options}</select>
         <label class="axis"><input type="checkbox" id="axes" checked>Show anatomical axes (mm)</label>
+        <label class="axis"><input type="checkbox" id="smooth-shading" checked>Smooth shading</label>
         <button type="button" class="reset" id="reset">Reset camera</button>
-        <p>Drag to rotate, scroll to zoom. All surfaces retain their original relative geometry.</p>
+        <p>Drag to rotate, scroll to zoom. All surfaces retain their original relative geometry. Smooth shading changes lighting only.</p>
       </aside>
       <div class="plot">{plot}</div>
     </div></html>"""
