@@ -12,6 +12,7 @@ from vht_anatomy_viewer import ROLES, available_roles, viewer_html, inspect_role
 from vht_body import body_figure, REGIONS
 from vht_timeline import timeline_figure, COLORS
 from vht_scan_viewer import render_scan_viewer
+from vht_fusion_viewer import (find_fusion_pairs,render_fusion_viewer)
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -177,11 +178,43 @@ elif page == "Anatomy":
             components.html(viewer_html(study, theme=st.get_option("theme.base")), height=670, scrolling=True)
         except Exception as exc:
             st.error(f"Could not render verified surface: {exc}")
-        render_scan_viewer(
+        scan_root = ASSETS / "data/dicom_source_scans"
+
+        fusion_pairs = find_fusion_pairs(
             study,
-            ASSETS / "data/dicom_source_scans",
-            scope
+            patient.studies,
+            scan_root
         )
+
+        if fusion_pairs:
+            mode = st.radio(
+                "Imaging display mode",
+                ["Source scan", "PET/CT fusion"],
+                horizontal=True,
+                key=f"imaging-mode-{scope}"
+            )
+
+            if mode == "PET/CT fusion":
+                pair_index = st.selectbox(
+                    "Compatible CT/PET pair",
+                    range(len(fusion_pairs)),
+                    format_func=lambda i: f"CT/PET pair {i + 1}",
+                    key=f"fusion-pair-{scope}"
+                )
+
+                ct_candidate, pet_candidate = fusion_pairs[pair_index]
+
+                render_fusion_viewer(
+                    ct_candidate,
+                    pet_candidate,
+                    f"{scope}-{pair_index}"
+                )
+
+            else:
+                render_scan_viewer(study, scan_root, scope)
+
+        else:
+            render_scan_viewer(study, scan_root, scope)
         
         st.subheader("Annotation inspection")
         if roles:

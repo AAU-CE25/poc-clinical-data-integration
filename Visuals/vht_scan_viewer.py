@@ -225,6 +225,70 @@ def read_scan_slice(path):
 
     return pixels, tuple(map(float, ds.PixelSpacing))
 
+@st.cache_data(show_spinner=False)
+def source_series_metadata(path):
+    ds = pydicom.dcmread(path, stop_before_pixels=True)
+
+    return {
+        "patient": str(ds.PatientID),
+        "study": str(ds.StudyInstanceUID),
+        "modality": str(ds.Modality),
+        "description": str(
+            getattr(ds, "SeriesDescription", "Unknown series")
+        )
+    }
+
+
+@st.cache_resource(show_spinner=False, max_entries=4)
+def load_unannotated_scan(scan_paths, expected_patient, expected_study, expected_series):
+    slices = [
+        pydicom.dcmread(path, stop_before_pixels=True)
+        for path in scan_paths
+    ]
+
+    require(bool(slices), "No source slices available")
+
+    first = slices[0]
+
+    orientation = np.asarray(
+        first.ImageOrientationPatient,
+        dtype=float
+    )
+
+    normal = np.cross(
+        orientation[:3],
+        orientation[3:]
+    )
+
+    for ds in slices:
+        require(str(ds.PatientID) == expected_patient, "Patient mismatch")
+        require(str(ds.StudyInstanceUID) == expected_study, "Study mismatch")
+        require(str(ds.SeriesInstanceUID) == expected_series, "Series mismatch")
+        require(str(ds.FrameOfReferenceUID) == str(first.FrameOfReferenceUID), "Frame mismatch")
+
+        require(
+            np.allclose(
+                ds.ImageOrientationPatient,
+                orientation,
+                atol=0.001,
+                rtol=0
+            ),
+            "Inconsistent slice orientation"
+        )
+
+    slices.sort(
+        key=lambda ds: np.dot(
+            np.asarray(ds.ImagePositionPatient, dtype=float),
+            normal
+        )
+    )
+
+    return {
+        "paths": [str(ds.filename) for ds in slices],
+        "modality": str(first.Modality),
+        "masks": {},
+        "labels": {}
+    }
 
 @st.fragment
 def render_scan_viewer(study, source_root, scope):
@@ -232,57 +296,102 @@ def render_scan_viewer(study, source_root, scope):
 
     index = index_source_scans(str(source_root))
 
-    available = list(dict.fromkeys(
-        uid for uid in study.get("referenced_series_uids", [])
-        if uid in index
-    ))
+    referenced = set(study.get("referenced_series_uids", []))
+    available = {}
+
+    for uid, paths in index.items():
+        if not paths:
+            continue
+
+        meta = source_series_metadata(paths[0])
+
+        if (
+            meta["patient"] != study["patient_id"]
+            or meta["study"] != study["study_uid"]
+        ):
+            continue
+
+        # Supplement the selected segmentation with standalone CT series.
+        if uid not in referenced and (
+            meta["modality"] != "CT" or len(paths) < 2
+        ):
+            continue
+
+        suffix = (
+            " · Source annotations"
+            if uid in referenced
+            else " · No source annotations"
+        )
+
+        available[uid] = meta["description"] + suffix
 
     if not available:
-        st.info("The referenced source scans are not available locally.")
+        st.info("No source scans are available locally.")
         return
 
     series_uid = st.selectbox(
         "Source series",
-        available,
+        sorted(available, key=lambda uid: (uid not in referenced, available[uid])),
+        format_func=available.get,
         key=f"scan-series-{scope}"
-    ) if len(available) > 1 else available[0]
+    )
 
     try:
-        data = load_scan_study(
-            study["source_seg"],
-            tuple(index[series_uid]),
-            str(study["patient_id"]),
-            str(study["study_uid"]),
-            series_uid
-        )
+        if series_uid in referenced:
+            data = load_scan_study(
+                study["source_seg"],
+                tuple(index[series_uid]),
+                str(study["patient_id"]),
+                str(study["study_uid"]),
+                series_uid
+            )
+        else:
+            data = load_unannotated_scan(
+                tuple(index[series_uid]),
+                str(study["patient_id"]),
+                str(study["study_uid"]),
+                series_uid
+            )
     except Exception as exc:
-        st.error(f"Source imaging could not be aligned: {exc}")
+        st.error(f"Source imaging unavailable: {exc}")
         return
 
     modality = data["modality"]
     modality_name = "PET" if modality == "PT" else modality
 
+    annotation_status = (
+        "Source-referenced segmentation overlays"
+        if data["labels"]
+        else "No annotations from the selected segmentation"
+    )
+
     st.caption(
         f"{modality_name} · {len(data['paths'])} slices · "
-        "Source-referenced segmentation overlays"
+        f"{annotation_status}"
     )
 
     controls, image_area = st.columns([1, 3])
 
     with controls:
-        selected = st.multiselect(
-            "Visible annotations",
-            list(data["labels"]),
-            default=list(data["labels"]),
-            format_func=data["labels"].get,
-            key=f"scan-labels-{scope}-{series_uid}"
-        )
+        selected = []
+        opacity = 0.0
 
-        opacity = st.slider(
-            "Annotation opacity",
-            0.0, 1.0, 0.35, 0.05,
-            key=f"scan-opacity-{scope}-{series_uid}"
-        )
+        if data["labels"]:
+            selected = st.multiselect(
+                "Visible annotations",
+                list(data["labels"]),
+                default=list(data["labels"]),
+                format_func=data["labels"].get,
+                key=f"scan-labels-{scope}-{series_uid}"
+            )
+
+            opacity = st.slider(
+                "Annotation opacity",
+                0.0, 1.0, 0.35, 0.05,
+                key=f"scan-opacity-{scope}-{series_uid}"
+            )
+        else:
+            st.info("The selected segmentation does not reference this series.")
 
         slice_index = st.slider(
             "Slice",
