@@ -1,6 +1,7 @@
 """Linked research imaging workspace. Geometry is in patient-space millimetres."""
 import json
 import uuid
+from types import SimpleNamespace
 import numpy as np
 import pydicom
 import streamlit as st
@@ -12,7 +13,7 @@ from PIL import Image
 
 from vht_anatomy_viewer import enhanced_figure
 from vht_scan_viewer import index_source_scans, load_scan_study, read_scan_slice
-from vht_fusion_viewer import find_fusion_pairs, load_fusion_pair, load_fused_slice, series_metadata
+from vht_fusion_viewer import find_fusion_pairs, load_fusion_pair, load_fused_slice, series_metadata, validate_grid
 
 COLORS = {"lung": "#568da5", "nodule": "#8746bc", "tumor": "#d64e2a", "tumour": "#d64e2a"}
 
@@ -135,7 +136,7 @@ def linked_scene_html(study, channel):
       }
       last = m;
       updatePlane();
-      status.textContent = m.patch ? 'Linked slice ' + m.slice : 'Selected slice outside model extent';
+      status.textContent = m.patch ? m.orientation + ' slice ' + m.slice : 'Selected slice outside model extent';
       channel.postMessage({type:'ack',id:m.id});
     };
     channel.postMessage({type:'request'});
@@ -190,9 +191,9 @@ input[type=range]::-webkit-slider-thumb {
     <span id="sync-status">Waiting for linked slice...</span></div><div class="linked-plot">""" + plot + "</div></div>"
 
 
-def send_plane(channel, patch, index):
+def send_plane(channel, patch, index, orientation="Axial"):
     payload = {"type":"plane","patch":None if patch is None else patch.tolist(),
-               "slice":int(index)+1,"id":uuid.uuid4().hex}
+               "slice":int(index)+1,"orientation":orientation,"id":uuid.uuid4().hex}
     script = """
     <script>
     const channel = new BroadcastChannel(CHANNEL_NAME);
@@ -210,7 +211,7 @@ def send_plane(channel, patch, index):
     window.addEventListener('pagehide',()=>{clearInterval(timer);channel.close();});
     </script>
     """.replace("CHANNEL_NAME",json.dumps(channel)).replace("PAYLOAD",json.dumps(payload))
-    components.html('<div id="status" style="font:12px system-ui;color:#888;line-height:20px">Synchronizing slice...</div>'+ script,height=36)
+    components.html('<div id="status" style="font:12px/20px system-ui;color:#888">Synchronizing slice...</div>'+script,height=36)
 
 def render_rgb(pixels, masks, selected, modality, window, pet=None,
                pet_opacity=.6, threshold=.15, annotation_opacity=.4,
@@ -304,31 +305,127 @@ def render_linked_viewer(study, studies, source_root, scope):
                            headers if kind=="fusion" else None, label)
 
 
+@st.cache_resource(show_spinner=False, max_entries=4)
+def source_headers(paths):
+    return [pydicom.dcmread(path, stop_before_pixels=True) for path in paths]
+
+
+@st.cache_resource(show_spinner="Preparing multiplanar images...", max_entries=1)
+def mpr_volume(paths):
+    first, _ = read_scan_slice(paths[0])
+    volume = np.empty((len(paths), *first.shape), dtype=np.float32)
+    volume[0] = first
+    for i, path in enumerate(paths[1:], 1):
+        volume[i] = read_scan_slice(path)[0]
+    return volume
+
+
+def reformat_plane(data, headers, indices, orientation, index, fusion=False):
+    """Sample an orthogonal plane in the native source or fixed CT frame."""
+    source = data["ct_data"] if fusion else data
+    z_all = validate_grid(headers)
+    indices = np.asarray(indices, dtype=int)
+    z = z_all[indices]
+    if len(z) < 2:
+        raise ValueError("Multiplanar imaging requires at least two slices")
+    first = headers[indices[0]]
+    x0, y0, _ = map(float, first.ImagePositionPatient)
+    sr, sc = map(float, first.PixelSpacing)
+    # Display superior at the top, with a regular physical z grid.
+    display_z = np.linspace(z[-1], z[0], len(z))
+    dz = (z[-1] - z[0]) / (len(z) - 1)
+    if orientation == "Coronal":
+        origin = [x0, y0 + index * sr, display_z[0]]
+        direction = [1, 0, 0, 0, 0, -1]
+        width, horizontal_spacing = first.Columns, sc
+    elif orientation == "Sagittal":
+        origin = [x0 + index * sc, y0, display_z[0]]
+        direction = [0, 1, 0, 0, 0, -1]
+        width, horizontal_spacing = first.Rows, sr
+    else:
+        raise ValueError("Unknown reformat orientation")
+    header = SimpleNamespace(
+        **{name: getattr(first, name) for name in (
+            "PatientID", "StudyInstanceUID", "SeriesInstanceUID", "FrameOfReferenceUID")},
+        ImagePositionPatient=origin, ImageOrientationPatient=direction,
+        PixelSpacing=[dz, horizontal_spacing], Rows=len(z), Columns=width,
+    )
+    volume = mpr_volume(tuple(source["paths"]))
+    native = (volume[indices, index, :] if orientation == "Coronal"
+              else volume[indices, :, index])
+    # Interpolate intensity along z, but keep segmentation labels discrete.
+    hi = np.clip(np.searchsorted(z, display_z), 1, len(z)-1)
+    lo = hi - 1
+    weight = (display_z-z[lo])/(z[hi]-z[lo])
+    pixels = native[lo]*(1-weight[:, None])+native[hi]*weight[:, None]
+    nearest = indices[np.where(weight <= .5, lo, hi)]
+    labels = data["annotation_sources"] if fusion else source["labels"].values()
+    masks = {label: np.zeros(pixels.shape, dtype=bool) for label in labels}
+    for r, source_index in enumerate(nearest):
+        for number, mask in source["masks"].get(int(source_index), []):
+            name = source["labels"][number]
+            if fusion:
+                name = ("Lungs" if "lung" in name.lower() else
+                        "Nodules" if "nodule" in name.lower() else None)
+                if data["annotation_sources"].get(name) != "CT":
+                    continue
+            if name in masks:
+                masks[name][r] |= mask[index, :] if orientation == "Coronal" else mask[:, index]
+    pet_pixels = None
+    if fusion:
+        # Match the existing axial fusion: map CT points into PET patient space.
+        rr, cc = np.indices(pixels.shape, dtype=float)
+        xyz = (np.asarray(origin) + cc[..., None]*horizontal_spacing*np.asarray(direction[:3])
+               + rr[..., None]*dz*np.asarray(direction[3:]))
+        transform = data["transform"]
+        if transform is not None:
+            offset = np.asarray(transform.TransformPoint((0., 0., 0.)))
+            matrix = np.column_stack([
+                np.asarray(transform.TransformPoint(tuple(axis)))-offset
+                for axis in np.eye(3)])
+            xyz = xyz @ matrix.T + offset
+        coordinates = xyz[..., [2, 1, 0]]
+        pet_pixels = np.clip(data["pet_interpolator"](coordinates)/data["pet_max"], 0, 1)
+        for name, source_modality in data["annotation_sources"].items():
+            if source_modality == "PET":
+                masks[name] = data["pet_mask_interpolators"][name](coordinates) > 0
+    return header, pixels, pet_pixels, masks
+
+
 @st.fragment
 def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,transform,channel,ct,pet,headers,label):
     image_col, controls_col = st.columns([1.3, 1])
     with controls_col:
         st.markdown("**2D controls**")
-        if len(indices) == 1:
-            idx = indices[0]
+        orientation = st.selectbox("Orientation", ["Axial", "Coronal", "Sagittal"],
+                                   key=f"linked-orientation-{key}")
+        slice_options = indices
+        idx = indices[len(indices)//2]
+        try:
+            if orientation != "Axial":
+                if headers is None:
+                    headers = source_headers(tuple(data["paths"]))
+                validate_grid(headers)
+                first = headers[indices[0]]
+                count = first.Rows if orientation == "Coronal" else first.Columns
+                slice_options = list(range(count))
+        except Exception as exc:
+            send_plane(channel, None, idx, orientation)
+            st.error(f"Multiplanar view unavailable: {exc}")
+            return
+        if len(slice_options) == 1:
+            idx = slice_options[0]
         else:
-            idx = st.select_slider("Linked slice", options=indices, value=indices[len(indices)//2],
-                                   key=f"linked-index-{key}")
+            idx = st.select_slider("Linked slice", options=slice_options,
+                                   value=slice_options[len(slice_options)//2],
+                                   key=f"linked-index-{key}-{orientation}")
         def annotation_label(name):
-            if kind == "fusion":
-                source = data["annotation_sources"][name]
-                display_name = "FDG-avid tumor" if name == "Tumor" else name
-                return f"{display_name} ({source})"
-
-            return name
-
-        selected = st.multiselect(
-            "Annotations",
-            labels,
-            default=labels,
-            format_func=annotation_label,
-            key=f"linked-labels-{key}"
-        )
+            if kind != "fusion":
+                return name
+            display = "FDG-avid tumor" if name == "Tumor" else name
+            return f"{display} ({data['annotation_sources'][name]})"
+        selected = st.multiselect("Annotations",labels,default=labels,
+                                  format_func=annotation_label,key=f"linked-labels-{key}")
         style = st.selectbox("Annotation style",["Outline","Filled","Both"],key=f"linked-style-{key}")
         annotation_opacity = st.slider("Annotation opacity",0.,1.,.4,.05,key=f"linked-annotation-opacity-{key}")
         window = st.selectbox("CT window",["Lung","Soft tissue","Bone"],key=f"linked-window-{key}") if modality=="CT" else "Lung"
@@ -336,7 +433,10 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
         opacity = st.slider("PET opacity",0.,1.,.6,.05,key=f"linked-pet-opacity-{key}") if kind=="fusion" else 0.
         threshold = st.slider("Minimum PET intensity",0.,1.,.15,.05,key=f"linked-threshold-{key}") if kind=="fusion" else 0.
     try:
-        if kind=="fusion":
+        if orientation != "Axial":
+            header, pixels, pet_pixels, masks = reformat_plane(
+                data, headers, indices, orientation, idx, fusion=kind=="fusion")
+        elif kind=="fusion":
             header = headers[idx]
             pixels, pet_pixels, masks = load_fused_slice(ct,pet,idx)
         else:
@@ -352,20 +452,23 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
                          pet_pixels if show_pet else None,opacity,threshold,annotation_opacity,style)
         # Preserve physical pixel proportions.
         sr,sc = map(float,header.PixelSpacing)
-        height = max(1, round(512*header.Rows*sr/(header.Columns*sc)))
-        rgb = Image.fromarray(rgb).resize((512,height),Image.Resampling.NEAREST)
+        aspect = header.Rows*sr/(header.Columns*sc)
+        width = 512 if orientation == "Axial" else max(1, round(512/max(1, aspect)))
+        height = max(1, round(width*aspect))
+        rgb = Image.fromarray(rgb).resize((width,height),Image.Resampling.NEAREST)
         patch = plane_patch(study,corners)
     except Exception as exc:
-        send_plane(channel, None, idx)
+        send_plane(channel, None, idx, orientation)
         st.error(f"Linked view unavailable: {exc}")
         return
     with image_col:
         st.markdown("**2D imaging**")
-        st.image(rgb,caption=f"{label} · Slice {idx+1}",width="stretch")
-        send_plane(channel, patch, idx)
+        st.image(rgb,caption=f"{label} · {orientation} slice {idx+1}",
+                 width="stretch" if orientation == "Axial" else width)
+        send_plane(channel, patch, idx, orientation)
         if show_pet:
             gradient = np.tile(np.linspace(0,1,256),(12,1))
-            st.image((mpl.colormaps["hot"](gradient)[...,:3]*255).astype(np.uint8),width="stretch")
+            st.image((mpl.colormaps["hot"](gradient)[...,:3]*255).astype(np.uint8),width="stretch" if orientation == "Axial" else width)
             st.caption("0.0 — Relative PET intensity — 1.0")
         elif modality=="PT":
             st.caption("PET intensity scaled per slice; not an SUV measurement.")
