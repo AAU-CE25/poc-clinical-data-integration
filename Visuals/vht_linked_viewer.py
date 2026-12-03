@@ -8,12 +8,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 import plotly.graph_objects as go
 import matplotlib as mpl
-from scipy.ndimage import binary_erosion
+from scipy.ndimage import binary_erosion, binary_dilation, label as component_label, find_objects
 from PIL import Image
 
 from vht_anatomy_viewer import enhanced_figure
 from vht_scan_viewer import index_source_scans, load_scan_study, read_scan_slice
-from vht_fusion_viewer import find_fusion_pairs, load_fusion_pair, load_fused_slice, series_metadata, validate_grid
+from vht_fusion_viewer import find_fusion_pairs, load_fusion_pair, load_fused_slice, series_metadata, validate_grid, load_candidate
 
 COLORS = {"lung": "#568da5", "nodule": "#8746bc", "tumor": "#d64e2a", "tumour": "#d64e2a"}
 
@@ -91,6 +91,11 @@ def linked_scene_html(study, channel):
     fig.add_trace(go.Mesh3d(x=[0]*4,y=[0]*4,z=[0]*4,i=[0,0],j=[1,2],k=[2,3],
                             color="#f4b942",opacity=.35,name="Selected slice plane",
                             hoverinfo="skip",showlegend=False,visible=False))
+    marker_index = len(fig.data)
+    for color, width in [("#15202b", 7), ("#ff00ff", 4)]:
+        fig.add_trace(go.Scatter3d(x=[0], y=[0], z=[0], mode="lines",
+            line=dict(color=color, width=width), hoverinfo="skip",
+            name="Selected lesion bounds", showlegend=False, visible=False))
     fig.update_layout(height=520, showlegend=True,
                       paper_bgcolor="#f6f9fc",font=dict(color="#193044"),
                       legend=dict(orientation="h",x=0,y=0,font=dict(color="#193044",size=13),
@@ -100,6 +105,7 @@ def linked_scene_html(study, channel):
     const graph = document.getElementById('{plot_id}');
     const lungIndex = LUNG_INDEX;
     const planeIndex = PLANE_INDEX;
+    const markerIndex = MARKER_INDEX;
     const channel = new BroadcastChannel(CHANNEL_NAME);
     const slider = document.getElementById('lung-opacity');
     const value = document.getElementById('lung-value');
@@ -136,12 +142,19 @@ def linked_scene_html(study, channel):
       }
       last = m;
       updatePlane();
+      if (m.marker) {
+        const coords = [0,1,2].map(axis => m.marker.map(p => p === null ? null : p[axis]));
+        Plotly.restyle(graph,{x:[coords[0],coords[0]],y:[coords[1],coords[1]],
+          z:[coords[2],coords[2]],visible:true},[markerIndex,markerIndex+1]);
+      } else {
+        Plotly.restyle(graph,{visible:false},[markerIndex,markerIndex+1]);
+      }
       status.textContent = m.patch ? m.orientation + ' slice ' + m.slice : 'Selected slice outside model extent';
       channel.postMessage({type:'ack',id:m.id});
     };
     channel.postMessage({type:'request'});
     window.addEventListener('pagehide',()=>channel.close());
-    """.replace("LUNG_INDEX",str(lung_index)).replace("PLANE_INDEX",str(plane_index)).replace("CHANNEL_NAME",json.dumps(channel))
+    """.replace("LUNG_INDEX",str(lung_index)).replace("PLANE_INDEX",str(plane_index)).replace("MARKER_INDEX",str(marker_index)).replace("CHANNEL_NAME",json.dumps(channel))
     plot = fig.to_html(full_html=False,include_plotlyjs=True,div_id="linked-plot",post_script=script,
                        config={"scrollZoom":True,"displaylogo":False,"responsive":True})
     return """<!doctype html><meta charset="utf-8"><style>
@@ -191,9 +204,9 @@ input[type=range]::-webkit-slider-thumb {
     <span id="sync-status">Waiting for linked slice...</span></div><div class="linked-plot">""" + plot + "</div></div>"
 
 
-def send_plane(channel, patch, index, orientation="Axial"):
+def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=None):
     payload = {"type":"plane","patch":None if patch is None else patch.tolist(),
-               "slice":int(index)+1,"orientation":orientation,"id":uuid.uuid4().hex}
+               "marker":marker,"lesion":lesion,"slice":int(index)+1,"orientation":orientation,"id":uuid.uuid4().hex}
     script = """
     <script>
     const channel = new BroadcastChannel(CHANNEL_NAME);
@@ -284,6 +297,18 @@ def render_linked_viewer(study, studies, source_root, scope):
     except Exception as exc:
         st.error(f"Cannot load linked imaging: {exc}")
         return
+    lesions = []
+    try:
+        if kind == "fusion":
+            if data["annotation_sources"].get("Nodules") == "CT":
+                lesions.extend(lesion_catalog(data["ct_data"], headers, "Nodules"))
+            if data["annotation_sources"].get("Tumor") == "PET":
+                pet_source = load_candidate(pet)
+                lesions.extend(lesion_catalog(pet_source, source_headers(tuple(pet_source["paths"])), "Tumor"))
+        else:
+            lesions = lesion_catalog(data, source_headers(tuple(data["paths"])))
+    except Exception as exc:
+        st.caption(f"Lesion navigation unavailable: {exc}")
     if registration:
         st.warning("Experimentally registered fusion; qualitative assessment only.")
     st.caption("Slice plane in the selected segmentation's coordinate frame. Original surface geometry is preserved.")
@@ -302,7 +327,7 @@ def render_linked_viewer(study, studies, source_root, scope):
                            registration, transform, channel,
                            ct if kind=="fusion" else None,
                            pet if kind=="fusion" else None,
-                           headers if kind=="fusion" else None, label)
+                           headers if kind=="fusion" else None, label, lesions)
 
 
 @st.cache_resource(show_spinner=False, max_entries=4)
@@ -392,8 +417,188 @@ def reformat_plane(data, headers, indices, orientation, index, fusion=False):
     return header, pixels, pet_pixels, masks
 
 
+def native_axes(headers):
+    z = validate_grid(headers)
+    first = headers[0]
+    x, y, _ = map(float, first.ImagePositionPatient)
+    sr, sc = map(float, first.PixelSpacing)
+    return (z, y + np.arange(first.Rows)*sr, x + np.arange(first.Columns)*sc)
+
+
+def lesion_catalog(source, headers, role=None):
+    """Find face-connected components on the original segmentation grid."""
+    axes = native_axes(headers)
+    groups = {}
+    for z, annotations in source["masks"].items():
+        for number, mask in annotations:
+            name = source["labels"][number]
+            lowered = name.lower()
+            if "nodule" not in lowered and "tumor" not in lowered and "tumour" not in lowered:
+                continue
+            if role == "Nodules" and "nodule" not in lowered:
+                continue
+            if role == "Tumor" and not ("tumor" in lowered or "tumour" in lowered):
+                continue
+            y, x = np.nonzero(mask)
+            if len(x):
+                groups.setdefault(name, []).append(np.column_stack([np.full(len(x), z), y, x]))
+    result = []
+    for name, chunks in sorted(groups.items()):
+        coords = np.concatenate(chunks)
+        start = coords.min(axis=0)
+        end = coords.max(axis=0)+1
+        mask = np.zeros(tuple(end-start), dtype=bool)
+        mask[tuple((coords-start).T)] = True
+        components, count = component_label(mask)
+        for k, bounds in enumerate(find_objects(components), 1):
+            if bounds is None:
+                continue
+            component = components[bounds] == k
+            offset = start + np.array([b.start for b in bounds])
+            points = np.argwhere(component) + offset
+            center = np.array([axis[points[:, i]].mean() for i,axis in enumerate(axes)])[::-1]
+            result.append(dict(name=name, role=role or name, number=k, mask=component,
+                               offset=offset, axes=axes, center=center,
+                               modality=str(headers[0].Modality), header=headers[0]))
+    return result
+
+
+def map_points(xyz, transform):
+    if transform is None:
+        return xyz
+    origin = np.asarray(transform.TransformPoint((0., 0., 0.)))
+    matrix = np.column_stack([np.asarray(transform.TransformPoint(tuple(axis)))-origin
+                              for axis in np.eye(3)])
+    return np.asarray(xyz) @ matrix.T + origin
+
+
+def sample_component(lesion, xyz):
+    """Nearest-neighbor component identity, retaining original grid boundaries."""
+    native = np.asarray(xyz)[..., ::-1]
+    valid = np.ones(native.shape[:-1], dtype=bool)
+    indices = []
+    for i, axis in enumerate(lesion["axes"]):
+        values = native[..., i]
+        valid &= (values >= axis[0]-1e-6) & (values <= axis[-1]+1e-6)
+        hi = np.clip(np.searchsorted(axis, values), 0, len(axis)-1)
+        lo = np.maximum(hi-1, 0)
+        nearest = np.where(np.abs(values-axis[lo]) <= np.abs(values-axis[hi]), lo, hi)
+        local = nearest-lesion["offset"][i]
+        valid &= (local >= 0) & (local < lesion["mask"].shape[i])
+        indices.append(np.clip(local, 0, lesion["mask"].shape[i]-1))
+    return valid & lesion["mask"][tuple(indices)]
+
+
+def lesion_display_transform(lesion, transform, fusion):
+    # Existing registration maps fixed CT coordinates into moving PET coordinates.
+    return transform if fusion and lesion["modality"] == "PT" else None
+
+
+def display_xyz(header):
+    rr, cc = np.indices((header.Rows, header.Columns), dtype=float)
+    sr, sc = map(float, header.PixelSpacing)
+    orientation = np.asarray(header.ImageOrientationPatient, dtype=float)
+    return (np.asarray(header.ImagePositionPatient, dtype=float)
+            + cc[..., None]*sc*orientation[:3] + rr[..., None]*sr*orientation[3:])
+
+
+def jump_target(lesion, headers, indices, orientation, transform, fusion):
+    """Find the largest displayed cross-section within available scan coverage."""
+    z, y, x = native_axes(headers)
+    indices = np.asarray(indices, dtype=int)
+    display_z = z[indices] if orientation == "Axial" else np.linspace(z[indices[0]], z[indices[-1]], len(indices))
+    axes = [display_z, y, x]
+    mapping = lesion_display_transform(lesion, transform, fusion)
+    # Restrict sampling to the projected bounding box of the native component.
+    limits = []
+    for i, axis in enumerate(lesion["axes"]):
+        start = int(lesion["offset"][i])
+        end = start + lesion["mask"].shape[i]-1
+        limits.append((axis[max(0,start-1)], axis[min(len(axis)-1,end+1)]))
+    bounds = np.array([[a,b,c] for a in limits[2] for b in limits[1] for c in limits[0]])
+    if mapping is not None:
+        bounds = map_points(bounds, mapping.GetInverse())
+    clipped = [np.flatnonzero((axis >= bounds[:,2-i].min()-1e-6) &
+                              (axis <= bounds[:,2-i].max()+1e-6))
+               for i,axis in enumerate(axes)]
+    if not all(len(k) for k in clipped):
+        return None
+    dim = {"Axial":0, "Coronal":1, "Sagittal":2}[orientation]
+    best, largest = None, 0
+    for pos in clipped[dim]:
+        choices = [axis[k] if i != dim else axis[[pos]] for i,(axis,k) in enumerate(zip(axes,clipped))]
+        zz, yy, xx = np.meshgrid(*choices, indexing="ij")
+        xyz = np.stack([xx,yy,zz],axis=-1)
+        # Match MPR's nearest native CT z for CT/source component masks.
+        if orientation != "Axial" and mapping is None and not (fusion and lesion["modality"]=="PT"):
+            zz_native = z[indices]
+            hi = np.clip(np.searchsorted(zz_native, zz), 0, len(zz_native)-1)
+            lo = np.maximum(hi-1,0)
+            xyz[...,2] = zz_native[np.where(np.abs(zz-zz_native[lo]) <= np.abs(zz-zz_native[hi]),lo,hi)]
+        n = int(sample_component(lesion,map_points(xyz,mapping)).sum())
+        if n > largest:
+            best, largest = int(pos), n
+    return (int(indices[best]) if dim==0 else best) if best is not None else None
+
+
+def lesion_to_surface(lesion, points, study, registration, transform):
+    h = lesion["header"]
+    points = np.asarray(points, dtype=float)
+    if str(h.PatientID) != str(study["patient_id"]) or str(h.StudyInstanceUID) != str(study["study_uid"]):
+        raise ValueError("Lesion and surface identity differ")
+    frame, mesh = str(h.FrameOfReferenceUID), str(study["frame_of_reference_uid"])
+    if frame != mesh:
+        if (registration is None or transform is None
+                or registration["patient_id"] != str(h.PatientID)
+                or registration["transform_direction"] != "Fixed CT to moving PET"):
+            raise ValueError("No verified lesion-to-surface mapping")
+        if frame == registration["fixed_frame_uid"] and mesh == registration["moving_frame_uid"] and str(h.SeriesInstanceUID)==registration["fixed_series_uid"]:
+            points = map_points(points, transform)
+        elif frame == registration["moving_frame_uid"] and mesh == registration["fixed_frame_uid"] and str(h.SeriesInstanceUID)==registration["moving_series_uid"]:
+            points = map_points(points, transform.GetInverse())
+        else:
+            raise ValueError("Lesion-to-surface registration identifiers differ")
+    return points * [-1,-1,1]
+
+
+def lesion_bounds(lesion, study, registration, transform):
+    """Padded native voxel bounds in mesh coordinates; not a surface segmentation."""
+    limits = []
+    for i, axis in enumerate(lesion["axes"]):
+        start = int(lesion["offset"][i])
+        end = start + lesion["mask"].shape[i] - 1
+        left = (axis[start]-axis[start-1] if start else
+                axis[1]-axis[0] if len(axis)>1 else 1.)
+        right = (axis[end+1]-axis[end] if end+1<len(axis) else
+                 axis[-1]-axis[-2] if len(axis)>1 else 1.)
+        limits.append((axis[start]-left/2-2., axis[end]+right/2+2.))
+    corners = np.array([[x,y,z] for x in limits[2] for y in limits[1] for z in limits[0]])
+    corners = lesion_to_surface(lesion, corners, study, registration, transform)
+    lines = []
+    for i in range(8):
+        for bit in (1,2,4):
+            j = i ^ bit
+            if i < j:
+                lines.extend([corners[i].tolist(), corners[j].tolist(), None])
+    return lines
+
+
+def draw_lesion_highlight(rgb, mask):
+    """Draw a high-contrast two-tone outline at the rendered image resolution."""
+    mask = np.asarray(mask, dtype=bool)
+    rgb = np.asarray(rgb, dtype=np.uint8).copy()
+    if not mask.any():
+        return rgb
+    boundary = mask & ~binary_erosion(mask)
+    outer = binary_dilation(boundary, iterations=3)
+    inner = binary_dilation(boundary, iterations=1)
+    rgb[outer] = [12, 21, 28]
+    rgb[inner] = [255, 0, 255]
+    return rgb
+
+
 @st.fragment
-def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,transform,channel,ct,pet,headers,label):
+def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,transform,channel,ct,pet,headers,label,lesions):
     image_col, controls_col = st.columns([1.3, 1])
     with controls_col:
         st.markdown("**2D controls**")
@@ -413,12 +618,43 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
             send_plane(channel, None, idx, orientation)
             st.error(f"Multiplanar view unavailable: {exc}")
             return
+        active = None
+        lesion_name = None
+        marker = None
+        highlight = False
+        slider_key = f"linked-index-{key}-{orientation}"
+        if lesions:
+            names = ["None"] + [f"{l['name']} ({'PET' if l['modality']=='PT' else l['modality']}) · {l['number']}" for l in lesions]
+            choice = st.selectbox("Lesion", range(len(names)), format_func=lambda i: names[i],
+                                  key=f"linked-lesion-{key}")
+            if choice:
+                active = lesions[choice-1]
+                lesion_name = names[choice]
+                highlight = st.checkbox("Show lesion highlight", value=True,
+                                        key=f"linked-highlight-{key}")
+                if highlight:
+                    try:
+                        marker = lesion_bounds(active, study, registration, transform)
+                    except ValueError as exc:
+                        st.caption(str(exc))
+                if st.button("Jump to lesion", key=f"linked-jump-{key}"):
+                    try:
+                        target_headers = headers if headers is not None else source_headers(tuple(data["paths"]))
+                        target = jump_target(active, target_headers, indices, orientation, transform, kind=="fusion")
+                        if target is None:
+                            st.info("No visible cross-section in this imaging coverage.")
+                        else:
+                            st.session_state[slider_key] = target
+                    except Exception as exc:
+                        st.warning(f"Cannot locate lesion: {exc}")
+        else:
+            st.caption("No lesion annotations available in this source.")
         if len(slice_options) == 1:
             idx = slice_options[0]
         else:
-            idx = st.select_slider("Linked slice", options=slice_options,
-                                   value=slice_options[len(slice_options)//2],
-                                   key=f"linked-index-{key}-{orientation}")
+            if st.session_state.get(slider_key) not in slice_options:
+                st.session_state[slider_key] = slice_options[len(slice_options)//2]
+            idx = st.select_slider("Linked slice", options=slice_options, key=slider_key)
         def annotation_label(name):
             if kind != "fusion":
                 return name
@@ -450,12 +686,27 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
         corners = plane_geometry(header,study,registration,transform)
         rgb = render_rgb(pixels,masks,selected,modality,window,
                          pet_pixels if show_pet else None,opacity,threshold,annotation_opacity,style)
+        focus = None
+        if active is not None and highlight:
+            points = display_xyz(header)
+            mapping = lesion_display_transform(active, transform, kind=="fusion")
+            if orientation != "Axial" and mapping is None and not (kind=="fusion" and active["modality"]=="PT"):
+                source_z = native_axes(headers)[0][np.asarray(indices, dtype=int)]
+                zz = points[...,2]
+                hi = np.clip(np.searchsorted(source_z,zz),0,len(source_z)-1)
+                lo = np.maximum(hi-1,0)
+                points[...,2] = source_z[np.where(np.abs(zz-source_z[lo])<=np.abs(zz-source_z[hi]),lo,hi)]
+            focus = sample_component(active, map_points(points, mapping))
         # Preserve physical pixel proportions.
         sr,sc = map(float,header.PixelSpacing)
         aspect = header.Rows*sr/(header.Columns*sc)
         width = 512 if orientation == "Axial" else max(1, round(512/max(1, aspect)))
         height = max(1, round(width*aspect))
         rgb = Image.fromarray(rgb).resize((width,height),Image.Resampling.NEAREST)
+        if focus is not None:
+            focus_display = np.asarray(Image.fromarray(focus.astype(np.uint8)).resize(
+                (width,height), Image.Resampling.NEAREST), dtype=bool)
+            rgb = draw_lesion_highlight(rgb, focus_display)
         patch = plane_patch(study,corners)
     except Exception as exc:
         send_plane(channel, None, idx, orientation)
@@ -465,7 +716,9 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
         st.markdown("**2D imaging**")
         st.image(rgb,caption=f"{label} · {orientation} slice {idx+1}",
                  width="stretch" if orientation == "Axial" else width)
-        send_plane(channel, patch, idx, orientation)
+        send_plane(channel, patch, idx, orientation, marker, lesion_name)
+        if active is not None and highlight:
+            st.caption("Magenta outline: selected lesion. Magenta 3D box: padded annotation bounds.")
         if show_pet:
             gradient = np.tile(np.linspace(0,1,256),(12,1))
             st.image((mpl.colormaps["hot"](gradient)[...,:3]*255).astype(np.uint8),width="stretch" if orientation == "Axial" else width)
