@@ -583,6 +583,74 @@ def lesion_bounds(lesion, study, registration, transform):
     return lines
 
 
+def native_cell_edges(axis):
+    """Voxel cell boundaries derived from adjacent slice/pixel centers."""
+    axis = np.asarray(axis, dtype=float)
+    if axis.ndim != 1 or len(axis)<2 or not np.isfinite(axis).all():
+        raise ValueError("At least two valid grid positions are needed")
+    steps = np.diff(axis)
+    if np.any(steps<=0):
+        raise ValueError("Grid positions must increase strictly")
+    return np.r_[axis[0]-steps[0]/2,
+                 axis[:-1]+steps/2, axis[-1]+steps[-1]/2]
+
+
+def lesion_measurements(lesion):
+    """Grid-based estimates for the selected native binary component."""
+    mask = np.asarray(lesion["mask"], dtype=bool)
+    offset = np.asarray(lesion["offset"], dtype=int)
+    if mask.ndim != 3 or not mask.any():
+        raise ValueError("Empty or invalid 3D component")
+    edges = [native_cell_edges(axis) for axis in lesion["axes"]]
+    widths = []
+    for axis, start, size in zip(edges, offset, mask.shape):
+        if start<0 or start+size>=len(axis):
+            raise ValueError("Component outside the source grid")
+        widths.append(np.diff(axis)[start:start+size])
+    dz, dy, dx = widths
+    # Integrate each occupied voxel using its native cell volume.
+    area_by_slice = np.einsum("zyx,y,x->z", mask, dy, dx)
+    occupied = np.argwhere(mask)
+    lower = occupied.min(axis=0)+offset
+    upper = occupied.max(axis=0)+offset+1
+    extents = [float(e[hi]-e[lo]) for e,lo,hi in zip(edges,lower,upper)]
+    return dict(volume_cm3=float(area_by_slice @ dz)/1000.,
+                lr_mm=extents[2], ap_mm=extents[1], si_mm=extents[0],
+                max_axial_area_mm2=float(area_by_slice.max()),
+                voxel_count=int(mask.sum()),
+                spacing_mm=tuple(float(np.median(np.diff(a))) for a in lesion["axes"]),
+                variable_z=not np.allclose(np.diff(lesion["axes"][0]),
+                                           np.median(np.diff(lesion["axes"][0])),
+                                           rtol=0, atol=0.01))
+
+
+def render_lesion_measurements(lesion):
+    with st.expander("Selected lesion measurements", expanded=True):
+        try:
+            values = lesion_measurements(lesion)
+        except ValueError as exc:
+            st.caption(f"Measurements unavailable: {exc}")
+            return
+        st.metric("Segmented volume", f"{values['volume_cm3']:.3f} cm³")
+        st.markdown(
+            "| Native mask measurement | Value |\n|---|---:|\n"
+            f"| Left–right extent | {values['lr_mm']:.2f} mm |\n"
+            f"| Anterior–posterior extent | {values['ap_mm']:.2f} mm |\n"
+            f"| Superior–inferior extent | {values['si_mm']:.2f} mm |\n"
+            f"| Maximum axial area | {values['max_axial_area_mm2']:.2f} mm² |\n"
+            f"| Occupied voxels | {values['voxel_count']:,} |"
+        )
+        modality = "PET" if lesion["modality"]=="PT" else lesion["modality"]
+        dz,dy,dx = values["spacing_mm"]
+        st.caption(f"Source: {modality} · {lesion['name']} · component {lesion['number']}")
+        st.caption(f"Native grid spacing (x × y × z): {dx:.3f} × {dy:.3f} × {dz:.3f} mm"
+                   + (" (median z interval; nonuniform)" if values["variable_z"] else ""))
+        st.caption(f"Source series UID: {lesion['header'].SeriesInstanceUID}")
+        st.caption("Research estimates from the original annotation grid; extents are axis-aligned "
+                   "voxel bounds, not clinical tumor diameters. Volume uses slice-center intervals. "
+                   "Independent of display, registration and mesh smoothing.")
+
+
 def draw_lesion_highlight(rgb, mask):
     """Draw a high-contrast two-tone outline at the rendered image resolution."""
     mask = np.asarray(mask, dtype=bool)
@@ -668,6 +736,8 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
         show_pet = st.checkbox("Show PET activity",True,key=f"linked-pet-{key}") if kind=="fusion" else False
         opacity = st.slider("PET opacity",0.,1.,.6,.05,key=f"linked-pet-opacity-{key}") if kind=="fusion" else 0.
         threshold = st.slider("Minimum PET intensity",0.,1.,.15,.05,key=f"linked-threshold-{key}") if kind=="fusion" else 0.
+        if active is not None:
+            render_lesion_measurements(active)
     try:
         if orientation != "Axial":
             header, pixels, pet_pixels, masks = reformat_plane(
