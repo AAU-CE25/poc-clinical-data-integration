@@ -283,7 +283,7 @@ def render_treatment_response_demo(bid):
         "Scenario A": {"values": [100, 92, 83, 75, 70, 66, 64], "color": "#2ca7a0"},
         "Scenario B": {"values": [100, 96, 91, 87, 85, 86, 89], "color": "#e6a14a"},
     }
-    st.caption("Example endpoint: relative burden index (baseline = 100). Each series represents a "
+    st.caption("Example endpoint: remaining tumor burden (% of hypothetical baseline). 100% is the starting burden. Each series represents a "
                "hypothetical output supplied by an external treatment-response model.")
     chart, controls = st.columns([3, 1], gap="medium")
     with controls:
@@ -294,11 +294,21 @@ def render_treatment_response_demo(bid):
             day = st.select_slider("Time from scenario start (days)", options=days, value=42,
                                    key=f"treatment-day-{bid}")
             sample = days.index(day)
+            show_uncertainty = st.checkbox("Show uncertainty bands",False,key=f"treatment-uncertainty-{bid}")
+            spread = "Narrow spread"
+            if show_uncertainty:
+                spread = st.radio("Example interval width",["Narrow spread","Wide spread"],
+                                  horizontal=True,key=f"treatment-spread-{bid}")
             for name in chosen:
                 value = scenarios[name]["values"][sample]
                 st.markdown(f":small[**{name} · day {day}**]")
-                st.metric("Relative burden index", f"{value}", delta=f"{value-100:+d} index points",
+                st.metric("Predicted burden", f"{value}% of baseline", delta=f"{value-100:+d}% from baseline",
                           delta_color="off")
+                if show_uncertainty:
+                    lower, upper = treatment_interval(scenarios[name],spread)
+                    lo, hi = int(lower[sample]), int(upper[sample])
+                    st.write(f"Example range: **{lo}–{hi}% of baseline**")
+                    st.caption(f"±{hi-value} percentage points · total width {hi-lo} pp")
             st.caption("Changes are relative to the synthetic baseline, not clinical response categories.")
     with chart:
         with st.container(border=True):
@@ -306,20 +316,30 @@ def render_treatment_response_demo(bid):
             fig = go.Figure()
             for name in chosen:
                 scenario = scenarios[name]
+                if show_uncertainty:
+                    lower, upper = treatment_interval(scenario,spread)
+                    color = scenario["color"]
+                    fill = f"rgba({int(color[1:3],16)},{int(color[3:5],16)},{int(color[5:7],16)},.20)"
+                    fig.add_trace(go.Scatter(x=days,y=lower,mode="lines",line=dict(color=color,width=1),
+                        showlegend=False,legendgroup=name,hovertemplate="Lower example bound: %{y}%<extra></extra>"))
+                    fig.add_trace(go.Scatter(x=days,y=upper,mode="lines",line=dict(color=color,width=1),
+                        fill="tonexty",fillcolor=fill,showlegend=False,legendgroup=name,
+                        hovertemplate="Upper example bound: %{y}%<extra></extra>"))
                 fig.add_trace(go.Scatter(x=days, y=scenario["values"], mode="lines+markers",
-                    name=name, line=dict(color=scenario["color"], width=3, dash="dash"),
-                    hovertemplate="Day %{x}<br>Illustrative index: %{y}<extra></extra>"))
+                    name=name, legendgroup=name, line=dict(color=scenario["color"], width=3, dash="dash"),
+                    hovertemplate="Day %{x}<br>Burden: %{y}% of baseline<extra></extra>"))
                 fig.add_trace(go.Scatter(x=[day], y=[scenario["values"][sample]], mode="markers",
                     marker=dict(color=scenario["color"], size=12, line=dict(color="#fff", width=1)),
-                    showlegend=False, hovertemplate="Selected day %{x}<br>Illustrative index: %{y}<extra></extra>"))
+                    showlegend=False, hovertemplate="Selected day %{x}<br>Burden: %{y}% of baseline<extra></extra>"))
             fig.add_vline(x=day, line_color="#cf4555", line_dash="dot")
             fig.add_hline(y=100, line_dash="dot", line_color="#888")
             fig.update_layout(height=390, margin=dict(l=12,r=15,t=12,b=35),
                 xaxis=dict(title="Days from hypothetical scenario start", range=[0,84]),
-                yaxis=dict(title="Relative burden index (illustrative)", range=[0,115]),
+                yaxis=dict(title="Tumor burden (% of baseline)", range=[0,125 if show_uncertainty else 115], ticksuffix="%"),
                 legend=dict(orientation="h",x=0,y=1.08), hovermode="closest")
             st.plotly_chart(fig, width="stretch", key=f"treatment-curve-{bid}")
-            st.caption("Dashed lines connect invented output samples. No uncertainty or treatment efficacy is estimated.")
+            st.caption("Shaded bands show invented lower and upper bounds; no statistical coverage is assigned."
+                       if show_uncertainty else "Dashed lines connect invented output samples. Enable uncertainty bands to inspect example bounds.")
     with st.container(border=True):
         st.markdown("**Spatial comparison · synthetic geometry**")
         st.caption("The shapes use arbitrary coordinates and a common scale. Their displayed volume "
@@ -335,8 +355,22 @@ def render_treatment_response_demo(bid):
     with st.expander("Illustrative output and visualization metadata"):
         st.dataframe([{"Day": d, **{name: scenario["values"][i] for name,scenario in scenarios.items()}}
                       for i,d in enumerate(days)], hide_index=True, width="stretch")
+        if show_uncertainty:
+            st.dataframe([{"Day":d,**{f"{name} · {bound} (% baseline)":int(arr[i])
+                for name in chosen for bound,arr in zip(("lower","upper"),treatment_interval(scenarios[name],spread))}}
+                for i,d in enumerate(days)],hide_index=True,width="stretch")
+            st.caption("Example bounds: invented; statistical coverage unspecified.")
         st.caption("Source: fixed synthetic examples for visualization research. Patient binding: none. "
                    "Model execution: none. Clinical validation: none.")
+
+
+def treatment_interval(scenario, spread):
+    """Fixed synthetic bounds in percentage points of baseline burden."""
+    widths = {"Narrow spread": [0,3,5,6,7,8,9],
+              "Wide spread": [0,7,11,15,19,23,27]}[spread]
+    values = np.asarray(scenario["values"])
+    widths = np.asarray(widths)
+    return values - widths, values + widths
 
 
 def illustrative_spatial_values(x, y, z, pattern):
@@ -348,6 +382,20 @@ def illustrative_spatial_values(x, y, z, pattern):
         b = np.exp(-1.6*((x-.45)**2 + (y+.1)**2 + (z-.45)**2))
         return .5*a + .5*b
     raise ValueError("Unknown illustrative pattern")
+
+
+def spatial_prediction(x,y,z,pattern):
+    """Invented local burden estimate (% of local baseline), at hypothetical day 42."""
+    return 40 + 40 * illustrative_spatial_values(x,y,z,pattern)
+
+
+def spatial_prediction_sd(x,y,z,pattern):
+    """Invented local prediction SD in percentage points of baseline."""
+    if pattern == "Localized":
+        weight = .15+.85*np.exp(-3*((x+.35)**2+(y-.2)**2+(z-.25)**2))
+    else:
+        weight = np.clip(np.sqrt(x*x+y*y+z*z)/1.15,0,1)**2
+    return 2 + 18*weight
 
 
 @st.cache_resource(show_spinner=False, max_entries=4)
@@ -476,8 +524,10 @@ def mesh_section_mask(segments, u, v, ui, vi):
     return inside
 
 
-def spatial_field_figure(pattern, cursor, show_planes=True, geometry=None, mesh_sections=False):
+def spatial_field_figure(pattern, cursor, show_planes=True, geometry=None, mesh_sections=False, uncertainty=False):
     """One synthetic phantom, three sections, common normalized color mapping."""
+    field = spatial_prediction_sd if uncertainty else spatial_prediction
+    label = "Prediction SD (pp)" if uncertainty else "Predicted burden (% baseline)"
     radii = np.array([1., .8, 1.25])
     grid = np.linspace(-1.35, 1.35, 201 if mesh_sections else 101)
     x0,y0,z0 = cursor
@@ -489,22 +539,22 @@ def spatial_field_figure(pattern, cursor, show_planes=True, geometry=None, mesh_
                         subplot_titles=["3D lesion annotation" if geometry is not None else "3D synthetic phantom", "XY section", "XZ section", "YZ section"],
                         horizontal_spacing=.10, vertical_spacing=.14)
     if geometry is None:
-        fig.add_trace(go.Surface(x=x,y=y,z=z, surfacecolor=illustrative_spatial_values(x,y,z,pattern),
-            customdata=illustrative_spatial_values(x,y,z,pattern),
+        fig.add_trace(go.Surface(x=x,y=y,z=z, surfacecolor=field(x,y,z,pattern),
+            customdata=field(x,y,z,pattern),
             coloraxis="coloraxis", showscale=False, opacity=1,
             lighting=dict(ambient=.95,diffuse=.35,specular=.05),
-            name="Synthetic surface", hovertemplate="Illustrative field: %{customdata:.2f}<extra></extra>"),
+            name="Synthetic surface", hovertemplate=label + ": %{customdata:.1f}<extra></extra>"),
             row=1,col=1)
     else:
         vx,vy,vz = geometry["vertices"].T
         i,j,k = geometry["faces"].T
-        values = illustrative_spatial_values(vx,vy,vz,pattern)
+        values = field(vx,vy,vz,pattern)
         fig.add_trace(go.Mesh3d(x=vx,y=vy,z=vz,i=i,j=j,k=k,
             intensity=values,intensitymode="vertex",coloraxis="coloraxis",showscale=False,
             customdata=values,
             lighting=dict(ambient=.95,diffuse=.35,specular=.05),
             name="Verified lesion geometry · synthetic field",
-            hovertemplate="Illustrative field: %{customdata:.2f}<extra></extra>"),row=1,col=1)
+            hovertemplate=label + ": %{customdata:.1f}<extra></extra>"),row=1,col=1)
 
     sections = [
         ("XY", 1,2, x0,y0,z0, 0,1,2, "#f4b942"),
@@ -523,9 +573,9 @@ def spatial_field_figure(pattern, cursor, show_planes=True, geometry=None, mesh_
             inside = mesh_section_mask(segments,u,v,ui,vi)
         else:
             inside = spatial_mask(cx,cy,cz,geometry)
-        values = np.where(inside, illustrative_spatial_values(cx,cy,cz,pattern), np.nan)
+        values = np.where(inside, field(cx,cy,cz,pattern), np.nan)
         fig.add_trace(go.Heatmap(x=grid,y=grid,z=values,coloraxis="coloraxis",
-            hoverongaps=False, hovertemplate="Coordinates (%{x:.2f}, %{y:.2f})<br>Illustrative field: %{z:.2f}<extra></extra>"),
+            hoverongaps=False, hovertemplate="Coordinates (%{x:.2f}, %{y:.2f})<br>"+label+": %{z:.1f}<extra></extra>"),
             row=row,col=col)
         axis_index = (1 if name=="XY" else 2 if name=="XZ" else 3)
         xref = "x" if axis_index==1 else f"x{axis_index}"
@@ -563,15 +613,17 @@ def spatial_field_figure(pattern, cursor, show_planes=True, geometry=None, mesh_
         yaxis=dict(range=[-1.35,1.35],title="Y"),zaxis=dict(range=[-1.35,1.35],title="Z"),
         aspectmode="cube",camera=dict(eye=dict(x=1.5,y=1.5,z=.9)))
     fig.update_layout(height=720,margin=dict(l=12,r=76,t=40,b=35),
-        coloraxis=dict(colorscale="Viridis",cmin=0,cmax=1,
-                       colorbar=dict(title="Illustrative index",tickvals=[0,.25,.5,.75,1])),
+        coloraxis=dict(colorscale="Plasma" if uncertainty else "Viridis",cmin=0,cmax=20 if uncertainty else 100,
+                       colorbar=dict(title="SD (pp)" if uncertainty else "Burden (%)",tickvals=[0,5,10,15,20] if uncertainty else [0,25,50,75,100])),
         uirevision="spatial-field-demo")
     return fig
 
 
 def render_spatial_field_demo(patient, bid):
-    st.warning("Illustrative spatial field · invented values, not measured PET activity, drug concentration, "
-               "tissue response or patient-specific predictions.")
+    st.warning("Illustrative spatial prediction · all burden estimates and standard deviations are invented. "
+               "Patient geometry does not make these values patient-specific predictions.")
+    st.caption("Example endpoint: local remaining tumor burden at hypothetical day 42, as a percentage of "
+               "the local starting burden. Standard deviation describes spread in the same quantity (percentage points).")
     annotations = [(study,role) for study in patient.studies
                    for role,field in (("Tumor","tumour_mesh"),("Nodules","nodule_mesh"))
                    if study.get(field)]
@@ -607,7 +659,14 @@ def render_spatial_field_demo(patient, bid):
     with controls:
         with st.container(border=True):
             st.markdown("**Spatial field controls**")
-            pattern = st.selectbox("Illustrative pattern",["Localized","Distributed"],key=f"spatial-pattern-{bid}")
+            pattern = st.selectbox("Illustrative pattern",
+                ["Localized","Distributed"],
+                key=f"spatial-pattern-{bid}")
+            uncertainty = st.checkbox("Show uncertainty instead of prediction",False,key=f"spatial-uncertainty-{bid}")
+            if uncertainty:
+                st.caption("Higher SD means greater illustrative spread, not a probability of error.")
+            else:
+                st.caption("Higher burden means more of the hypothetical local starting burden remains.")
             mesh_sections = False
             if geometry is not None:
                 section_modes = (["Reconstructed surface"] if geometry["mesh_sections_available"] else [])
@@ -632,10 +691,14 @@ def render_spatial_field_demo(patient, bid):
             inside = (mesh_section_mask(mesh_section_segments(geometry,2,z),x,y,0,1)
                       if mesh_sections else spatial_mask(x,y,z,geometry))
             if inside:
-                st.metric("Illustrative index at cursor",f"{illustrative_spatial_values(x,y,z,pattern):.3f}")
+                mean = float(spatial_prediction(x,y,z,pattern))
+                sd = float(spatial_prediction_sd(x,y,z,pattern))
+                st.metric("Predicted burden at cursor",f"{mean:.1f}%")
+                st.metric("Prediction standard deviation",f"{sd:.1f} pp")
+                st.caption(f"Example: {mean:.1f}% ± {sd:.1f} percentage points (one SD; no coverage implied).")
             else:
                 st.caption("Cursor is outside the displayed annotation or phantom.")
-            st.caption("All panels use a fixed color scale from 0 to 1.")
+            st.caption("Shared scale: 0–20 percentage points SD." if uncertainty else "Shared scale: 0–100% of local baseline.")
             if geometry is not None:
                 st.caption(f"Coordinates: centered RAS, uniformly scaled by {geometry['scale']:.2f} mm per display unit.")
             else:
@@ -643,7 +706,7 @@ def render_spatial_field_demo(patient, bid):
     with chart:
         with st.container(border=True):
             st.markdown("**Linked 3D surface and cross-sectional heatmaps**")
-            st.plotly_chart(spatial_field_figure(pattern,(x,y,z),show_planes,geometry,mesh_sections),
+            st.plotly_chart(spatial_field_figure(pattern,(x,y,z),show_planes,geometry,mesh_sections,uncertainty),
                             width="stretch",key=f"spatial-field-{bid}")
             st.caption("The surface and all three sections sample the same invented field. "
                        "The color scale is shared; blank pixels are outside the annotation or phantom. "
@@ -657,7 +720,7 @@ def render_spatial_field_demo(patient, bid):
                  "coordinates":"Centered uniformly scaled RAS" if geometry is not None else "Arbitrary XYZ",
                  "section_geometry": "Reconstructed surface" if mesh_sections else
                      ("Original voxel mask" if geometry is not None else "Synthetic phantom"),
-                 "value_range":[0,1], "field_patient_binding":None, "clinical_model":None})
+                 "value_range":[0,20] if uncertainty else [0,100], "field_kind":"Synthetic prediction SD (percentage points)" if uncertainty else "Synthetic predicted local burden (% baseline)", "hypothetical_day":42, "statistical_coverage":None, "field_patient_binding":None, "clinical_model":None})
 
 
 @st.fragment
