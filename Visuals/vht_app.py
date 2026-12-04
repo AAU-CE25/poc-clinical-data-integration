@@ -39,6 +39,29 @@ def publication_index(root, assets):
 def patient_view(root, assets, patient_id, publication_id):
     return IsolatedLakehouseDataSource(root, assets).patient(patient_id, publication_id)
 
+
+@st.fragment
+def render_annotation_inspection(study, roles, scope):
+    """Refresh mesh metadata without rerunning the linked imaging workspace."""
+    with st.expander("Annotation inspection and mesh details"):
+        if roles:
+            role = st.selectbox("Inspect annotation", roles, format_func=ROLES.get,
+                                key=f"inspect-role-{scope}")
+            try:
+                info = inspect_role(study, role)
+                with st.container(border=True):
+                    c1, c2 = st.columns(2)
+                    c1.metric("Mesh vertices", f"{info['vertices']:,}")
+                    c2.metric("Mesh triangles", f"{info['triangles']:,}")
+                    if info["segments"]:
+                        st.dataframe(info["segments"], use_container_width=True, hide_index=True)
+                    else:
+                        st.info("No per-segment preparation metadata was published.")
+                    st.caption("The surface combines source segments assigned to this role. Counts describe "
+                               "the prepared mesh and original segment masks, not individual lesions or clinical volumes.")
+            except Exception as exc:
+                st.error(f"Annotation metadata unavailable: {exc}")
+
 source = IsolatedLakehouseDataSource(ROOT, ASSETS)
 
 
@@ -247,24 +270,7 @@ elif page == "Imaging":
                 else:
                     render_scan_viewer(study, scan_root, scope)
 
-        with st.expander("Annotation inspection and mesh details"):
-            if roles:
-                role = st.selectbox("Inspect annotation", roles, format_func=ROLES.get,
-                                    key=f"inspect-role-{scope}")
-                try:
-                    info = inspect_role(study, role)
-                    with st.container(border=True):
-                        c1, c2 = st.columns(2)
-                        c1.metric("Mesh vertices", f"{info['vertices']:,}")
-                        c2.metric("Mesh triangles", f"{info['triangles']:,}")
-                        if info["segments"]:
-                            st.dataframe(info["segments"], use_container_width=True, hide_index=True)
-                        else:
-                            st.info("No per-segment preparation metadata was published.")
-                        st.caption("The surface combines source segments assigned to this role. Counts describe "
-                                   "the prepared mesh and original segment masks, not individual lesions or clinical volumes.")
-                except Exception as exc:
-                    st.error(f"Annotation metadata unavailable: {exc}")
+        render_annotation_inspection(study, roles, scope)
         with st.expander("Imaging source and interpretation"):
             st.markdown(study_description(study), unsafe_allow_html=True)
 

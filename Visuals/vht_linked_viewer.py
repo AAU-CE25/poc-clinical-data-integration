@@ -1,5 +1,8 @@
 """Linked research imaging workspace. Geometry is in patient-space millimetres."""
 import json
+import base64
+import io
+from contextlib import nullcontext
 import uuid
 from types import SimpleNamespace
 import numpy as np
@@ -39,7 +42,7 @@ def mpr_panel_header(name, detail):
         f'</div>', unsafe_allow_html=True)
 
 
-def mpr_panel_styles():
+def mpr_panel_styles(panel_height=MPR_PANEL_HEIGHT):
     # Keep scan proportions while fitting every viewport to the same height.
     st.markdown(f"""
     <style>
@@ -59,7 +62,7 @@ def mpr_panel_styles():
     [class*="st-key-vht-mpr-view-"] [data-testid="stImage"] img {{
         display: block;
         width: 100% !important;
-        height: {MPR_PANEL_HEIGHT}px !important;
+        height: {panel_height}px !important;
         object-fit: contain !important;
     }}
     [class*="st-key-vht-mpr-view-"] iframe {{
@@ -139,7 +142,7 @@ def plane_patch(study, corners):
     return None
 
 
-def linked_scene_html(study, channel, multi=False):
+def linked_scene_html(study, channel, multi=False, panel_height=MPR_PANEL_HEIGHT, detached=False):
     fig = go.Figure(base_figure(study))
     lung_index = next((i for i,t in enumerate(fig.data) if t.name=="Lungs"), -1)
     plane_index = len(fig.data)
@@ -154,7 +157,7 @@ def linked_scene_html(study, channel, multi=False):
         fig.add_trace(go.Scatter3d(x=[0], y=[0], z=[0], mode="lines",
             line=dict(color=color, width=width), hoverinfo="skip",
             name="Selected lesion bounds", showlegend=False, visible=False))
-    fig.update_layout(height=MPR_PANEL_HEIGHT if multi else 520, showlegend=True,
+    fig.update_layout(height=panel_height if multi and not detached else (None if detached else 520), showlegend=True,
                       paper_bgcolor="#f6f9fc",font=dict(color="#193044"),
                       legend=dict(orientation="h",x=0,y=0,font=dict(color="#193044",size=13),
                                   bgcolor="#f6f9fc"),
@@ -181,6 +184,22 @@ def linked_scene_html(study, channel, multi=False):
       if (lungIndex >= 0) Plotly.restyle(graph, {opacity:Number(slider.value)}, [lungIndex]);
     });
     let last = null;
+    function syncImages(images) {
+      if (!images) return;
+      for (const [name, image] of Object.entries(images)) {
+        const node = document.getElementById('scan-'+name);
+        const title = document.getElementById('slice-'+name);
+        if (!node || !title) continue;
+        title.textContent = image.label;
+        if (image.png) {
+          node.src = 'data:image/png;base64,' + image.png;
+          node.hidden = false;
+        } else {
+          node.removeAttribute('src');
+          node.hidden = true;
+        }
+      }
+    }
     const anatomyTraces = Array.from({length:planeIndex}, (_, i) => i);
     let anatomy = {};
     function syncAnatomy(settings) {
@@ -250,6 +269,7 @@ def linked_scene_html(study, channel, multi=False):
       last = m;
       syncPlanes(previous, previousVisibility);
       syncAnatomy(m.anatomy);
+      syncImages(m.images);
       if ((!previous || JSON.stringify(previous.marker) !== JSON.stringify(m.marker)) && m.marker) {
         const coords = [0,1,2].map(axis => m.marker.map(p => p === null ? null : p[axis]));
         Plotly.restyle(graph,{x:[coords[0],coords[0]],y:[coords[1],coords[1]],
@@ -261,10 +281,41 @@ def linked_scene_html(study, channel, multi=False):
       channel.postMessage({type:'ack',id:m.id,visibility:visibility});
     };
     channel.postMessage({type:'request'});
+    if (document.getElementById('detached-grid')) {
+      const resize = new ResizeObserver(() => Plotly.Plots.resize(graph));
+      resize.observe(document.getElementById('detached-plot'));
+      window.addEventListener('pagehide', () => resize.disconnect());
+    }
     window.addEventListener('pagehide',()=>channel.close());
     """.replace("LUNG_INDEX",str(lung_index)).replace("PLANE_INDEX",str(plane_index)).replace("PLANE_NAMES",json.dumps(plane_names)).replace("MARKER_INDEX",str(marker_index)).replace("CHANNEL_NAME",json.dumps(channel))
     plot = fig.to_html(full_html=False,include_plotlyjs=True,div_id="linked-plot",post_script=script,
                        config={"scrollZoom":True,"displaylogo":False,"responsive":True})
+    if detached:
+        cards = "".join(
+            f'<section><header><span style="color:{color}">●</span> {name}'
+            f'<small id="slice-{name}">Waiting for dashboard</small></header>'
+            f'<div class="viewport"><img id="scan-{name}" alt="{name} scan" hidden></div></section>'
+            for name,color in MPR_COLORS.items()
+        )
+        return """<!doctype html><meta charset="utf-8"><title>Virtual Human Twin · Linked MPR</title>
+        <style>
+        *{box-sizing:border-box} html,body{margin:0;height:100%;background:#15171a;color:#e5e7eb;font:14px system-ui}
+        body{display:flex;flex-direction:column;padding:10px;gap:8px}
+        .top{display:flex;align-items:center;justify-content:space-between;font-size:13px;flex-shrink:0}
+        #detached-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0}
+        section{min-height:0;min-width:0;display:flex;flex-direction:column;border:1px solid #444;border-radius:8px;padding:8px;gap:6px;overflow:hidden}
+        header{display:flex;align-items:center;gap:6px;font-weight:650;flex-shrink:0}
+        small{margin-left:auto;font-weight:400;color:#b6bcc6}
+        .viewport{flex:1;min-height:0;min-width:0;background:#080b10;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:5px}
+        .viewport img{width:100%;height:100%;object-fit:contain}
+        .viewport img[hidden]{display:none}
+        #detached-plot{background:#f6f9fc;display:block}
+        #detached-plot>div,#linked-plot{height:100%!important;width:100%!important}
+        button{font:inherit;background:#292d34;color:inherit;border:1px solid #555;padding:5px 10px;border-radius:5px;cursor:pointer}
+        </style>
+        <div class="top"><b>Virtual Human Twin · Linked MPR</b><span>Research visualization · research use only</span><button onclick="window.close()">Close viewer</button></div>
+        <main id="detached-grid"><section><header><span style="color:#a58bd4">●</span> 3D anatomy<small>Interactive</small></header>
+        <div class="viewport" id="detached-plot">""" + plot + "</div></section>" + cards + "</main>"
     if multi:
         return ('<!doctype html><meta charset="utf-8"><style>'
                 'html,body{margin:0;padding:0;overflow:hidden;background:#f6f9fc}'
@@ -315,7 +366,46 @@ input[type=range]::-webkit-slider-thumb {
     """ + ("" if multi else '<label><input id="show-plane-Selected" type="checkbox" checked> Show slice plane</label><span id="sync-status">Waiting for linked slice...</span>') + """</div><div class="linked-plot">""" + plot + "</div></div>"
 
 
-def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=None, patches=None, plane_visibility=None, anatomy=None):
+def render_detached_launcher(study, channel):
+    html = linked_scene_html(study, channel, multi=True, detached=True)
+    encoded = base64.b64encode(html.encode("utf-8")).decode("ascii")
+    script = """
+    <style>body{margin:0;font:14px system-ui;color:#888}button{font:inherit;border:1px solid #777;border-radius:6px;padding:8px 14px;background:#292929;color:#eee;cursor:pointer}span{margin-left:10px}</style>
+    <button id="open">Open / focus viewer window</button><span id="feedback" role="status"></span>
+    <script>
+    let viewer = null;
+    document.getElementById('open').onclick = () => {
+      const feedback = document.getElementById('feedback');
+      try {
+        if (viewer && !viewer.closed) {viewer.focus(); return;}
+        viewer = window.open('about:blank', WINDOW_NAME, 'popup,width=1200,height=900,resizable=yes');
+        if (!viewer) {feedback.textContent='Allow pop-ups for this dashboard, then try again.'; return;}
+        const bytes = Uint8Array.from(atob(HTML_BASE64), c => c.charCodeAt(0));
+        viewer.document.open();
+        viewer.document.write(new TextDecoder().decode(bytes));
+        viewer.document.close();
+        viewer.focus();
+        feedback.textContent = 'Viewer opened. Keep this dashboard open for controls.';
+      } catch (error) {
+        if (viewer && !viewer.closed) viewer.close();
+        feedback.textContent = 'Could not open viewer. Check browser pop-up permissions.';
+      }
+    };
+    window.addEventListener('pagehide', () => {if(viewer && !viewer.closed) viewer.close();});
+    </script>
+    """.replace("WINDOW_NAME",json.dumps(channel)).replace("HTML_BASE64",json.dumps(encoded))
+    components.html(script, height=56)
+
+
+def detached_scan_payload(image, index):
+    buffer = io.BytesIO()
+    if not isinstance(image, Image.Image):
+        image = Image.fromarray(np.asarray(image, dtype=np.uint8))
+    image.save(buffer, format="PNG")
+    return {"label": f"Slice {index+1}", "png": base64.b64encode(buffer.getvalue()).decode("ascii")}
+
+
+def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=None, patches=None, plane_visibility=None, anatomy=None, images=None):
     payload = {"type":"plane","patch":None if patch is None else patch.tolist(),
                "marker":marker,"lesion":lesion,"slice":int(index)+1,"orientation":orientation,"id":uuid.uuid4().hex}
     if patches is not None:
@@ -325,6 +415,8 @@ def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=N
         payload["plane_visibility"] = plane_visibility
     if anatomy is not None:
         payload["anatomy"] = anatomy
+    if images is not None:
+        payload["images"] = images
     script = """
     <script>
     const channel = new BroadcastChannel(CHANNEL_NAME);
@@ -339,10 +431,10 @@ def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=N
         }
     };
     const timer=setInterval(send,250); send();
-    setTimeout(()=>{clearInterval(timer); if(status.textContent==='Synchronizing slice...') status.textContent='Slice sync not acknowledged; reload linked workspace.';},8000);
+    setTimeout(()=>{clearInterval(timer); if(status.textContent==='Synchronizing slice...') status.textContent=message.images ? 'Waiting for detached viewer window.' : 'Slice sync not acknowledged; reload linked workspace.';},8000);
     window.addEventListener('pagehide',()=>{clearInterval(timer);channel.close();});
     </script>
-    """.replace("CHANNEL_NAME",json.dumps(channel)).replace("PAYLOAD",json.dumps(payload))
+    """.replace("CHANNEL_NAME",json.dumps(channel)).replace("PAYLOAD",json.dumps(payload).replace("<", "\\u003c"))
     components.html('<div id="status" style="font:12px/20px system-ui;color:#888;margin-top:4px">Synchronizing slice...</div>'+script,
                     height=36)
 
@@ -518,33 +610,51 @@ def render_linked_viewer(study, studies, source_root, scope):
                       horizontal=True, key=f"linked-layout-{key}")
     render_lesion_overview(lesions, catalog_complete)
     if layout == "Four-panel MPR":
-        # Create the grid and the scrolling controls as siblings. Keep the 3D iframe
-        # outside the fragment so it is not recreated when a control changes.
-        mpr_panel_styles()
-        grid, control_col = st.columns([2.8, 1], gap="medium")
-        with grid:
-            left, right = st.columns(2, gap="small")
-            with left:
-                with st.container(border=True, key="vht-mpr-view-anatomy"):
-                    mpr_panel_header("3D anatomy", "Interactive")
-                    components.html(linked_scene_html(study, channel, multi=True),
-                                    height=MPR_PANEL_HEIGHT, scrolling=False)
-            with right:
-                axial_slot = st.empty()
-            lower_left, lower_right = st.columns(2, gap="small")
-            with lower_left:
-                coronal_slot = st.empty()
-            with lower_right:
-                sagittal_slot = st.empty()
-        with control_col:
-            controls = st.container(height=MPR_CONTROLS_HEIGHT, border=True)
+        workspace = st.radio("MPR workspace", ["Compact", "Expanded", "Detached"],
+                             horizontal=True, key=f"mpr-workspace-{key}")
+        detached = workspace == "Detached"
+        compact = workspace == "Compact"
+        panel_height = MPR_PANEL_HEIGHT
+        if workspace == "Expanded":
+            panel_height = st.slider("Viewer height", 360, 720, 480, 40,
+                                     key=f"mpr-view-height-{key}")
+        if detached:
+            render_detached_launcher(study, channel)
+            st.caption("Use this window for controls and move the separate viewer to your preferred monitor. "
+                       "Changing the imaging source or workspace closes the detached viewer.")
+            controls = st.container(border=True)
+            slots = (None, None, None)
+        else:
+            mpr_panel_styles(panel_height)
+            if compact:
+                grid, control_col = st.columns([2.8, 1], gap="medium")
+                with control_col:
+                    controls = st.container(height=MPR_CONTROLS_HEIGHT, border=True)
+            else:
+                controls = st.container(border=True)
+                grid = st.container()
+            with grid:
+                left, right = st.columns(2, gap="small")
+                with left:
+                    with st.container(border=True, key="vht-mpr-view-anatomy"):
+                        mpr_panel_header("3D anatomy", "Interactive")
+                        components.html(linked_scene_html(study, channel, multi=True, panel_height=panel_height),
+                                        height=panel_height, scrolling=False)
+                with right:
+                    axial_slot = st.empty()
+                lower_left, lower_right = st.columns(2, gap="small")
+                with lower_left:
+                    coronal_slot = st.empty()
+                with lower_right:
+                    sagittal_slot = st.empty()
+            slots = (axial_slot, coronal_slot, sagittal_slot)
         with controls:
             render_mpr_panel(study, kind, data, indices, labels, modality, key,
                              registration, transform, channel,
                              ct if kind=="fusion" else None,
                              pet if kind=="fusion" else None,
                              headers if kind=="fusion" else None,
-                             lesions, (axial_slot,coronal_slot,sagittal_slot))
+                             lesions, slots, compact=compact, detached=detached)
         return
     left, right = st.columns([1, 1.65])
     with left:
@@ -1128,7 +1238,7 @@ def mpr_render_slice(study,kind,data,indices,labels,modality,registration,transf
 
 @st.fragment
 def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,transform,
-                     channel,ct,pet,headers,lesions,slots):
+                     channel,ct,pet,headers,lesions,slots,compact=True,detached=False):
     key = f"{key}-mpr"
     try:
         if headers is None:
@@ -1174,11 +1284,15 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
         def annotation_label(name):
             return (f"{'FDG-avid tumor' if name=='Tumor' else name} ({data['annotation_sources'][name]})"
                     if kind=="fusion" else name)
-        first = st.container()
+        if compact:
+            first = st.container()
+            second = third = None
+        else:
+            first, second, third = st.columns(3)
         # Reserve a position for the slice sliders before display settings, but
         # instantiate them after lesion navigation has updated their state.
         slice_controls = st.container()
-        info_slot = st.container()
+        info_slot = st.container() if compact else first.container()
         if not individual:
             for field,value in shared.items():
                 widget_key = f"{key}-{field}"
@@ -1207,13 +1321,13 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
                 shared["crosshairs"] = st.checkbox("Show slice planes and crosshairs", key=f"{key}-crosshairs",
                     help="Show the planes in 3D and their reference lines in all 2D views.")
         if not individual:
-            with st.container():
+            with (st.container() if compact else second):
                 shared["labels"] = st.multiselect("Annotations",labels,format_func=annotation_label,key=f"{key}-labels")
                 shared["style"] = st.selectbox("Annotation style",["Outline","Filled","Both"],key=f"{key}-style")
                 shared["anno"] = st.slider("Annotation opacity",0.,1.,step=.05,key=f"{key}-anno")
                 if modality=="CT":
                     shared["window"] = st.selectbox("CT window",["Lung","Soft tissue","Bone"],key=f"{key}-window")
-            with st.container():
+            with (st.container() if compact else third):
                 if kind=="fusion":
                     shared["pet"] = st.checkbox("Show PET activity",key=f"{key}-pet")
                     shared["opacity"] = st.slider("PET opacity",0.,1.,step=.05,key=f"{key}-opacity")
@@ -1227,7 +1341,7 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
         plane_visibility = {name:show_planes for name in MPR_COLORS}
         if individual:
             st.caption("Each view has its own display settings. Slice positions remain linked.")
-            anatomy_col, *view_cols = st.tabs(["3D", "Axial", "Coronal", "Sagittal"])
+            anatomy_col, *view_cols = (st.tabs(["3D", "Axial", "Coronal", "Sagittal"]) if compact else st.columns(4))
             with anatomy_col:
                 st.markdown('<span style="color:#a58bd4">●</span> <b>3D anatomy display</b>', unsafe_allow_html=True)
                 # Persist controls when the individual section is hidden.
@@ -1278,9 +1392,11 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
         st.session_state[anatomy_state_key] = anatomy
         selected_indices=[]
         with slice_controls:
-            for name,opt,k in zip(MPR_COLORS,options,keys):
-                st.markdown(f'<span style="color:{MPR_COLORS[name]}">●</span> {name}',unsafe_allow_html=True)
-                selected_indices.append(st.select_slider(f"{name} slice",options=opt,key=k,label_visibility="collapsed") if len(opt)>1 else opt[0])
+            slider_cols = [st.container() for _ in MPR_COLORS] if compact else st.columns(3)
+            for name,opt,k,col in zip(MPR_COLORS,options,keys,slider_cols):
+                with col:
+                    st.markdown(f'<span style="color:{MPR_COLORS[name]}">●</span> {name}',unsafe_allow_html=True)
+                    selected_indices.append(st.select_slider(f"{name} slice",options=opt,key=k,label_visibility="collapsed") if len(opt)>1 else opt[0])
         if active is not None:
             render_lesion_measurements(active)
     iz,iy,ix = selected_indices
@@ -1302,19 +1418,26 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
             unsafe_allow_html=True)
         sync_slot = st.container()
     patches={}
+    images = {} if detached else None
     for orientation,index,slot in zip(MPR_COLORS,selected_indices,slots):
-        with slot.container():
-            with st.container(border=True, key=f"vht-mpr-view-{orientation.lower()}"):
-                mpr_panel_header(orientation, f"Slice {index+1}")
+        with (nullcontext() if detached else slot.container()):
+            with (nullcontext() if detached else st.container(border=True, key=f"vht-mpr-view-{orientation.lower()}")):
+                if not detached:
+                    mpr_panel_header(orientation, f"Slice {index+1}")
                 try:
                     image,patch,width = mpr_render_slice(study,kind,data,indices,labels,modality,
                         registration,transform,ct,pet,headers,orientation,index,*settings_by_view[orientation],
                         active,highlight,xyz,plane_visibility)
                     patches[orientation]=patch
-                    st.image(image,width="stretch")
+                    if detached:
+                        images[orientation] = detached_scan_payload(image, index)
+                    else:
+                        st.image(image,width="stretch")
                 except Exception as exc:
                     patches[orientation]=None
+                    if detached:
+                        images[orientation] = {"label": "Unavailable", "png": None}
                     st.error(f"{orientation} unavailable: {exc}")
     with sync_slot:
         send_plane(channel,None,iz,marker=marker,lesion=lesion_name,patches=patches,
-                   plane_visibility=plane_visibility,anatomy=anatomy)
+                   plane_visibility=plane_visibility,anatomy=anatomy,images=images)
