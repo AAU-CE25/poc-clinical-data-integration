@@ -1,5 +1,5 @@
 """Read-only frontend boundary. A future external provider can implement this interface."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 import json
 import subprocess
 import sys
@@ -23,12 +23,52 @@ class PatientView:
     annotation_count: int
     simulated: bool
     timeline: dict
+    clinical_records: list = field(default_factory=list)
 
 
 class PatientDataSource(Protocol):
     def publications(self) -> pd.DataFrame: ...
     def patient(self, patient_id: str, publication_id: str) -> PatientView: ...
     def predictions(self, patient: PatientView) -> list[dict]: ...
+
+
+def structured_clinical_records(snapshot):
+    """Expose the same source cells as the existing clinical HTML, without reconciliation."""
+    simulated = "clinic_profile" in snapshot.bundle["execution"]
+    records = []
+
+    def make_record(kind, context, record_id, origin, values):
+        cells = []
+        for name, cell in values.items():
+            value = cell.get("value")
+            row = {
+                "Source field": name,
+                "Recorded value": "Not recorded" if value is None or value == "" else str(value),
+                "Missing reason": cell.get("missing_reason") or "",
+                "Source attributes": json.dumps(cell.get("attributes", {}), ensure_ascii=False),
+                "missing": value is None or value == "",
+            }
+            if simulated:
+                upstream = cell["upstream_gdc"]
+                original = upstream["value"]
+                row.update({
+                    "Raw clinic cell": json.dumps(cell["clinic_raw"], ensure_ascii=False),
+                    "Original GDC value": "Not recorded" if original is None or original == "" else str(original),
+                    "Original GDC missing reason": upstream["missing_reason"] or "",
+                    "Original GDC attributes": json.dumps(upstream["attributes"], ensure_ascii=False),
+                })
+            cells.append(row)
+        records.append({"kind": kind, "context": context, "source_record_id": record_id,
+                        "time_origin": origin, "cells": cells})
+
+    if simulated:
+        make_record("demographics", "Synthetic demographics and original GDC values",
+                    snapshot.participant["participant_id"], None,
+                    json.loads(snapshot.participant["source_values_json"]))
+    for fact in snapshot.records["clinical_facts"]:
+        make_record(fact["kind"], fact["record_context"], fact["source_record_id"],
+                    fact.get("time_origin"), json.loads(fact["source_values_json"]))
+    return records
 
 
 class LakehouseDataSource:
@@ -59,6 +99,7 @@ class LakehouseDataSource:
              "source_references": snap.records["source_references"]},
             snap.asset_checks, len(snap.records["annotations"]), bool(source),
             extract_timeline(snap.records["clinical_facts"]),
+            structured_clinical_records(snap),
         )
 
     def predictions(self, patient):

@@ -40,6 +40,95 @@ def patient_view(root, assets, patient_id, publication_id):
     return IsolatedLakehouseDataSource(root, assets).patient(patient_id, publication_id)
 
 
+def render_source_value(item):
+    """Display original summary values and their missingness/conflict notes."""
+    with st.container(border=True):
+        st.caption(item["label"])
+        st.write(item["value"])
+        if item.get("note"):
+            st.caption(item["note"])
+
+
+def render_availability(patient):
+    if patient.simulated:
+        model = "Withheld (simulated publication)"
+    elif patient.cohort_id != "TCGA-LUAD":
+        model = "Outside model cohort"
+    else:
+        model = "Cohort supported; check published output"
+    count = patient.summary["clinical_record_count"]
+    dated = len(patient.timeline["events"])
+    undated = len(patient.timeline["undated_records"])
+    values = [
+        ("Clinical records", f"{count:,} source records"),
+        ("Thoracic imaging", f"{len(patient.studies)} / {patient.annotation_count} verified sets"),
+        ("Clinical timeline", f"{dated:,} dated entries · {undated:,} records without offsets"),
+        ("Survival model", model),
+    ]
+    cells = "".join(
+        f'<div style="min-width:0"><div style="font-size:.72rem;opacity:.72">{label}</div>'
+        f'<div style="font-size:.85rem;font-weight:600;line-height:1.35">{value}</div></div>'
+        for label, value in values
+    )
+    st.markdown(
+        '<div style="border:1px solid rgba(128,128,128,.25);border-radius:8px;padding:.65rem .8rem">'
+        '<div style="font-size:.76rem;font-weight:650;margin-bottom:.35rem">Data availability</div>'
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.5rem 1rem">'
+        + cells + '</div></div>', unsafe_allow_html=True)
+
+
+def render_clinical_records(patient, bid):
+    st.subheader("Clinical source records")
+    st.caption("Unreconciled source records from the selected publication. Source offsets retain their original meaning.")
+    records = getattr(patient, "clinical_records", [])
+    if not records:
+        if patient.summary["clinical_record_count"]:
+            st.markdown(patient.clinical_records_html, unsafe_allow_html=True)
+        else:
+            st.info("No clinical source records published for this selection.")
+        return
+    kinds = sorted({r["kind"] for r in records})
+    counts = {kind: sum(r["kind"] == kind for r in records) for kind in kinds}
+    c1, c2 = st.columns([1, 2])
+    with c1:
+        chosen_kind = st.selectbox("Record category", ["All", *kinds],
+                                   format_func=lambda k: f"{k.replace('_', ' ').capitalize()} ({counts[k]})" if k != "All" else f"All ({len(records)})",
+                                   key=f"clinical-kind-{bid}")
+    with c2:
+        search = st.text_input("Search source fields or recorded values", key=f"clinical-search-{bid}").strip().casefold()
+    missing_only = st.checkbox("Only missing source values", key=f"clinical-missing-{bid}")
+
+    def visible_cells(record):
+        return [cell for cell in record["cells"]
+                if (not missing_only or cell["missing"])
+                and (not search or any(search in str(value).casefold()
+                                       for name, value in cell.items() if name != "missing"))]
+
+    matches = [(i, r, visible_cells(r)) for i, r in enumerate(records)
+               if chosen_kind == "All" or r["kind"] == chosen_kind]
+    if search or missing_only:
+        matches = [(i, r, cells) for i, r, cells in matches if cells]
+    st.caption(f"{len(matches)} matching source records · {sum(len(cells) for _,_,cells in matches)} matching source fields")
+    if not matches:
+        st.info("No source records match the selected filters.")
+        return
+    lookup = {i: (r, cells) for i,r,cells in matches}
+    record_id = st.selectbox("Inspect source record", list(lookup),
+                             format_func=lambda i: f"{lookup[i][0]['kind'].capitalize()} · {lookup[i][0]['context']} · record {i+1}",
+                             key=f"clinical-record-{bid}")
+    record, cells = lookup[record_id]
+    with st.container(border=True):
+        st.markdown(f"**{record['kind'].capitalize()} · {record['context']}**")
+        st.caption(f"Source record: {record['source_record_id']} · Time reference: {record['time_origin'] or 'Not recorded'}")
+        if cells:
+            st.dataframe([{k:v for k,v in cell.items() if k != "missing"} for cell in cells],
+                         hide_index=True, width="stretch")
+        else:
+            st.caption("No source fields recorded.")
+    with st.expander("Full source records and provenance"):
+        st.markdown(patient.clinical_records_html, unsafe_allow_html=True)
+
+
 @st.fragment
 def render_annotation_inspection(study, roles, scope):
     """Refresh mesh metadata without rerunning the linked imaging workspace."""
@@ -115,6 +204,7 @@ with st.sidebar:
         bid = st.selectbox("Publication", list(labels), format_func=labels.get,
                            index=0 if len(labels) == 1 else None,
                            key=f"publication-{pid}-{cohort}", placeholder="Choose publication")
+    patient_context = st.container()
     st.button("Refresh publications", on_click=refresh_publications)
 
 if pid is None or bid is None:
@@ -137,26 +227,110 @@ except Exception as exc:
     st.error(f"Cannot load this publication: {exc}")
     st.stop()
 
-with st.container(border=True):
-    identity, cohort_col, imaging_col = st.columns([1.5, 1, 1.2])
-    identity.caption("Selected patient")
-    identity.markdown(f"**{patient.patient_id}**")
-    cohort_col.caption("Cohort")
-    cohort_col.markdown(f"**{patient.cohort_id}**")
-    imaging_col.caption("Verified local imaging")
-    imaging_col.markdown(f"**{len(patient.studies)} / {patient.annotation_count} annotation sets**")
-    st.caption(f"Publication: {patient.publication_id}" +
-               (" · Simulated clinic export" if patient.simulated else ""))
+with patient_context:
+    st.markdown(f"Selected cohort: **{patient.cohort_id}**")
+    st.markdown(f"Verified local imaging: **{len(patient.studies)} / {patient.annotation_count} annotation sets**")
 if patient.simulated:
     st.info("Simulated clinic export, not a new clinical assessment.")
 pages = ["Overview", "Imaging", "Timeline", "Clinical records", "Predictions", "Provenance"]
 if st.session_state.get("patient_view_page") not in pages:
     st.session_state["patient_view_page"] = "Overview"
-page = st.radio("Patient view", pages, horizontal=True,
-                key="patient_view_page", label_visibility="collapsed")
+# Keep the navigation below the native toolbar and visible while scrolling.
+# Streamlit versions may wrap keyed containers in an additional layout element.
+nav_background = st.get_option("theme.backgroundColor") or (
+    "#ffffff" if st.get_option("theme.base") == "light" else "#181717"
+)
+st.markdown(f"""
+<style>
+/* Keep the toolbar and navigation in separate hit areas. */
+[data-testid="stApp"]:has(.st-key-vht-navigation) [data-testid="stHeader"],
+[data-testid="stAppViewContainer"]:has(.st-key-vht-navigation) [data-testid="stHeader"] {{
+    height: 2.5rem !important;
+    min-height: 2.5rem !important;
+}}
+[data-testid="stHeader"] [data-testid="stToolbar"] {{
+    height: 2.5rem !important;
+    min-height: 2.5rem !important;
+    align-items: center;
+}}
+.st-key-vht-navigation,
+[data-testid="stLayoutWrapper"]:has(> .st-key-vht-navigation) {{
+    position: sticky;
+    top: 2.5rem;
+    z-index: 20;
+    background: var(--st-background-color, {nav_background});
+    border-bottom: 1px solid rgba(128,128,128,.25);
+    padding: .2rem 0;
+}}
+[data-testid="stLayoutWrapper"]:has(> .st-key-vht-navigation) > .st-key-vht-navigation {{
+    position: static;
+    border-bottom: none;
+    padding: 0;
+}}
+.st-key-vht-navigation [role="radiogroup"] {{
+    flex-wrap: wrap;
+    row-gap: .2rem;
+}}
+[data-testid="stMainBlockContainer"]:has(.st-key-vht-navigation) {{
+    padding-top: 2.5rem !important;
+}}
+@media (min-width: 1250px) {{
+    /* The native header must have a narrow hit area, not a full-width
+       transparent overlay. The navigation occupies the remaining row. */
+    [data-testid="stApp"]:has(.st-key-vht-navigation) [data-testid="stHeader"],
+    [data-testid="stAppViewContainer"]:has(.st-key-vht-navigation) [data-testid="stHeader"] {{
+        position: fixed !important;
+        top: 0;
+        right: 0 !important;
+        left: auto !important;
+        width: 7.5rem !important;
+        height: 2.5rem !important;
+        min-height: 2.5rem !important;
+        background: var(--st-background-color, {nav_background});
+    }}
+    [data-testid="stHeader"] [data-testid="stToolbar"] {{
+        width: 100% !important;
+        justify-content: flex-end;
+    }}
+    /* The expand control can be a sibling of the header in newer Streamlit
+       versions, so match its own test ID, independently of the toolbar. */
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="collapsedControl"],
+    [data-testid="stExpandSidebarButton"] {{
+        position: fixed !important;
+        top: .25rem !important;
+        left: .5rem !important;
+        right: auto !important;
+        margin: 0 !important;
+        transform: none !important;
+        z-index: 1002 !important;
+    }}
+    [data-testid="stMainBlockContainer"]:has(.st-key-vht-navigation) {{
+        padding-top: 0 !important;
+    }}
+    .st-key-vht-navigation,
+    [data-testid="stLayoutWrapper"]:has(> .st-key-vht-navigation) {{
+        top: 0;
+        width: calc(100% - 5rem);
+        min-height: 2.5rem;
+        padding: .3rem 0;
+    }}
+    [data-testid="stLayoutWrapper"]:has(> .st-key-vht-navigation) > .st-key-vht-navigation {{
+        width: 100%;
+        min-height: 0;
+        padding: 0;
+    }}
+}}
+</style>
+""", unsafe_allow_html=True)
+with st.container(key="vht-navigation"):
+    page = st.radio("Patient view", pages, horizontal=True,
+                    key="patient_view_page", label_visibility="collapsed")
 
 if page == "Overview":
-    anatomy_col, clinical_col = st.columns([1, 1.65], gap="large")
+    st.subheader("Patient overview")
+    render_availability(patient)
+    anatomy_col, clinical_col = st.columns([1, 1.65], gap="medium")
     body_key = f"body-map-{bid}"
 
     def select_region():
@@ -175,44 +349,46 @@ if page == "Overview":
         st.session_state["patient_view_page"] = "Imaging"
 
     with anatomy_col:
-        st.subheader("Anatomical overview")
-        st.caption("Generic anatomical navigation map · not reconstructed from this patient.")
-        st.plotly_chart(body_figure(len(patient.studies), theme=st.get_option("theme.base") or "dark"), use_container_width=True,
-                        key=body_key, on_select=select_region, selection_mode="points",
-                        config={"displayModeBar": False})
-        if patient.studies:
-            st.success(f"{len(patient.studies)} verified local thoracic annotation set(s)")
-        elif patient.annotation_count:
-            st.warning("Thoracic annotations declared, but local files are not verified.")
-        else:
-            st.info("No thoracic imaging published for this selection.")
-        st.button("Inspect lungs and thoracic annotations", on_click=open_anatomy,
-                  use_container_width=True)
-        st.caption("Select any organ marker to inspect its data availability. Gray means unsupported or unavailable, not healthy.")
+        with st.container(border=True):
+            st.markdown("**Anatomical overview**")
+            st.caption("Generic anatomical navigation map · not patient geometry.")
+            st.plotly_chart(body_figure(len(patient.studies), theme=st.get_option("theme.base") or "dark"), use_container_width=True,
+                            key=body_key, on_select=select_region, selection_mode="points",
+                            config={"displayModeBar": False})
+            if patient.studies:
+                st.caption(f"{len(patient.studies)} verified local thoracic annotation set(s)")
+            elif patient.annotation_count:
+                st.caption("Thoracic annotations declared; local files not verified.")
+            else:
+                st.caption("No thoracic annotations published for this selection.")
+            st.button("Inspect thoracic imaging", on_click=open_anatomy, width="stretch")
+            st.caption("Organ markers indicate data availability. Gray does not indicate health.")
 
     with clinical_col:
-        st.subheader("Clinical summary")
-        for start in range(0, len(patient.summary["cards"]), 2):
-            cols = st.columns(2)
-            for col, item in zip(cols, patient.summary["cards"][start:start+2]):
-                with col:
-                    with st.container(border=True):
-                        st.caption(item["label"])
-                        st.markdown("**" + item["value"] + "**")
-                        if item["note"]:
-                            st.caption(item["note"])
-        st.subheader("Recorded follow-up information")
-        for item in patient.summary["followup"]:
-            st.write(item["label"] + ": " + item["value"])
-            if item["note"]:
-                st.caption(item["note"])
-        st.info("Source records are not a reconciled current disease state. Follow-up offsets are not dates of every field in those records.")
-        st.markdown("**Explore patient information**")
-        actions = st.columns(2)
-        actions[0].button("View clinical timeline", key=f"overview-timeline-{bid}",
-                          on_click=lambda: st.session_state.update(patient_view_page="Timeline"))
-        actions[1].button("View survival predictions", key=f"overview-predictions-{bid}",
-                          on_click=lambda: st.session_state.update(patient_view_page="Predictions"))
+        with st.container(border=True):
+            st.markdown("**Clinical summary**")
+            cards = patient.summary["cards"]
+            sections = [
+                ("Patient and diagnosis", {"Cohort", "Age at initial pathological diagnosis (years)", "Recorded gender", "Recorded histology"}),
+                ("Recorded staging", {"Pathological stage", "Clinical stage", "Staging edition"}),
+            ]
+            rendered = set()
+            for heading, names in sections:
+                items = [item for item in cards if item["label"] in names]
+                if items:
+                    st.caption(heading)
+                    for start in range(0, len(items), 2):
+                        for col, item in zip(st.columns(2), items[start:start+2]):
+                            with col:
+                                render_source_value(item)
+                    rendered.update(item["label"] for item in items)
+            st.markdown("**Recorded follow-up**")
+            followup = [item for item in cards if item["label"] not in rendered] + patient.summary["followup"]
+            for start in range(0, len(followup), 2):
+                for col, item in zip(st.columns(2), followup[start:start+2]):
+                    with col:
+                        render_source_value(item)
+            st.caption("Source records are not a reconciled current disease state. Follow-up offsets are not dates of every field in those records.")
 
 elif page == "Imaging":
     st.subheader("Imaging workspace")
@@ -334,8 +510,7 @@ elif page == "Timeline":
             "Imaging acquisition dates and lakehouse publication timestamps are separate time references.")
 
 elif page == "Clinical records":
-    st.subheader("Clinical source records")
-    st.markdown(patient.clinical_records_html, unsafe_allow_html=True)
+    render_clinical_records(patient, bid)
 
 elif page == "Predictions":
     st.subheader("Overall survival · research model")
