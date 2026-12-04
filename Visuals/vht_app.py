@@ -13,7 +13,7 @@ from vht_body import body_figure, REGIONS
 from vht_timeline import timeline_figure, COLORS
 from vht_scan_viewer import render_scan_viewer
 from vht_fusion_viewer import find_fusion_pairs, render_fusion_viewer
-from vht_linked_viewer import render_linked_viewer, render_imaging_inventory
+from vht_linked_viewer import render_linked_viewer, render_imaging_inventory, mpr_panel_header
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -40,26 +40,34 @@ def patient_view(root, assets, patient_id, publication_id):
     return IsolatedLakehouseDataSource(root, assets).patient(patient_id, publication_id)
 
 source = IsolatedLakehouseDataSource(ROOT, ASSETS)
+
+
+def refresh_publications():
+    publication_index.clear()
+    patient_view.clear()
+    read_surface.cache_clear()
+
+
 with st.sidebar:
     st.markdown("""
-<div style="margin:0;padding:0">
-  <h1 style="font-size:1.35rem;line-height:1.2;margin:0 0 .4rem;padding:0">Virtual Human Twin</h1>
-  <div style="font-size:.875rem;line-height:1.4;opacity:.72">
-    Research prototype · patient-specific clinical, imaging and model information · research use only
+<div style="padding:0 0 .75rem;border-bottom:1px solid rgba(128,128,128,.25)">
+  <h1 style="font-size:1.28rem;font-weight:650;line-height:1.25;margin:0 0 .4rem;padding:0">
+    Virtual Human Twin
+  </h1>
+  <div style="font-size:.8rem;line-height:1.4;opacity:.72">Clinical data, imaging &amp; predictions</div>
+  <div style="font-size:.73rem;line-height:1.4;opacity:.7;margin-top:.3rem">
+    Research prototype · Research use only
   </div>
-  <div style="border-top:1px solid rgba(128,128,128,.35);margin:.65rem 0"></div>
-  <h2 style="font-size:1.12rem;line-height:1.25;margin:0;padding:0">Patient browser</h2>
 </div>
+<h2 style="font-size:1rem;font-weight:650;line-height:1.25;margin:.75rem 0 .15rem;padding:0">
+  Patient browser
+</h2>
 """, unsafe_allow_html=True)
-    if st.button("Refresh publications"):
-        publication_index.clear()
-        patient_view.clear()
-        read_surface.cache_clear()
-        st.rerun()
     try:
         index = publication_index(str(ROOT), str(ASSETS))
     except Exception as exc:
         st.error(f"Cannot read publications: {exc}")
+        st.button("Refresh publications", on_click=refresh_publications)
         st.stop()
     cohort = st.selectbox("Cohort", ["All", "TCGA-LUAD", "TCGA-LUSC"])
     rows = index if cohort == "All" else index[index.project_id.eq(cohort)]
@@ -69,26 +77,28 @@ with st.sidebar:
     search = st.text_input("Search patient ID").strip().upper()
     if search:
         rows = rows[rows.participant_id.str.contains(search, regex=False)]
-    st.caption(f"{rows.participant_id.nunique()} matching patients · {len(rows)} publications")
+    st.caption(f"{rows.participant_id.nunique():,} patients · {len(rows):,} publications")
     if rows.empty:
-        st.info("No patients match the current filters.")
+        st.caption("No patients match the current filters.")
     pid = st.selectbox("Patient", sorted(rows.participant_id.unique()), index=None,
                        placeholder="Choose patient")
-    if pid is None:
-        st.session_state.pop("active_patient_selection", None)
-        st.info("Select a patient and publication in the sidebar to begin.")
-        st.stop()
-    available = rows[rows.participant_id.eq(pid)]
-    labels = {
-        row.bundle_id: f"{row.published_at} · {row.source_label or 'GDC'} · {row.bundle_id[:12]}"
-        for row in available.itertuples(index=False)
-    }
-    bid = st.selectbox("Publication", list(labels), format_func=labels.get,
-                       index=0 if len(labels) == 1 else None,
-                       key=f"publication-{pid}-{cohort}", placeholder="Choose publication")
-    if bid is None:
-        st.session_state.pop("active_patient_selection", None)
-        st.stop()
+    bid = None
+    if pid is not None:
+        available = rows[rows.participant_id.eq(pid)]
+        labels = {
+            row.bundle_id: f"{row.published_at} · {row.source_label or 'GDC'} · {row.bundle_id[:12]}"
+            for row in available.itertuples(index=False)
+        }
+        bid = st.selectbox("Publication", list(labels), format_func=labels.get,
+                           index=0 if len(labels) == 1 else None,
+                           key=f"publication-{pid}-{cohort}", placeholder="Choose publication")
+    st.button("Refresh publications", on_click=refresh_publications)
+
+if pid is None or bid is None:
+    st.session_state.pop("active_patient_selection", None)
+    st.subheader("Patient workspace")
+    st.caption("Select a patient and publication from the sidebar to explore their available clinical records, imaging and predictions.")
+    st.stop()
 
 # Reset navigation only when the selected patient/publication changes.
 selection = (str(ROOT), pid, bid)
@@ -219,20 +229,23 @@ elif page == "Imaging":
         if layout == "Linked 2D / 3D":
             render_linked_viewer(study, patient.studies, scan_root, scope)
         else:
-            try:
-                components.html(viewer_html(study, theme=st.get_option("theme.base")), height=660, scrolling=True)
-            except Exception as exc:
-                st.error(f"Could not render verified surface: {exc}")
+            with st.container(border=True):
+                mpr_panel_header("3D anatomy", "Interactive")
+                try:
+                    components.html(viewer_html(study, theme=st.get_option("theme.base")), height=660, scrolling=True)
+                except Exception as exc:
+                    st.error(f"Could not render verified surface: {exc}")
             fusion_pairs = find_fusion_pairs(study, patient.studies, scan_root)
             mode = st.radio("Imaging display mode", ["Source scan", "PET/CT fusion"],
                             horizontal=True, key=f"imaging-mode-{scope}") if fusion_pairs else "Source scan"
-            if mode == "PET/CT fusion":
-                pair_index = st.selectbox("Compatible CT/PET pair", range(len(fusion_pairs)),
-                                         format_func=lambda i: f"CT/PET pair {i+1}",
-                                         key=f"fusion-pair-{scope}")
-                render_fusion_viewer(*fusion_pairs[pair_index], f"{scope}-{pair_index}")
-            else:
-                render_scan_viewer(study, scan_root, scope)
+            with st.container(border=True):
+                if mode == "PET/CT fusion":
+                    pair_index = st.selectbox("Compatible CT/PET pair", range(len(fusion_pairs)),
+                                             format_func=lambda i: f"CT/PET pair {i+1}",
+                                             key=f"fusion-pair-{scope}")
+                    render_fusion_viewer(*fusion_pairs[pair_index], f"{scope}-{pair_index}")
+                else:
+                    render_scan_viewer(study, scan_root, scope)
 
         with st.expander("Annotation inspection and mesh details"):
             if roles:

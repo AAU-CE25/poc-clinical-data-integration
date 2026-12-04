@@ -16,6 +16,59 @@ from vht_scan_viewer import index_source_scans, load_scan_study, read_scan_slice
 from vht_fusion_viewer import find_fusion_pairs, load_fusion_pair, load_fused_slice, series_metadata, validate_grid, load_candidate
 
 MPR_COLORS = {"Axial": "#f4b942", "Coronal": "#36e17b", "Sagittal": "#57c4ff"}
+MPR_ANATOMY_COLOR = "#a58bd4"
+MPR_PANEL_HEIGHT = 300
+MPR_CONTROLS_HEIGHT = 740
+MPR_PANEL_SUBTITLE = {"3D anatomy": "Segmentation surfaces", "Axial": "Transverse",
+                      "Coronal": "Frontal", "Sagittal": "Side"}
+
+
+def mpr_panel_header(name, detail):
+    """Match the color coding in the MPR controls and reference lines."""
+    color = MPR_COLORS.get(name, MPR_ANATOMY_COLOR)
+    subtitle = MPR_PANEL_SUBTITLE[name]
+    st.markdown(
+        f'<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;'
+        f'border-bottom:1px solid rgba(128,128,128,.2);padding:0 0 .5rem;min-height:2rem">'
+        f'<div style="display:flex;align-items:center;gap:.5rem">'
+        f'<span style="width:9px;height:9px;border-radius:50%;background:{color};flex:none"></span>'
+        f'<div><div style="font-weight:650;font-size:1rem;line-height:1.1">{name}</div>'
+        f'<div style="font-size:.72rem;opacity:.65;margin-top:.18rem">{subtitle}</div></div></div>'
+        f'<span style="font-size:.73rem;line-height:1.2;border:1px solid rgba(128,128,128,.25);'
+        f'border-radius:5px;padding:.25rem .4rem;white-space:nowrap;opacity:.85">{detail}</span>'
+        f'</div>', unsafe_allow_html=True)
+
+
+def mpr_panel_styles():
+    # Keep scan proportions while fitting every viewport to the same height.
+    st.markdown(f"""
+    <style>
+    [class*="st-key-vht-mpr-view-"] [data-testid="stImage"] {{
+        width: 100% !important;
+        background: #080b10;
+        border-radius: 6px;
+        overflow: hidden;
+        display: flex !important;
+        justify-content: center !important;
+    }}
+    [class*="st-key-vht-mpr-view-"] [data-testid="stImage"] > div {{
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+    }}
+    [class*="st-key-vht-mpr-view-"] [data-testid="stImage"] img {{
+        display: block;
+        width: 100% !important;
+        height: {MPR_PANEL_HEIGHT}px !important;
+        object-fit: contain !important;
+    }}
+    [class*="st-key-vht-mpr-view-"] iframe {{
+        display: block;
+        border-radius: 6px;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+
 
 COLORS = {"lung": "#568da5", "nodule": "#8746bc", "tumor": "#d64e2a", "tumour": "#d64e2a"}
 
@@ -101,7 +154,7 @@ def linked_scene_html(study, channel, multi=False):
         fig.add_trace(go.Scatter3d(x=[0], y=[0], z=[0], mode="lines",
             line=dict(color=color, width=width), hoverinfo="skip",
             name="Selected lesion bounds", showlegend=False, visible=False))
-    fig.update_layout(height=520, showlegend=True,
+    fig.update_layout(height=MPR_PANEL_HEIGHT if multi else 520, showlegend=True,
                       paper_bgcolor="#f6f9fc",font=dict(color="#193044"),
                       legend=dict(orientation="h",x=0,y=0,font=dict(color="#193044",size=13),
                                   bgcolor="#f6f9fc"),
@@ -213,7 +266,9 @@ def linked_scene_html(study, channel, multi=False):
     plot = fig.to_html(full_html=False,include_plotlyjs=True,div_id="linked-plot",post_script=script,
                        config={"scrollZoom":True,"displaylogo":False,"responsive":True})
     if multi:
-        return plot
+        return ('<!doctype html><meta charset="utf-8"><style>'
+                'html,body{margin:0;padding:0;overflow:hidden;background:#f6f9fc}'
+                '</style>' + plot)
     return """<!doctype html><meta charset="utf-8"><style>
     body{margin:0;color:#e5e7eb;font:14px system-ui;background:transparent}
     .linked-layout{display:flex;flex-direction:column}
@@ -463,19 +518,26 @@ def render_linked_viewer(study, studies, source_root, scope):
                       horizontal=True, key=f"linked-layout-{key}")
     render_lesion_overview(lesions, catalog_complete)
     if layout == "Four-panel MPR":
-        # Place stable image placeholders outside the fragment so 3D is mounted once.
-        controls = st.container()
-        left, right = st.columns(2)
-        with left:
-            st.markdown("**3D anatomy**")
-            components.html(linked_scene_html(study, channel, multi=True), height=550, scrolling=True)
-        with right:
-            axial_slot = st.empty()
-        lower_left, lower_right = st.columns(2)
-        with lower_left:
-            coronal_slot = st.empty()
-        with lower_right:
-            sagittal_slot = st.empty()
+        # Create the grid and the scrolling controls as siblings. Keep the 3D iframe
+        # outside the fragment so it is not recreated when a control changes.
+        mpr_panel_styles()
+        grid, control_col = st.columns([2.8, 1], gap="medium")
+        with grid:
+            left, right = st.columns(2, gap="small")
+            with left:
+                with st.container(border=True, key="vht-mpr-view-anatomy"):
+                    mpr_panel_header("3D anatomy", "Interactive")
+                    components.html(linked_scene_html(study, channel, multi=True),
+                                    height=MPR_PANEL_HEIGHT, scrolling=False)
+            with right:
+                axial_slot = st.empty()
+            lower_left, lower_right = st.columns(2, gap="small")
+            with lower_left:
+                coronal_slot = st.empty()
+            with lower_right:
+                sagittal_slot = st.empty()
+        with control_col:
+            controls = st.container(height=MPR_CONTROLS_HEIGHT, border=True)
         with controls:
             render_mpr_panel(study, kind, data, indices, labels, modality, key,
                              registration, transform, channel,
@@ -486,13 +548,14 @@ def render_linked_viewer(study, studies, source_root, scope):
         return
     left, right = st.columns([1, 1.65])
     with left:
-        st.markdown("**3D anatomy**")
-        try:
-            components.html(linked_scene_html(study, channel), height=685, scrolling=True)
-            st.caption("Click the surface names below the model to toggle visibility.")
-        except Exception as exc:
-            st.error(f"Cannot render linked surface: {exc}")
-            return
+        with st.container(border=True):
+            mpr_panel_header("3D anatomy", "Interactive")
+            try:
+                components.html(linked_scene_html(study, channel), height=685, scrolling=True)
+                st.caption("Click the surface names below the model to toggle visibility.")
+            except Exception as exc:
+                st.error(f"Cannot render linked surface: {exc}")
+                return
     with right:
         render_slice_panel(study, kind, data, indices, labels, modality, key,
                            registration, transform, channel,
@@ -954,19 +1017,20 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
         st.error(f"Linked view unavailable: {exc}")
         return
     with image_col:
-        st.markdown("**2D imaging**")
-        st.image(rgb,caption=f"{label} · {orientation} slice {idx+1}",
-                 width="stretch" if orientation == "Axial" else width)
-        send_plane(channel, patch, idx, orientation, marker, lesion_name)
-        if active is not None and highlight:
-            st.caption("Magenta outline: selected lesion. Magenta 3D box: padded annotation bounds.")
-        if show_pet:
-            gradient = np.tile(np.linspace(0,1,256),(12,1))
-            st.image((mpl.colormaps["hot"](gradient)[...,:3]*255).astype(np.uint8),width="stretch" if orientation == "Axial" else width)
-            st.caption("0.0 — Relative PET intensity — 1.0")
-        elif modality=="PT":
-            st.caption("PET intensity scaled per slice; not an SUV measurement.")
-        st.caption("Research visualization; no clinical registration validation.")
+        with st.container(border=True):
+            mpr_panel_header(orientation, f"Slice {idx+1}")
+            st.caption(label)
+            st.image(rgb, width="stretch" if orientation == "Axial" else width)
+            send_plane(channel, patch, idx, orientation, marker, lesion_name)
+            if active is not None and highlight:
+                st.caption("Magenta outline: selected lesion. Magenta 3D box: padded annotation bounds.")
+            if show_pet:
+                gradient = np.tile(np.linspace(0,1,256),(12,1))
+                st.image((mpl.colormaps["hot"](gradient)[...,:3]*255).astype(np.uint8),width="stretch" if orientation == "Axial" else width)
+                st.caption("0.0 — Relative PET intensity — 1.0")
+            elif modality=="PT":
+                st.caption("PET intensity scaled per slice; not an SUV measurement.")
+            st.caption("Research visualization; no clinical registration validation.")
 
 
 def nearest_indices(axis, values):
@@ -1086,7 +1150,8 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
     marker = None
     highlight = False
     lesion_name = None
-    with st.expander("Linked MPR controls",expanded=True):
+    with st.container():
+        st.markdown("**Linked MPR controls**")
         individual = st.checkbox("Show individual controls",value=False,key=f"{key}-individual")
         anatomy_state_key = f"{key}-anatomy-settings"
         anatomy = st.session_state.get(anatomy_state_key, {
@@ -1109,11 +1174,12 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
         def annotation_label(name):
             return (f"{'FDG-avid tumor' if name=='Tumor' else name} ({data['annotation_sources'][name]})"
                     if kind=="fusion" else name)
-        if individual:
-            first, info_col = st.columns([1, 1])
-            info_slot = info_col.container()
-        else:
-            first, second, third = st.columns(3)
+        first = st.container()
+        # Reserve a position for the slice sliders before display settings, but
+        # instantiate them after lesion navigation has updated their state.
+        slice_controls = st.container()
+        info_slot = st.container()
+        if not individual:
             for field,value in shared.items():
                 widget_key = f"{key}-{field}"
                 if widget_key not in st.session_state:
@@ -1140,15 +1206,14 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
             if not individual:
                 shared["crosshairs"] = st.checkbox("Show slice planes and crosshairs", key=f"{key}-crosshairs",
                     help="Show the planes in 3D and their reference lines in all 2D views.")
-                info_slot = st.container()
         if not individual:
-            with second:
+            with st.container():
                 shared["labels"] = st.multiselect("Annotations",labels,format_func=annotation_label,key=f"{key}-labels")
                 shared["style"] = st.selectbox("Annotation style",["Outline","Filled","Both"],key=f"{key}-style")
                 shared["anno"] = st.slider("Annotation opacity",0.,1.,step=.05,key=f"{key}-anno")
                 if modality=="CT":
                     shared["window"] = st.selectbox("CT window",["Lung","Soft tissue","Bone"],key=f"{key}-window")
-            with third:
+            with st.container():
                 if kind=="fusion":
                     shared["pet"] = st.checkbox("Show PET activity",key=f"{key}-pet")
                     shared["opacity"] = st.slider("PET opacity",0.,1.,step=.05,key=f"{key}-opacity")
@@ -1162,7 +1227,7 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
         plane_visibility = {name:show_planes for name in MPR_COLORS}
         if individual:
             st.caption("Each view has its own display settings. Slice positions remain linked.")
-            anatomy_col, *view_cols = st.columns(4)
+            anatomy_col, *view_cols = st.tabs(["3D", "Axial", "Coronal", "Sagittal"])
             with anatomy_col:
                 st.markdown('<span style="color:#a58bd4">●</span> <b>3D anatomy display</b>', unsafe_allow_html=True)
                 # Persist controls when the individual section is hidden.
@@ -1211,10 +1276,9 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
                         "style": v_style, "plane": plane_visibility[name],
                     }
         st.session_state[anatomy_state_key] = anatomy
-        cols = st.columns(3)
         selected_indices=[]
-        for i,(name,col,opt,k) in enumerate(zip(MPR_COLORS,cols,options,keys)):
-            with col:
+        with slice_controls:
+            for name,opt,k in zip(MPR_COLORS,options,keys):
                 st.markdown(f'<span style="color:{MPR_COLORS[name]}">●</span> {name}',unsafe_allow_html=True)
                 selected_indices.append(st.select_slider(f"{name} slice",options=opt,key=k,label_visibility="collapsed") if len(opt)>1 else opt[0])
         if active is not None:
@@ -1240,16 +1304,17 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
     patches={}
     for orientation,index,slot in zip(MPR_COLORS,selected_indices,slots):
         with slot.container():
-            st.markdown(f'<span style="color:{MPR_COLORS[orientation]}">●</span> <b>{orientation}</b>',unsafe_allow_html=True)
-            try:
-                image,patch,width = mpr_render_slice(study,kind,data,indices,labels,modality,
-                    registration,transform,ct,pet,headers,orientation,index,*settings_by_view[orientation],
-                    active,highlight,xyz,plane_visibility)
-                patches[orientation]=patch
-                st.image(image,caption=f"{orientation} slice {index+1}",width=width)
-            except Exception as exc:
-                patches[orientation]=None
-                st.error(f"{orientation} unavailable: {exc}")
+            with st.container(border=True, key=f"vht-mpr-view-{orientation.lower()}"):
+                mpr_panel_header(orientation, f"Slice {index+1}")
+                try:
+                    image,patch,width = mpr_render_slice(study,kind,data,indices,labels,modality,
+                        registration,transform,ct,pet,headers,orientation,index,*settings_by_view[orientation],
+                        active,highlight,xyz,plane_visibility)
+                    patches[orientation]=patch
+                    st.image(image,width="stretch")
+                except Exception as exc:
+                    patches[orientation]=None
+                    st.error(f"{orientation} unavailable: {exc}")
     with sync_slot:
         send_plane(channel,None,iz,marker=marker,lesion=lesion_name,patches=patches,
                    plane_visibility=plane_visibility,anatomy=anatomy)
