@@ -10,7 +10,7 @@ import streamlit.components.v1 as components
 
 from vht_data_source import IsolatedLakehouseDataSource
 from vht_imaging import study_description, read_surface
-from vht_anatomy_viewer import ROLES, available_roles, viewer_html, inspect_role
+from vht_anatomy_viewer import ROLES, available_roles, viewer_html, inspect_role, clear_viewer_cache
 from vht_body import body_figure, REGIONS
 from vht_timeline import timeline_figure, COLORS
 from vht_scan_viewer import render_scan_viewer, index_source_scans, load_scan_study
@@ -752,6 +752,7 @@ def refresh_publications():
     publication_index.clear()
     patient_view.clear()
     read_surface.cache_clear()
+    clear_viewer_cache()
 
 
 with st.sidebar:

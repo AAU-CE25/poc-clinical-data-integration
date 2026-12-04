@@ -1,6 +1,9 @@
 """Standalone controls for verified, scan-specific segmentation surfaces."""
 import base64
+import gzip
 import json
+from functools import lru_cache
+from pathlib import Path
 import numpy as np
 from vht_imaging import imaging_figure, read_surface
 
@@ -80,10 +83,10 @@ def _geometry_payload(fig, roles, study):
         smoothed, metrics = smooth_lung_geometry(vertices, faces, study.get("seg_spacing_mm"))
     except (ValueError, TypeError):
         return None
-    # Transfer only smoothed coordinates, not a second copy of faces or lesions.
-    encoded = [base64.b64encode(np.ascontiguousarray(smoothed[:, i], dtype="<f8").tobytes()).decode("ascii")
-               for i in range(3)]
-    return {"coords": encoded, "metrics": metrics}
+    # Lossless compression of all three float64 coordinate arrays.
+    raw = np.ascontiguousarray(smoothed.T, dtype="<f8").tobytes()
+    encoded = base64.b64encode(gzip.compress(raw, compresslevel=1, mtime=0)).decode("ascii")
+    return {"compressed_coords": encoded, "vertex_count": len(smoothed), "metrics": metrics}
 
 
 def enhanced_figure(study):
@@ -93,6 +96,11 @@ def enhanced_figure(study):
     for role, trace in zip(roles, fig.data):
         vertices, faces = read_surface(study[role + "_mesh"])
         vertices, faces = compact_surface(vertices, faces)
+        # Float32 is exact for native STL coordinates. Keep float64 whenever
+        # conversion would alter even one coordinate (e.g. other mesh formats).
+        compact = vertices.astype(np.float32)
+        if np.array_equal(compact.astype(vertices.dtype), vertices):
+            vertices = compact
         trace.x, trace.y, trace.z = vertices.T
         trace.i, trace.j, trace.k = faces.T
         trace.name = ROLES[role]
@@ -137,7 +145,23 @@ def inspect_role(study, role):
 
 
 def viewer_html(study, theme=None):
-    """Self-contained Plotly viewer with Streamlit-style browser-local controls."""
+    """Reuse identical HTML while limiting the in-process cache to two viewers."""
+    signature = tuple((path, Path(path).stat().st_size, Path(path).stat().st_mtime_ns)
+                      for role in available_roles(study) for path in [str(study[role + "_mesh"])])
+    return _cached_viewer_html(json.dumps(study,sort_keys=True,default=str), theme, signature)
+
+
+def clear_viewer_cache():
+    _cached_viewer_html.cache_clear()
+
+
+@lru_cache(maxsize=2)
+def _cached_viewer_html(study_json, theme, signature):
+    return _generate_viewer_html(json.loads(study_json), theme)
+
+
+def _generate_viewer_html(study, theme=None):
+    """Self-contained Plotly viewer with browser-local controls."""
     roles = available_roles(study)
     fig = enhanced_figure(study)
     fig.update_layout(height=620, showlegend=True,
@@ -178,6 +202,7 @@ def viewer_html(study, theme=None):
     if (geometry && geometryToggle) {
       const lung = graph.data[LUNG_INDEX];
       let smoothed = null;
+      let loading = false;
       function decode(encoded, dtype = 'f8') {
         const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
         const view = new DataView(bytes.buffer);
@@ -190,17 +215,47 @@ def viewer_html(study, theme=None):
       }
       const original = [lung.x, lung.y, lung.z].map(values =>
         values && values.bdata ? decode(values.bdata, values.dtype) : Array.from(values));
-      geometryToggle.addEventListener('change', event => {
-        if (event.target.checked && !smoothed) smoothed = geometry.coords.map(encoded => decode(encoded));
-        const coords = event.target.checked ? smoothed : original;
-        Plotly.restyle(graph, {
-          x: [Array.from(coords[0])],
-          y: [Array.from(coords[1])],
-          z: [Array.from(coords[2])]
-        }, [LUNG_INDEX]);
-        document.getElementById('geometry-note').textContent = event.target.checked
-          ? 'Smoothed display surface; geometry differs from original.'
-          : 'Original segmentation surface displayed.';
+      if (typeof DecompressionStream === 'undefined') {
+        geometryToggle.disabled = true;
+        document.getElementById('geometry-note').textContent =
+          'Optional smoothing requires a browser with gzip decompression support.';
+      }
+      geometryToggle.addEventListener('change', async event => {
+        if (loading) return;
+        const note = document.getElementById('geometry-note');
+        try {
+          if (event.target.checked && !smoothed) {
+            loading = true;
+            geometryToggle.disabled = true;
+            note.textContent = 'Preparing smoothed display surface…';
+            const bytes = Uint8Array.from(atob(geometry.compressed_coords), c => c.charCodeAt(0));
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+            const buffer = await new Response(stream).arrayBuffer();
+            const count = geometry.vertex_count;
+            if (buffer.byteLength !== count * 3 * 8) throw new Error('Invalid smoothing payload');
+            const view = new DataView(buffer);
+            smoothed = [0, 1, 2].map(axis => {
+              const values = new Float64Array(count);
+              for (let i = 0; i < count; i++) values[i] = view.getFloat64((axis * count + i) * 8, true);
+              return values;
+            });
+          }
+          const coords = event.target.checked ? smoothed : original;
+          await Plotly.restyle(graph, {
+            x: [Array.from(coords[0])],
+            y: [Array.from(coords[1])],
+            z: [Array.from(coords[2])]
+          }, [LUNG_INDEX]);
+          note.textContent = event.target.checked
+            ? 'Smoothed display surface; geometry differs from original.'
+            : 'Original segmentation surface displayed.';
+        } catch (error) {
+          geometryToggle.checked = false;
+          note.textContent = 'Optional smoothing unavailable: ' + error.message;
+        } finally {
+          loading = false;
+          geometryToggle.disabled = false;
+        }
       });
     }
     const options = [...document.querySelectorAll('[data-camera]')];
