@@ -14,9 +14,10 @@ from lakehouse_poc.lakehouse import prototype as producer
 from lakehouse_poc.lakehouse.pilot_inputs import PARTICIPANT, PROJECT, identity
 
 from prepare_imaging import run
-from test_prepare_imaging import dataset
+from tests.test_prepare_imaging import dataset
 from vht_lakehouse import (load_lakehouse_snapshot, list_publications,
-                          LakehouseDashboard, clinical_facts_html, _safe_path)
+                          clinical_facts_html, _safe_path)
+from legacy.vht_lakehouse_dashboard import LakehouseDashboard
 
 
 class ConnectionTests(unittest.TestCase):

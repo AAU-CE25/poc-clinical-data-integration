@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 import numpy as np
 
-ASSETS = Path(__file__).resolve().parent
+ASSETS = Path(__file__).resolve().parent.parent
 
 
 def main():

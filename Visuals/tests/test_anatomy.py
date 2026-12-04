@@ -4,12 +4,12 @@ from pathlib import Path
 import unittest
 import pandas as pd
 import matplotlib.pyplot as plt
-from prepare_anatomy import build_locations, classify_location
-from vht_replay import load_cohorts, patient_snapshot
-from vht_anatomy import load_anatomy, anatomy_figure
-from vht_dashboard import PatientDashboard, disease_status_html
+from legacy.prepare_anatomy import build_locations, classify_location
+from legacy.vht_replay import load_cohorts, patient_snapshot
+from legacy.vht_anatomy import load_anatomy, anatomy_figure
+from legacy.vht_dashboard import PatientDashboard, disease_status_html
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 
 class AnatomyTests(unittest.TestCase):
     @classmethod

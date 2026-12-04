@@ -35,7 +35,7 @@ def check_predictions(records):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    assets = Path(__file__).resolve().parent
+    assets = Path(__file__).resolve().parent.parent
     parser.add_argument("--root", type=Path, default=Path(os.environ.get(
         "VHT_LAKEHOUSE_ROOT", assets.parent / "database/data/lakehouse_pilot")))
     parser.add_argument("--patients", nargs="+", default=["TCGA-50-5072", "TCGA-50-6590"])

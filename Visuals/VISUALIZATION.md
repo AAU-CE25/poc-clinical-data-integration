@@ -22,7 +22,7 @@ flowchart TD
 ```
 
 - **Data boundary:** `vht_data_source.py` exposes publication discovery, patient views and prediction retrieval. Database reads run in short-lived worker processes, isolating the native database libraries from the Streamlit UI. Patient and publication identifiers are checked before display.
-- **Presentation:** `vht_app.py` manages patient selection and page navigation. Each view is scoped to the selected publication; cached patient views avoid repeat worker reads while browsing.
+- **Presentation:** `vht_app.py` manages patient selection and page navigation. `vht_prediction_views.py` presents published and illustrative predictions; reusable prediction and geometry calculations reside in `vht_prediction_geometry.py`. Each view is scoped to the selected publication; cached patient views avoid repeat worker reads while browsing.
 - **Imaging:** `vht_imaging.py` validates and loads prepared mesh assets; `vht_anatomy_viewer.py` generates the interactive anatomy viewer; `vht_scan_viewer.py` handles source scans; `vht_fusion_viewer.py` handles CT/PET pairing, mapping and fusion; `vht_linked_viewer.py` links slices, lesion selections and 3D geometry.
 - **Other views:** `vht_body.py` provides the generic anatomical navigation map; `vht_timeline.py` extracts dated source events and prepares their visualization.
 - **Browser interaction:** Plotly controls handle anatomy rotation, zoom, shading and visibility. Linked imaging uses shared cursor coordinates, synchronized planes, and browser messaging for detached MPR views.
@@ -70,9 +70,10 @@ repository/
     requirements.txt
     data/dicom_source_scans/
     registrations/
-    validate_vht.py
-    validate_vht_accuracy.py
-    benchmark_vht.py
+    tests/
+      validate_vht.py
+      validate_vht_accuracy.py
+      benchmark_vht.py
 ```
 
 The lakehouse must already contain published patient bundles. Local source scans, verified prepared annotation assets and compatible saved registrations must be present for the relevant imaging features. The published survival artifact must be integrated for real prediction visualization. Use the existing data preparation and model-output integration notebooks/pipeline in the repository to prepare these inputs; the dashboard itself does not download data, train a model or publish bundles.
@@ -104,7 +105,7 @@ All reported results are developer tests of the research prototype, not a clinic
 ### 5.1 Functional validation
 
 ```powershell
-python validate_vht.py
+python -m tests.validate_vht
 ```
 
 The script checked the publication index and six selected publications from four patients (five checks per publication: identity, clinical records, timeline, verified assets, published prediction). The index contained 1,089 patients and 2,179 publications.
@@ -121,9 +122,9 @@ The script checked the publication index and six selected publications from four
 ### 5.2 Numerical and spatial consistency
 
 ```powershell
-python validate_vht_accuracy.py
+python -m tests.validate_vht_accuracy
 # Reference checks only, without patient imaging:
-python validate_vht_accuracy.py --synthetic-only
+python -m tests.validate_vht_accuracy --synthetic-only
 ```
 
 Six analytical reference checks passed:
@@ -152,7 +153,7 @@ Seven additional native components were tested. Their displayed volumes agreed w
 ### 5.3 Performance
 
 ```powershell
-python benchmark_vht.py
+python -m tests.benchmark_vht
 ```
 
 Evaluation environment: Windows AMD64, 16 logical CPUs as reported by the benchmark, Python 3.14.3, Streamlit 1.68.0 and Plotly 6.9.0. The reported first call is the first execution at that point in a fresh benchmark process, not a guaranteed cold disk/cache condition. Repeated results are the median of three additional identical calls, potentially cached. Measurements are server-side wall-clock times, excluding browser transfer and rendering.
@@ -199,7 +200,7 @@ No independent-user or clinician usability study was conducted, and no numerical
 - The published survival model covers the supported LUAD subset; uncertainty is not published. Treatment and spatial examples are synthetic.
 - The evaluation uses a limited sample of patients, one desktop environment and a small set of repeated measurements. Full cohort, multi-user, memory use, browser rendering and scalability tests are not established.
 - The initial worker reads and large anatomy payloads remain performance limitations. Future work could investigate additional caching, streaming or progressive geometry loading, and multi-resolution representations with explicitly quantified geometric error.
-- Independent usability studies with clinicians and model developers, interoperability with future prediction providers, and VR visualization remain possible extensions.
+- Independent usability studies with clinicians and model developers and interoperability with future prediction providers remain possible extensions.
 
 ## 7. Research evaluation
 

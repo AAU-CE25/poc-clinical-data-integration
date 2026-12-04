@@ -1,29 +1,11 @@
 """Numerical visualization checks. Place in Visuals and run with its environment."""
 import argparse
-import ast
 import os
 from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
-import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 
-ASSETS = Path(__file__).resolve().parent
-
-
-def app_functions():
-    # The app renders immediately on import. Load only these pure calculation
-    # and figure functions from the actual installed app, without running its UI.
-    names = {"synthetic_burden_surface", "treatment_interval",
-             "illustrative_spatial_values", "spatial_prediction", "spatial_prediction_sd",
-             "spatial_mask", "mesh_section_segments", "mesh_section_mask", "spatial_field_figure"}
-    tree = ast.parse((ASSETS / "vht_app.py").read_text(encoding="utf-8-sig"))
-    functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
-    if {n.name for n in functions} != names:
-        raise RuntimeError("Expected app functions not found")
-    namespace = {"np": np, "go": go, "make_subplots": make_subplots}
-    exec(compile(ast.Module(body=functions, type_ignores=[]), str(ASSETS / "vht_app.py"), "exec"), namespace)
-    return SimpleNamespace(**namespace)
+ASSETS = Path(__file__).resolve().parent.parent
 
 
 def validate_measurement(lesion, linked):
@@ -53,7 +35,7 @@ def main():
     parser.add_argument("--synthetic-only", action="store_true")
     args = parser.parse_args()
     import vht_linked_viewer as linked
-    app = app_functions()
+    import vht_prediction_geometry as app
     outcomes = []
     def report(name, status, detail=""):
         outcomes.append(status)

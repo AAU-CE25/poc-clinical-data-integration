@@ -6,7 +6,7 @@ import unittest
 
 import numpy as np
 
-from test_prepare_imaging import dataset, write_case
+from tests.test_prepare_imaging import dataset, write_case
 from prepare_imaging import decode_seg, run
 from vht_imaging import load_imaging, imaging_figure, study_description, ImagingPanel
 

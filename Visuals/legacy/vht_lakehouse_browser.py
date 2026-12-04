@@ -5,7 +5,8 @@ import html
 import ipywidgets as widgets
 import pandas as pd
 
-from vht_lakehouse import list_publications, load_lakehouse_snapshot, LakehouseDashboard
+from vht_lakehouse import list_publications, load_lakehouse_snapshot
+from legacy.vht_lakehouse_dashboard import LakehouseDashboard
 
 
 class LakehouseBrowser:

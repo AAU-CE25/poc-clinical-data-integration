@@ -1,6 +1,6 @@
 # Clinical data, 3D and survival model: completed integration
 
-The main dashboard now connects the existing patient lakehouse, verified local 3D surfaces and the preserved LUAD clinical survival model. The delivery includes the data, meshes, trained artifacts, real prediction exports and a populated prediction table. No VR is involved.
+The main dashboard now connects the existing patient lakehouse, verified local 3D surfaces and the preserved LUAD clinical survival model. The delivery includes the data, meshes, trained artifacts, real prediction exports and a populated prediction table.
 
 ## What was connected
 
@@ -8,7 +8,7 @@ The main dashboard now connects the existing patient lakehouse, verified local 3
 |---|---|---|
 | ML | `ML/build_predictions.py` exports the preserved Cox model's results with patient identity, feature values, source hashes, output version and explicit validation mode. | ML: feature definitions, training, validation, exports and model limitations. |
 | Data infrastructure | `database/src/lakehouse_poc/lakehouse/predictions.py` validates JSON and appends immutable outputs to `gold/survival_predictions`. Original Gold patient bundles and pinned Silver records are preserved. | Infrastructure: patient identity, source data, storage, publication and versions. |
-| Visualisation | `Visuals/vht_predictions.py` adds a patient-specific survival curve, 12/24-month cards and source details to the existing dashboard. Missing inputs and unsupported cohorts have explicit states. | Visualisation: patient selection, 3D assets, widgets and display of published results. |
+| Visualisation | `Visuals/vht_prediction_views.py` adds a patient-specific survival curve, 12/24-month cards and source details to the existing dashboard. Missing inputs and unsupported cohorts have explicit states. | Visualisation: patient selection, 3D assets, widgets and display of published results. |
 | Reproducibility | Notebook 09 republishes the export idempotently. `ML/verify_integration.py` checks the real joins, original model outputs and patient switching. | Shared: maintain the interface and run checks before handing off changes. |
 
 The dashboard reads published probabilities. It does not need a running prediction server or load an executable model file. This is an implemented batch integration; newly imported clinical records do not automatically trigger inference.
@@ -23,9 +23,9 @@ py -m pip install -r .\requirements.txt
 py -m jupyterlab
 ```
 
-Open **`06_lakehouse_dashboard.ipynb`**, run its cell and select **`TCGA-50-5045`**. Select a publication explicitly if several are offered. Below the 3D panel, the survival panel shows the held-out prediction and its source details. An output-version selector is explicit when multiple prediction versions exist.
+Run **`python -m streamlit run vht_app.py`** from Visuals and select **`TCGA-50-5045`**. Select a publication explicitly if several are offered. In the Predictions view, the published survival panel shows the held-out prediction and its source details. An output-version selector is explicit when multiple prediction versions exist.
 
-The bundled prediction table is already populated. Open **`09_connect_survival_model.ipynb`** to validate/re-publish the supplied JSON and inspect coverage. Re-running it does not duplicate rows, download data or retrain the model. Use **Refresh patients** in an already open dashboard after publication, or restart and rerun 06 after code changes.
+The bundled prediction table is already populated. Open **`09_connect_survival_model.ipynb`** to validate/re-publish the supplied JSON and inspect coverage. Re-running it does not duplicate rows, download data or retrain the model. Use **Refresh publications** in an already open dashboard after publication, or restart Streamlit after code changes.
 
 ## Actual coverage in this delivery
 
@@ -96,6 +96,6 @@ The automated suites comprise **185 database/viewer checks and 17 preserved ML c
 
 `ML/verification/integration_checks.json` records real-data coverage and actual dashboard selection across all four availability modes. All 509 OOF positive-day curves and horizons match the archived outputs; all 13 refit patients are absent from training. An imaging patient was checked with the real asset loader, and matching filter changes preserve the existing dashboard.
 
-Both notebooks 06 and 09 were executed with IPython in process. An isolated Jupyter kernel could not start because this execution environment restricts kernel sockets. This verifies cell execution and Python widget behaviour, **not manual browser rendering or a Windows/Python 3.14 run**. Open 06 on the teammate's machine to check visual layout and interactions in their Jupyter frontend.
+Both notebooks 06 and 09 were executed with IPython in process. An isolated Jupyter kernel could not start because this execution environment restricts kernel sockets. This verifies cell execution and Python widget behaviour, **not manual browser rendering or a Windows/Python 3.14 run**. These historical notebook tests are retained in Visuals/legacy; the final Streamlit evaluation is documented in Visuals/VISUALIZATION.md.
 
 The delivery retains the original data and surfaces. `ML/verification/source_preservation.json` records comparison against the supplied archive. Internal validation, unknown predictor availability dates, sparse linked imaging and lack of external clinical validation remain material limitations. The output is a research demonstration, not a clinical decision system.

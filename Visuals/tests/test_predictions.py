@@ -6,12 +6,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from lakehouse_poc.lakehouse.predictions import load_export
-from vht_predictions import PredictionPanel
+from legacy.vht_predictions import PredictionPanel
 
 
 @lru_cache
 def outputs():
-    return load_export(Path(__file__).resolve().parents[1]/'ML/exports/survival_predictions.json')
+    return load_export(Path(__file__).resolve().parents[2]/'ML/exports/survival_predictions.json')
 
 
 def snap(row):
@@ -21,7 +21,7 @@ def snap(row):
 
 def test_real_output_has_curve_horizons_and_explicit_input_source():
     p=next(p for p in outputs() if p['mode']=='out_of_fold')
-    with patch('vht_predictions.read_predictions',return_value=[p]):
+    with patch('legacy.vht_predictions.read_predictions',return_value=[p]):
         ui=PredictionPanel(snap(p))
         try:
             assert ui.last_error is None
@@ -36,7 +36,7 @@ def test_real_output_has_curve_horizons_and_explicit_input_source():
 def test_multiple_versions_are_explicit_and_clearing_removes_curve():
     p=next(p for p in outputs() if p['mode']=='out_of_fold')
     q=copy.deepcopy(p);q['model']['version']+='-second'
-    with patch('vht_predictions.read_predictions',return_value=[p,q]):
+    with patch('legacy.vht_predictions.read_predictions',return_value=[p,q]):
         ui=PredictionPanel(snap(p))
         try:
             assert ui.record is None and not ui.body.children
@@ -49,7 +49,7 @@ def test_multiple_versions_are_explicit_and_clearing_removes_curve():
 
 def test_unavailable_has_no_probability_widgets():
     p=next(p for p in outputs() if p['status']=='unavailable')
-    with patch('vht_predictions.read_predictions',return_value=[p]):
+    with patch('legacy.vht_predictions.read_predictions',return_value=[p]):
         ui=PredictionPanel(snap(p))
         try:
             assert ui.figure_widget is None and not ui.body.children
@@ -59,7 +59,7 @@ def test_unavailable_has_no_probability_widgets():
 
 def test_lusc_is_not_given_a_luad_prediction():
     p=copy.deepcopy(outputs()[0]);p['cohort_id']='TCGA-LUSC'
-    with patch('vht_predictions.read_predictions') as read:
+    with patch('legacy.vht_predictions.read_predictions') as read:
         ui=PredictionPanel(snap(p))
         try:
             read.assert_not_called()
@@ -72,7 +72,7 @@ def test_corruption_and_missing_outputs_do_not_crash_the_patient_view():
     p=outputs()[0]
     for kwargs,expected in [({'return_value':[]},'No published survival'),
                             ({'side_effect':ValueError('checksum mismatch')},'Prediction unavailable')]:
-        with patch('vht_predictions.read_predictions',**kwargs):
+        with patch('legacy.vht_predictions.read_predictions',**kwargs):
             ui=PredictionPanel(snap(p))
             try:
                 assert ui.record is None and not ui.body.children
@@ -82,7 +82,7 @@ def test_corruption_and_missing_outputs_do_not_crash_the_patient_view():
 
 def test_refit_inference_label_does_not_claim_oof_evaluation():
     p=next(p for p in outputs() if p['mode']=='refit_unseen_patient')
-    with patch('vht_predictions.read_predictions',return_value=[p]):
+    with patch('legacy.vht_predictions.read_predictions',return_value=[p]):
         ui=PredictionPanel(snap(p))
         try:
             assert ui.last_error is None and ui.figure_widget is not None
@@ -101,7 +101,7 @@ def test_synthetic_clinic_snapshot_does_not_load_cached_patient_predictions():
         **{key:'0'*64 for key in ('export_sha256','manifest_sha256','mapping_sha256',
             'identity_mapping_id','validation_id','seed_sha256','generator_sha256','adapter_sha256')},
     }}}
-    with patch('vht_predictions.read_predictions') as read:
+    with patch('legacy.vht_predictions.read_predictions') as read:
         ui=PredictionPanel(s)
         try:
             read.assert_not_called()

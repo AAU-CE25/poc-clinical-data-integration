@@ -23,9 +23,9 @@ API; the patient selection now comes from the frozen GDC case list.
 Run the self-contained fresh-checkout regression checks from Visuals:
 
 ```powershell
-python -m pytest test_cohort_plan_imaging.py -q
+python -m pytest tests/test_cohort_plan_imaging.py -q
 ```
 
-The existing test_prepare_imaging.py supplies the synthetic SEG fixture used by
+The existing tests/test_prepare_imaging.py supplies the synthetic SEG fixture used by
 that test file. Some of its own standalone tests still need legacy sample data;
 those tests are not prerequisites for the new database-backed workflow.

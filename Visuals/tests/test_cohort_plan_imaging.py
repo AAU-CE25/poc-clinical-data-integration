@@ -9,7 +9,7 @@ import pytest
 
 from vht_cohort_index import patient_index_from_plan, idc_patient_pairs
 from prepare_imaging import run
-from test_prepare_imaging import dataset
+from tests.test_prepare_imaging import dataset
 
 
 def plan(cases=None):
@@ -82,7 +82,7 @@ def test_prepare_reuse_and_unknown_patient_without_csv(tmp_path):
 
 
 def execute_notebook(name, namespace=None):
-    nb=json.loads((Path(__file__).parent/name).read_text())
+    nb=json.loads((Path(__file__).resolve().parent.parent/name).read_text())
     ns={} if namespace is None else namespace
     for cell in nb['cells']:
         if cell['cell_type']=='code': exec(compile(''.join(cell['source']),name,'exec'),ns)
@@ -123,7 +123,7 @@ def test_04_clean_start_one_group_and_rerun(tmp_path,monkeypatch):
     write_plan(tmp_path,plan())
     visuals=tmp_path/'Visuals'; visuals.mkdir()
     for name in ('prepare_imaging.py','vht_cohort_index.py'):
-        shutil.copy(Path(__file__).parent/name,visuals/name)
+        shutil.copy(Path(__file__).resolve().parent.parent/name,visuals/name)
     incoming=visuals/'data/dicom_nodules'; incoming.mkdir(parents=True)
     ds=dataset(patient='TCGA-BB-0002'); ds.SegmentSequence[1].SegmentLabel='Nodule'
     ds.save_as(incoming/'seg.dcm',enforce_file_format=True)

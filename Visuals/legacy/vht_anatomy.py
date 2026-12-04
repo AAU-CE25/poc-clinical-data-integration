@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, Patch
-from prepare_anatomy import classify_location
+from legacy.prepare_anatomy import classify_location
 
 LABELS = {'right_upper': 'Right upper lobe', 'right_middle': 'Right middle lobe',
           'right_lower': 'Right lower lobe', 'left_upper': 'Left upper lobe',

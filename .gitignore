@@ -62,3 +62,8 @@ Desktop.ini
 # Do not broadly ignore CSV, JSON, XML or all ZIP files.
 # Cohort config, imaging manifests, metadata exports and test fixtures
 # may be needed to reproduce the workflow and should remain reviewable.
+
+# Temporary source-audit files (not project inputs).
+/Visuals/audit_visuals.py
+/Visuals/visuals_audit*.txt
+/Visuals/visuals_review_source*.zip

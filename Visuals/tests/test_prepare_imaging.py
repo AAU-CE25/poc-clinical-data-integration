@@ -16,9 +16,9 @@ import trimesh
 
 from prepare_imaging import decode_seg, run, SEG_UID
 from vht_imaging import load_imaging, imaging_figure, study_description, ImagingPanel
-from vht_replay import load_cohorts
+from legacy.vht_replay import load_cohorts
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def dataset(patient='TEST-1', study='1.2.3.4', sop='1.2.3.4.5', missing_tumour=False, empty_tumour=False):

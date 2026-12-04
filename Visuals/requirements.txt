@@ -6,6 +6,7 @@
 # Notebook environment
 jupyterlab
 ipykernel
+IPython
 ipywidgets
 anywidget
 
@@ -16,7 +17,7 @@ scipy
 
 # Visualization
 matplotlib
-plotly>=6,<7
+plotly>=6.9,<7
 Pillow
 
 # DICOM imaging, segmentation and 3D mesh preparation
@@ -39,7 +40,7 @@ duckdb>=1.1,<2
 -e ../database
 
 # Standalone VHT dashboard
-streamlit>=1.40,<2
+streamlit>=1.68,<2
 
 # Automated testing and integration checks
 pytest>=8

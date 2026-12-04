@@ -6,10 +6,10 @@ import unittest
 import numpy as np
 import pydicom
 from vht_imaging import load_imaging, imaging_figure, read_surface, ImagingPanel
-from vht_dashboard import PatientDashboard
-from vht_replay import load_cohorts
+from legacy.vht_dashboard import PatientDashboard
+from legacy.vht_replay import load_cohorts
 
-ROOT=Path(__file__).parent
+ROOT=Path(__file__).resolve().parent.parent
 class ImagingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -16,7 +16,7 @@ sys.path.insert(0,str(ROOT/'database/src'))
 sys.path.insert(0,str(ROOT/'Visuals'))
 from lakehouse_poc.lakehouse.predictions import TABLE, load_export, validate_prediction
 from vht_lakehouse import list_publications
-from vht_lakehouse_browser import LakehouseBrowser
+from legacy.vht_lakehouse_browser import LakehouseBrowser
 
 
 def verify(output=None):

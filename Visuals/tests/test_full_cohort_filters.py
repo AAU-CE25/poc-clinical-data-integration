@@ -2,8 +2,8 @@ from unittest import TestCase
 from unittest.mock import patch
 import pandas as pd
 import ipywidgets as widgets
-from test_lakehouse_browser import snapshot
-from vht_lakehouse_browser import LakehouseBrowser
+from tests.test_lakehouse_browser import snapshot
+from legacy.vht_lakehouse_browser import LakehouseBrowser
 
 
 class FakeDashboard:
@@ -25,7 +25,7 @@ class FullFilterTests(TestCase):
             ('list_publications',dict(side_effect=lambda root:self.rows.copy())),
             ('load_lakehouse_snapshot',dict(side_effect=lambda root,bid,assets:self.snaps[bid])),
             ('LakehouseDashboard',dict(side_effect=FakeDashboard))]:
-            p=patch('vht_lakehouse_browser.'+target,**kw);p.start();self.addCleanup(p.stop)
+            p=patch('legacy.vht_lakehouse_browser.'+target,**kw);p.start();self.addCleanup(p.stop)
         self.ui=LakehouseBrowser('.','.')
         self.addCleanup(self.ui.close)
 

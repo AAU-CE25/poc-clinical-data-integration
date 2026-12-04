@@ -6,10 +6,10 @@ from pathlib import Path
 import tempfile
 import unittest
 import pandas as pd
-from vht_replay import load_cohorts, patient_snapshot, visible_observations
-from vht_dashboard import PatientDashboard
+from legacy.vht_replay import load_cohorts, patient_snapshot, visible_observations
+from legacy.vht_dashboard import PatientDashboard
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 
 class ReplayTests(unittest.TestCase):
     @classmethod

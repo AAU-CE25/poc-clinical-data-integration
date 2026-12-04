@@ -4,8 +4,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import ipywidgets as widgets
 from IPython.display import display, clear_output
-from vht_replay import patient_snapshot, visible_observations, observation_days
-from vht_anatomy import anatomy_figure, location_summary
+from legacy.vht_replay import patient_snapshot, visible_observations, observation_days
+from legacy.vht_anatomy import anatomy_figure, location_summary
 from vht_imaging import ImagingPanel
 
 

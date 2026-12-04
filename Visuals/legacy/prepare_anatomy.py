@@ -1,6 +1,6 @@
 """Reproducibly match location fields to each already selected baseline diagnosis.
 
-Run from any directory: python prepare_anatomy.py
+Run from any directory: python -m legacy.prepare_anatomy
 This does not select new diagnoses or change model/replay inputs.
 """
 from pathlib import Path
@@ -9,7 +9,7 @@ import json
 import tarfile
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 SIDE = 'diagnoses.laterality'
 SITE = 'diagnoses.tissue_or_organ_of_origin'
 FIELDS = ['project.project_id', 'cases.submitter_id', 'diagnoses.diagnosis_id', SIDE, SITE]

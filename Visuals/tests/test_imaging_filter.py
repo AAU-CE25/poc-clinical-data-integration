@@ -5,11 +5,11 @@ import io
 from pathlib import Path
 import unittest
 from dataclasses import replace
-from vht_dashboard import PatientDashboard
-from vht_replay import load_cohorts
+from legacy.vht_dashboard import PatientDashboard
+from legacy.vht_replay import load_cohorts
 from vht_imaging import load_imaging
 
-ROOT=Path(__file__).parent
+ROOT=Path(__file__).resolve().parent.parent
 PID='TCGA-50-6590'
 OTHER='TCGA-05-4396'
 
