@@ -2,7 +2,9 @@
 from pathlib import Path
 import os
 
+import numpy as np
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -127,6 +129,213 @@ def render_clinical_records(patient, bid):
             st.caption("No source fields recorded.")
     with st.expander("Full source records and provenance"):
         st.markdown(patient.clinical_records_html, unsafe_allow_html=True)
+
+
+def render_prediction_output(p, patient, bid, version):
+    """Visualize published samples and provenance; do not run or modify the model."""
+    model = p["model"]
+    status = p["status"]
+    mode = p["mode"]
+    with st.container(border=True):
+        a,b,c = st.columns(3)
+        a.caption("Published model")
+        a.markdown(f"**{model['name']}**")
+        b.caption("Output version")
+        b.write(version)
+        c.caption("Prediction context")
+        if status == "unavailable":
+            c.write("Unavailable")
+        elif mode == "out_of_fold":
+            c.write(f"Held-out prediction · fold {p['outer_fold']}")
+        else:
+            c.write("Inference for patient excluded from training")
+    if status == "unavailable":
+        st.info(f"Published output unavailable: {p['reason']}")
+    else:
+        curve = p["survival_curve"]
+        days, probabilities = curve["days"], curve["probabilities"]
+        samples = dict(zip(days, probabilities))
+        st.caption("Estimated overall survival from recorded diagnosis. The displayed curve contains published samples.")
+        for col, horizon in zip(st.columns(len(p["horizons"])), p["horizons"]):
+            with col:
+                with st.container(border=True):
+                    st.caption(f"{horizon['day']}-day horizon")
+                    st.metric("Estimated survival", f"{horizon['probability']:.1%}")
+        chart_col, controls_col = st.columns([3, 1], gap="medium")
+        with controls_col:
+            with st.container(border=True):
+                st.markdown("**Explore prediction horizon**")
+                default = p["horizons"][0]["day"] if p["horizons"] else days[0]
+                day = st.select_slider("Days from recorded diagnosis", options=days,
+                                       value=default, key=f"survival-day-{bid}-{version}")
+                st.metric("Estimated survival", f"{samples[day]:.1%}")
+                st.caption("Value at a published sample. Between-sample values are not calculated.")
+                st.caption(f"Published range: {days[0]}–{days[-1]} days")
+        with chart_col:
+            with st.container(border=True):
+                st.markdown("**Published survival curve**")
+                fig = go.Figure(go.Scatter(
+                    x=days, y=probabilities, mode="lines",
+                    line=dict(color="#2ca7a0", width=3, shape="hv"),
+                    name="Published survival samples",
+                    hovertemplate="Day %{x}<br>Estimated survival: %{y:.1%}<extra></extra>",
+                ))
+                fig.add_trace(go.Scatter(
+                    x=[h["day"] for h in p["horizons"]],
+                    y=[h["probability"] for h in p["horizons"]],
+                    mode="markers", marker=dict(color="#2ca7a0", size=9, line=dict(color="#fff", width=1)),
+                    name="Published horizons",
+                    hovertemplate="Day %{x}<br>Estimated survival: %{y:.1%}<extra></extra>",
+                ))
+                fig.add_vline(x=day, line_color="#cf4555", line_dash="dot")
+                fig.add_trace(go.Scatter(x=[day], y=[samples[day]], mode="markers",
+                    marker=dict(color="#cf4555", size=12, line=dict(color="#fff", width=1)),
+                    name="Selected sample",
+                    hovertemplate="Selected day %{x}<br>Estimated survival: %{y:.1%}<extra></extra>"))
+                fig.update_layout(height=390, margin=dict(l=12, r=15, t=15, b=35),
+                    xaxis=dict(title="Days from recorded diagnosis", range=[days[0], days[-1]]),
+                    yaxis=dict(title="Estimated overall survival", range=[0, 1.03], tickformat=".0%"),
+                    legend=dict(orientation="h", x=0, y=1.08), hovermode="closest",
+                    uirevision=f"survival-{bid}-{version}")
+                st.plotly_chart(fig, width="stretch", key=f"curve-{bid}-{version}")
+        st.caption("The step line connects the published samples; exact event-time changes between samples are not supplied.")
+    with st.expander("Input data and prediction provenance"):
+        st.caption("Values from the model's separate clinical snapshot, not the selected clinical publication.")
+        features = p.get("features", {})
+        st.dataframe([{"Published input": key, "Recorded value": "Missing" if value is None else str(value)}
+                      for key,value in features.items()], hide_index=True, width="stretch")
+        st.caption(f"Training cohort: {model.get('training_cohort', 'Not supplied')}")
+        st.caption(f"Input source: {p.get('input_snapshot', {}).get('kind', 'Not supplied')}")
+        st.caption(f"Viewed publication: {patient.publication_id}")
+        with st.expander("Complete published metadata"):
+            st.json({k:v for k,v in p.items() if k != "survival_curve"})
+    st.caption("Retrospective research output linked by patient identity. The selected clinical publication, follow-up records and 3D surfaces do not recalculate this prediction. No individual confidence interval is supplied; this is not a clinically validated prediction.")
+
+
+
+
+def synthetic_burden_surface(index):
+    """Illustrative shape whose enclosed volume is proportional to the index.
+
+    This is a geometric visual encoding, not a tumor growth or response model.
+    Coordinates are arbitrary and have no patient/anatomical registration.
+    """
+    theta, phi = np.meshgrid(np.linspace(0, 2*np.pi, 65), np.linspace(0, np.pi, 37))
+    radius = 1 + .10*np.sin(3*theta)*np.sin(phi)**2 + .07*np.cos(5*phi)
+    scale = (index/100.)**(1/3)
+    return (scale * radius * np.sin(phi)*np.cos(theta),
+            scale * .82 * radius * np.sin(phi)*np.sin(theta),
+            scale * 1.14 * radius * np.cos(phi))
+
+
+def treatment_spatial_figure(scenarios, chosen, sample, day, show_baseline):
+    """Display equal-scale synthetic surfaces in side-by-side Plotly scenes."""
+    n = len(chosen)
+    fig = make_subplots(rows=1, cols=n, specs=[[{"type":"scene"}]*n],
+                        subplot_titles=[f"{name} · day {day}" for name in chosen],
+                        horizontal_spacing=.06 if n > 1 else 0)
+    baseline = synthetic_burden_surface(100)
+    for col,name in enumerate(chosen,1):
+        scenario = scenarios[name]
+        value = scenario["values"][sample]
+        x,y,z = synthetic_burden_surface(value)
+        fig.add_trace(go.Surface(x=x,y=y,z=z, surfacecolor=np.zeros_like(x),
+            colorscale=[[0,scenario["color"]],[1,scenario["color"]]], showscale=False,
+            opacity=.92, name="Illustrative current shape",
+            lighting=dict(ambient=.7,diffuse=.8,specular=.18,roughness=.7),
+            hovertemplate=f"{name}<br>Day {day}<br>Illustrative index: {value}<extra></extra>"),
+            row=1,col=col)
+        if show_baseline:
+            bx,by,bz = baseline
+            # Draw longitude/latitude lines, leaving the interior visible.
+            lines = []
+            for i in range(4,bx.shape[0]-1,5):
+                lines.append((bx[i,:],by[i,:],bz[i,:]))
+            for j in range(0,bx.shape[1]-1,8):
+                lines.append((bx[:,j],by[:,j],bz[:,j]))
+            # Combine the wireframe into one trace per scene.
+            coords = [[],[],[]]
+            for line in lines:
+                for target,axis in zip(coords,line):
+                    target.extend(axis.tolist()+[None])
+            fig.add_trace(go.Scatter3d(x=coords[0],y=coords[1],z=coords[2], mode="lines",
+                line=dict(color="#aab4bf",width=2), opacity=.55,
+                name="Synthetic baseline", legendgroup="baseline", showlegend=col==1,
+                hoverinfo="skip"),row=1,col=col)
+        axis = dict(range=[-1.6,1.6], visible=False)
+        fig.update_scenes(xaxis=axis,yaxis=axis,zaxis=axis,
+                          aspectmode="cube", camera=dict(eye=dict(x=1.45,y=1.45,z=.85)),
+                          row=1,col=col)
+    fig.update_layout(height=380,margin=dict(l=4,r=4,t=38,b=8),
+        legend=dict(orientation="h",x=0,y=0), uirevision="synthetic-treatment-scenes")
+    return fig
+
+
+def render_treatment_response_demo(bid):
+    """Illustrative visualization of hypothetical external model outputs."""
+    st.warning("Synthetic visualization demonstration · not a patient-specific prediction. "
+               "The values are invented for interface testing and are not linked to the selected patient, "
+               "any real drug, dose, or treatment recommendation.")
+    # Fixed illustrative output samples; no biological or pharmacological model is evaluated here.
+    days = [0, 14, 28, 42, 56, 70, 84]
+    scenarios = {
+        "Scenario A": {"values": [100, 92, 83, 75, 70, 66, 64], "color": "#2ca7a0"},
+        "Scenario B": {"values": [100, 96, 91, 87, 85, 86, 89], "color": "#e6a14a"},
+    }
+    st.caption("Example endpoint: relative burden index (baseline = 100). Each series represents a "
+               "hypothetical output supplied by an external treatment-response model.")
+    chart, controls = st.columns([3, 1], gap="medium")
+    with controls:
+        with st.container(border=True):
+            st.markdown("**Scenario comparison**")
+            chosen = st.multiselect("Illustrative scenarios", list(scenarios), default=list(scenarios),
+                                    key=f"treatment-scenarios-{bid}")
+            day = st.select_slider("Time from scenario start (days)", options=days, value=42,
+                                   key=f"treatment-day-{bid}")
+            sample = days.index(day)
+            for name in chosen:
+                value = scenarios[name]["values"][sample]
+                st.markdown(f":small[**{name} · day {day}**]")
+                st.metric("Relative burden index", f"{value}", delta=f"{value-100:+d} index points",
+                          delta_color="off")
+            st.caption("Changes are relative to the synthetic baseline, not clinical response categories.")
+    with chart:
+        with st.container(border=True):
+            st.markdown("**Illustrative treatment-response trajectories**")
+            fig = go.Figure()
+            for name in chosen:
+                scenario = scenarios[name]
+                fig.add_trace(go.Scatter(x=days, y=scenario["values"], mode="lines+markers",
+                    name=name, line=dict(color=scenario["color"], width=3, dash="dash"),
+                    hovertemplate="Day %{x}<br>Illustrative index: %{y}<extra></extra>"))
+                fig.add_trace(go.Scatter(x=[day], y=[scenario["values"][sample]], mode="markers",
+                    marker=dict(color=scenario["color"], size=12, line=dict(color="#fff", width=1)),
+                    showlegend=False, hovertemplate="Selected day %{x}<br>Illustrative index: %{y}<extra></extra>"))
+            fig.add_vline(x=day, line_color="#cf4555", line_dash="dot")
+            fig.add_hline(y=100, line_dash="dot", line_color="#888")
+            fig.update_layout(height=390, margin=dict(l=12,r=15,t=12,b=35),
+                xaxis=dict(title="Days from hypothetical scenario start", range=[0,84]),
+                yaxis=dict(title="Relative burden index (illustrative)", range=[0,115]),
+                legend=dict(orientation="h",x=0,y=1.08), hovermode="closest")
+            st.plotly_chart(fig, width="stretch", key=f"treatment-curve-{bid}")
+            st.caption("Dashed lines connect invented output samples. No uncertainty or treatment efficacy is estimated.")
+    with st.container(border=True):
+        st.markdown("**Spatial comparison · synthetic geometry**")
+        st.caption("The shapes use arbitrary coordinates and a common scale. Their displayed volume "
+                   "is proportional to the illustrative index; they do not represent the selected patient's tumor.")
+        show_baseline = st.checkbox("Show baseline outline", value=True, key=f"treatment-baseline-{bid}")
+        if chosen:
+            st.plotly_chart(treatment_spatial_figure(scenarios, chosen, sample, day, show_baseline),
+                            width="stretch", key=f"treatment-spatial-{bid}")
+            st.caption("Rotate either view to inspect its shape. Both use the same time selection, "
+                       "scale and initial camera. Gray wireframe represents the invented baseline.")
+        else:
+            st.caption("Select at least one illustrative scenario to display the spatial comparison.")
+    with st.expander("Illustrative output and visualization metadata"):
+        st.dataframe([{"Day": d, **{name: scenario["values"][i] for name,scenario in scenarios.items()}}
+                      for i,d in enumerate(days)], hide_index=True, width="stretch")
+        st.caption("Source: fixed synthetic examples for visualization research. Patient binding: none. "
+                   "Model execution: none. Clinical validation: none.")
 
 
 @st.fragment
@@ -513,41 +722,33 @@ elif page == "Clinical records":
     render_clinical_records(patient, bid)
 
 elif page == "Predictions":
-    st.subheader("Overall survival · research model")
-    if patient.simulated:
-        st.info("Cached predictions are withheld for simulated clinic publications.")
-    elif patient.cohort_id != "TCGA-LUAD":
-        st.info("No validated model output for this cohort.")
+    st.subheader("Prediction visualization")
+    output_type = st.radio("Output type", ["Published survival", "Illustrative treatment response"],
+                           horizontal=True, key=f"prediction-type-{bid}")
+    if output_type == "Illustrative treatment response":
+        render_treatment_response_demo(bid)
     else:
-        try:
-            predictions = source.predictions(patient)
-        except Exception as exc:
-            st.error(f"Prediction unavailable: {exc}")
-            st.stop()
-        if not predictions:
-            st.info("No published model output. Run notebook 09 to publish the packaged predictions.")
+        st.subheader("Overall survival · published model output")
+        if patient.simulated:
+            st.info("Published predictions are withheld for simulated clinic publications.")
+        elif patient.cohort_id != "TCGA-LUAD":
+            st.info("The currently integrated survival model does not cover this cohort.")
         else:
-            options = {r["model"]["version"]: r for r in predictions}
-            version = st.selectbox("Model output", list(options), index=0 if len(options) == 1 else None,
-                                   key=f"prediction-{bid}")
-            if version is not None:
-                p = options[version]
-                if p["status"] == "unavailable":
-                    st.info(f"Insufficient model inputs: {p['reason']}")
+            try:
+                predictions = source.predictions(patient)
+            except Exception as exc:
+                st.error(f"Prediction unavailable: {exc}")
+                st.stop()
+            if not predictions:
+                st.info("No published model output is available for this patient.")
+            else:
+                options = {r["model"]["version"]: r for r in predictions}
+                version = st.selectbox("Published model output", list(options), index=0 if len(options) == 1 else None,
+                                       key=f"prediction-{bid}")
+                if version is not None:
+                    render_prediction_output(options[version], patient, bid, version)
                 else:
-                    st.caption(f"Held-out prediction · fold {p['outer_fold']}" if p["mode"] == "out_of_fold"
-                               else "Inference for patient excluded from training · not an evaluated result")
-                    for col, h in zip(st.columns(len(p["horizons"])), p["horizons"]):
-                        col.metric(f"{h['day']}-day estimated survival", f"{h['probability']:.1%}")
-                    curve = p["survival_curve"]
-                    fig = go.Figure(go.Scatter(x=curve["days"], y=curve["probabilities"],
-                                                mode="lines", line_shape="hv"))
-                    fig.update_layout(template="plotly_white", xaxis_title="Days from recorded diagnosis",
-                                      yaxis_title="Estimated survival", yaxis=dict(range=[0, 1], tickformat=".0%"))
-                    st.plotly_chart(fig, use_container_width=True, key=f"curve-{bid}-{version}")
-                    st.info("Retrospective output from a separate clinical TSV snapshot, linked by patient ID. Not recalculated from this publication, clinical follow-up or 3D surfaces.")
-                    with st.expander("Model inputs and provenance"):
-                        st.json({k: v for k, v in p.items() if k != "survival_curve"})
+                    st.caption("Select a published model output to inspect its visualization.")
 
 else:
     st.subheader("Publication and asset provenance")
