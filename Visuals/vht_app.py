@@ -19,8 +19,8 @@ ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
 
 st.set_page_config(page_title="Virtual Human Twin | Research Prototype", layout="wide")
-st.title("Virtual Human Twin · research prototype")
-st.caption("Patient-specific clinical, imaging and model information. Research use only; no clinical validation.")
+st.title("Virtual Human Twin")
+st.caption("Research prototype · patient-specific clinical, imaging and model information · research use only")
 
 @st.cache_data(show_spinner=False)
 def publication_index(root, assets):
@@ -51,11 +51,14 @@ with st.sidebar:
     search = st.text_input("Search patient ID").strip().upper()
     if search:
         rows = rows[rows.participant_id.str.contains(search, regex=False)]
-    st.caption(f"{rows.participant_id.nunique()} patients · {len(rows)} publications")
+    st.caption(f"{rows.participant_id.nunique()} matching patients · {len(rows)} publications")
+    if rows.empty:
+        st.info("No patients match the current filters.")
     pid = st.selectbox("Patient", sorted(rows.participant_id.unique()), index=None,
                        placeholder="Choose patient")
     if pid is None:
         st.session_state.pop("active_patient_selection", None)
+        st.info("Select a patient and publication in the sidebar to begin.")
         st.stop()
     available = rows[rows.participant_id.eq(pid)]
     labels = {
@@ -83,12 +86,23 @@ except Exception as exc:
     st.error(f"Cannot load this publication: {exc}")
     st.stop()
 
-st.subheader(f"{patient.patient_id} · {patient.cohort_id}")
-st.caption(f"Publication: {patient.publication_id}")
+with st.container(border=True):
+    identity, cohort_col, imaging_col = st.columns([1.5, 1, 1.2])
+    identity.caption("Selected patient")
+    identity.markdown(f"**{patient.patient_id}**")
+    cohort_col.caption("Cohort")
+    cohort_col.markdown(f"**{patient.cohort_id}**")
+    imaging_col.caption("Verified local imaging")
+    imaging_col.markdown(f"**{len(patient.studies)} / {patient.annotation_count} annotation sets**")
+    st.caption(f"Publication: {patient.publication_id}" +
+               (" · Simulated clinic export" if patient.simulated else ""))
 if patient.simulated:
     st.info("Simulated clinic export, not a new clinical assessment.")
-page = st.radio("Patient view", ["Overview", "Anatomy", "Timeline", "Clinical records", "Predictions", "Provenance"],
-                horizontal=True, key="patient_view_page")
+pages = ["Overview", "Imaging", "Timeline", "Clinical records", "Predictions", "Provenance"]
+if st.session_state.get("patient_view_page") not in pages:
+    st.session_state["patient_view_page"] = "Overview"
+page = st.radio("Patient view", pages, horizontal=True,
+                key="patient_view_page", label_visibility="collapsed")
 
 if page == "Overview":
     anatomy_col, clinical_col = st.columns([1, 1.65], gap="large")
@@ -102,12 +116,12 @@ if page == "Overview":
             if region in REGIONS:
                 st.session_state["anatomical_region"] = region
                 st.session_state[f"anatomy-region-{bid}"] = region
-                st.session_state["patient_view_page"] = "Anatomy"
+                st.session_state["patient_view_page"] = "Imaging"
 
     def open_anatomy():
         st.session_state["anatomical_region"] = "Lungs"
         st.session_state[f"anatomy-region-{bid}"] = "Lungs"
-        st.session_state["patient_view_page"] = "Anatomy"
+        st.session_state["patient_view_page"] = "Imaging"
 
     with anatomy_col:
         st.subheader("Anatomical overview")
@@ -142,9 +156,15 @@ if page == "Overview":
             if item["note"]:
                 st.caption(item["note"])
         st.info("Source records are not a reconciled current disease state. Follow-up offsets are not dates of every field in those records.")
+        st.markdown("**Explore patient information**")
+        actions = st.columns(2)
+        actions[0].button("View clinical timeline", key=f"overview-timeline-{bid}",
+                          on_click=lambda: st.session_state.update(patient_view_page="Timeline"))
+        actions[1].button("View survival predictions", key=f"overview-predictions-{bid}",
+                          on_click=lambda: st.session_state.update(patient_view_page="Predictions"))
 
-elif page == "Anatomy":
-    st.subheader("Anatomical region")
+elif page == "Imaging":
+    st.subheader("Imaging workspace")
     region = st.session_state.get("anatomical_region", "Lungs")
     if region not in REGIONS:
         region = "Lungs"
@@ -166,13 +186,12 @@ elif page == "Anatomy":
             st.info("No thoracic annotations are published for this selection.")
         st.caption("This is a data-availability statement, not evidence of tumor absence.")
     else:
-        st.subheader("Patient-specific thoracic imaging")
-        st.caption(f"{len(patient.studies)} verified local annotation sets of {patient.annotation_count} published sets.")
+        st.caption(f"{len(patient.studies)} verified local thoracic annotation sets of {patient.annotation_count} published sets.")
         idx = st.selectbox("Imaging study", range(len(patient.studies)), format_func=lambda i:
             f"{patient.studies[i].get('study_date', 'Unknown date')} · {patient.studies[i].get('series_description', 'Annotation')}",
             key=f"study-{bid}")
         study = patient.studies[idx]
-        st.warning("Separate imaging context: the imaging date has not been aligned to clinical follow-up.")
+        st.caption("Separate imaging context · acquisition date not aligned to clinical follow-up.")
         roles = available_roles(study)
         scope = f"{bid}-{idx}"
         scan_root = ASSETS / "data/dicom_source_scans"
@@ -182,7 +201,7 @@ elif page == "Anatomy":
             render_linked_viewer(study, patient.studies, scan_root, scope)
         else:
             try:
-                components.html(viewer_html(study, theme=st.get_option("theme.base")), height=670, scrolling=True)
+                components.html(viewer_html(study, theme=st.get_option("theme.base")), height=660, scrolling=True)
             except Exception as exc:
                 st.error(f"Could not render verified surface: {exc}")
             fusion_pairs = find_fusion_pairs(study, patient.studies, scan_root)
@@ -196,24 +215,24 @@ elif page == "Anatomy":
             else:
                 render_scan_viewer(study, scan_root, scope)
 
-        st.subheader("Annotation inspection")
-        if roles:
-            role = st.selectbox("Inspect annotation", roles, format_func=ROLES.get,
-                                key=f"inspect-role-{scope}")
-            try:
-                info = inspect_role(study, role)
-                with st.container(border=True):
-                    c1, c2 = st.columns(2)
-                    c1.metric("Mesh vertices", f"{info['vertices']:,}")
-                    c2.metric("Mesh triangles", f"{info['triangles']:,}")
-                    if info["segments"]:
-                        st.dataframe(info["segments"], use_container_width=True, hide_index=True)
-                    else:
-                        st.info("No per-segment preparation metadata was published.")
-                    st.caption("The surface combines source segments assigned to this role. Counts describe "
-                               "the prepared mesh and original segment masks, not individual lesions or clinical volumes.")
-            except Exception as exc:
-                st.error(f"Annotation metadata unavailable: {exc}")
+        with st.expander("Annotation inspection and mesh details"):
+            if roles:
+                role = st.selectbox("Inspect annotation", roles, format_func=ROLES.get,
+                                    key=f"inspect-role-{scope}")
+                try:
+                    info = inspect_role(study, role)
+                    with st.container(border=True):
+                        c1, c2 = st.columns(2)
+                        c1.metric("Mesh vertices", f"{info['vertices']:,}")
+                        c2.metric("Mesh triangles", f"{info['triangles']:,}")
+                        if info["segments"]:
+                            st.dataframe(info["segments"], use_container_width=True, hide_index=True)
+                        else:
+                            st.info("No per-segment preparation metadata was published.")
+                        st.caption("The surface combines source segments assigned to this role. Counts describe "
+                                   "the prepared mesh and original segment masks, not individual lesions or clinical volumes.")
+                except Exception as exc:
+                    st.error(f"Annotation metadata unavailable: {exc}")
         with st.expander("Imaging source and interpretation"):
             st.markdown(study_description(study), unsafe_allow_html=True)
 

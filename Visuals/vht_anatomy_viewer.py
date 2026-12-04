@@ -140,6 +140,11 @@ def viewer_html(study, theme=None):
     """Self-contained Plotly viewer with Streamlit-style browser-local controls."""
     roles = available_roles(study)
     fig = enhanced_figure(study)
+    fig.update_layout(height=620, showlegend=True,
+                      legend=dict(orientation="h", x=0, y=0,
+                                  font=dict(color="#193044", size=13), bgcolor="#f6f9fc"),
+                      margin=dict(l=5,r=5,t=10,b=35))
+    fig.update_layout(scene=dict(domain=dict(x=[0,1], y=[.08,1])))
     geometry = _geometry_payload(fig, roles, study)
     if geometry is not None:
         metrics = geometry["metrics"]
@@ -152,26 +157,22 @@ def viewer_html(study, theme=None):
         )
     else:
         geometry_control = '<p>Geometric smoothing unavailable for this study.</p>'
-    role_options = "".join(
-        f'<label class="option"><input type="checkbox" data-trace="{i}" checked>'
-        f'<span class="surface-swatch" style="background:{SURFACE_COLORS[role]}"></span>'
-        f'{ROLES[role]}</label>' for i, role in enumerate(roles)
+    camera_options = "".join(
+        f'<button type="button" class="camera-option" data-camera="{name}" role="option" '
+        f'aria-selected="{str(name=="Oblique").lower()}">{name}</button>' for name in CAMERAS
     )
-    camera_options = "".join(f'<option>{name}</option>' for name in CAMERAS)
     opacity_control = (
-        '<label for="opacity">Lung opacity</label><div class="opacity-slider" id="opacity-slider" style="--position:18%">'
-        '<div class="range-value" id="opacity-value">0.18</div>'
-        '<input id="opacity" type="range" min="0" max="1" step="0.02" value="0.18"></div>'
+        '<label for="opacity">3D lung opacity <span id="opacity-value">0.18</span></label>'
+        '<input id="opacity" type="range" min="0" max="1" step="0.02" value="0.18" style="--position:18%">'
         if "lung" in roles else
-        '<label for="opacity">Lung opacity</label><input id="opacity" type="range" disabled>'
+        '<label for="opacity">3D lung opacity (unavailable)</label><input id="opacity" type="range" disabled>'
     )
     script = """
     const graph = document.getElementById('{plot_id}');
     const cameras = CAMERAS_JSON;
-    const roleNames = ROLES_JSON;
-    const camera = document.getElementById('camera');
+    let camera = 'Oblique';
+    const cameraMenu = document.getElementById('camera-menu');
     const opacity = document.getElementById('opacity');
-    const chips = document.getElementById('chips');
     const geometry = GEOMETRY_JSON;
     const geometryToggle = document.getElementById('smooth-geometry');
     if (geometry && geometryToggle) {
@@ -202,42 +203,21 @@ def viewer_html(study, theme=None):
           : 'Original segmentation surface displayed.';
       });
     }
-    const inputs = [...document.querySelectorAll('[data-trace]')];
-    function renderChips() {
-      chips.replaceChildren();
-      inputs.filter(input => input.checked).forEach(input => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'chip';
-        chip.textContent = roleNames[Number(input.dataset.trace)] + ' ×';
-        chip.setAttribute('aria-label', 'Hide ' + roleNames[Number(input.dataset.trace)]);
-        chip.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          input.checked = false;
-          input.dispatchEvent(new Event('change'));
-        });
-        chips.appendChild(chip);
-      });
-      if (!chips.children.length) {
-        const empty = document.createElement('span');
-        empty.textContent = 'Choose surfaces';
-        empty.className = 'muted';
-        chips.appendChild(empty);
-      }
-    }
-    inputs.forEach(input => {
-      input.addEventListener('change', () => {
-        Plotly.restyle(graph, {visible: input.checked}, [Number(input.dataset.trace)]);
-        renderChips();
+    const options = [...document.querySelectorAll('[data-camera]')];
+    options.forEach(option => {
+      option.addEventListener('click', () => {
+        camera = option.dataset.camera;
+        document.getElementById('camera-value').textContent = camera;
+        options.forEach(item => item.setAttribute('aria-selected', String(item === option)));
+        cameraMenu.open = false;
+        Plotly.relayout(graph, {'scene.camera': cameras[camera]});
       });
     });
-    renderChips();
-    camera.addEventListener('change', () => {
-      Plotly.relayout(graph, {'scene.camera': cameras[camera.value]});
+    document.addEventListener('click', event => {
+      if (!cameraMenu.contains(event.target)) cameraMenu.open = false;
     });
     document.getElementById('reset').addEventListener('click', () => {
-      Plotly.relayout(graph, {'scene.camera': cameras[camera.value]});
+      Plotly.relayout(graph, {'scene.camera': cameras[camera]});
     });
     document.getElementById('axes').addEventListener('change', event => {
       const visible = event.target.checked;
@@ -253,74 +233,71 @@ def viewer_html(study, theme=None):
     if (opacity && !opacity.disabled) {
       opacity.addEventListener('input', () => {
         document.getElementById('opacity-value').textContent = Number(opacity.value).toFixed(2);
-        document.getElementById('opacity-slider').style.setProperty('--position', (Number(opacity.value) * 100) + '%');
+        opacity.style.setProperty('--position', (Number(opacity.value) * 100) + '%');
       });
       opacity.addEventListener('change', () => {
         Plotly.restyle(graph, {opacity: Number(opacity.value)}, [LUNG_INDEX]);
       });
     }
     """.replace("CAMERAS_JSON", json.dumps({name: _camera(name) for name in CAMERAS})).replace(
-        "ROLES_JSON", json.dumps([ROLES[role] for role in roles])).replace(
         "LUNG_INDEX", str(roles.index("lung") if "lung" in roles else -1)).replace(
         "GEOMETRY_JSON", json.dumps(geometry))
     plot = fig.to_html(full_html=False, include_plotlyjs=True, div_id="anatomy-plot",
                        config={"scrollZoom": True, "displaylogo": False, "responsive": True},
                        post_script=script, default_width="100%")
     theme = theme if theme in ("light", "dark") else "auto"
-    # Controls are parsed BEFORE the Plotly post_script can execute, despite
-    # being placed to the right of the plot with CSS grid.
+    # The controls precede Plotly's script in the HTML, but are positioned beside the plot.
     return f"""<!doctype html><html lang="en" data-theme="{theme}"><meta charset="utf-8">
     <style>
-      :root {{color-scheme:light;--fg:#31333f;--field:#f0f2f6;--border:#d6d6d8;--muted:#666;--chip-bg:#ffe6e6;--chip-fg:#a72e36;--accent:#ff4b4b;--panel:#fff}}
-      @media(prefers-color-scheme:dark) {{:root:not([data-theme="light"]) {{color-scheme:dark;--fg:#fafafa;--field:#262730;--border:#464854;--muted:#a3a8b8;--chip-bg:#682d39;--chip-fg:#fff;--panel:#16181c}}}}
-      :root[data-theme="dark"] {{color-scheme:dark;--fg:#fafafa;--field:#262730;--border:#464854;--muted:#a3a8b8;--chip-bg:#682d39;--chip-fg:#fff;--panel:#16181c}}
+      :root {{color-scheme:light;--fg:#31333f;--field:#f0f2f6;--border:#d6d6d8;--muted:#666;--accent:#cf4555;--track:#c8c9ce;--panel:#fff}}
+      @media(prefers-color-scheme:dark) {{:root:not([data-theme="light"]) {{color-scheme:dark;--fg:#e5e7eb;--field:#292724;--border:#45413c;--muted:#9a9997;--track:#454545;--panel:#171614}}}}
+      :root[data-theme="dark"] {{color-scheme:dark;--fg:#e5e7eb;--field:#292724;--border:#45413c;--muted:#9a9997;--track:#454545;--panel:#171614}}
       * {{box-sizing:border-box}}
-      body {{margin:0;background:transparent;color:var(--fg);font:14px system-ui,sans-serif}}
-      .layout {{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(220px,1fr);gap:24px;align-items:start}}
-      .plot {{grid-column:1;grid-row:1;min-width:0;overflow:hidden;border-radius:5px}}
-      aside {{grid-column:2;grid-row:1;min-width:0;padding:0 2px}}
-      h3 {{font-size:16px;margin:0 0 20px;font-weight:600}}
-      label {{display:block;margin:16px 0 8px;font-weight:400}}
+      html,body {{margin:0;background:transparent;color:var(--fg);font:14px system-ui,sans-serif}}
+      .layout {{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(240px,1fr);gap:20px;align-items:start}}
+      .plot {{grid-column:1;grid-row:1;min-width:0;overflow:hidden;border-radius:6px}}
+      .controls {{grid-column:2;grid-row:1;padding:4px 2px;display:flex;flex-direction:column;gap:12px;min-width:0}}
+      .control-column {{min-width:0}}
+      label {{display:block;margin:8px 0}}
       input {{accent-color:var(--accent)}}
-      select,.reset,summary {{width:100%;border:1px solid var(--border);border-radius:7px;min-height:40px;padding:8px 10px;background:var(--field);color:var(--fg);font:inherit}}
-      select {{margin-bottom:12px}}
-      summary {{cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:space-between;list-style:none}}
-      summary::-webkit-details-marker {{display:none}}
-      .chips {{display:flex;gap:5px;flex-wrap:wrap;min-width:0;align-items:center}}
-      .chip {{border:0;border-radius:5px;padding:5px 7px;background:var(--chip-bg);color:var(--chip-fg);font:inherit;cursor:pointer;text-align:left}}
+      input[type=range] {{--position:18%;appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:18px 0 12px;border-radius:2px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--position),var(--track) var(--position),var(--track) 100%);cursor:pointer}}
+      input[type=range]::-webkit-slider-thumb {{appearance:none;-webkit-appearance:none;width:14px;height:14px;border:0;border-radius:50%;background:var(--accent);cursor:grab}}
+      input[type=range]::-moz-range-thumb {{width:14px;height:14px;border:0;border-radius:50%;background:var(--accent);cursor:grab}}
+      #opacity-value {{color:var(--accent)}}
+      .axis {{display:flex;gap:8px;align-items:center;margin:8px 0}}
+      .axis input {{margin:0}}
       details {{position:relative}}
-      .menu {{padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-top:4px}}
-      .option,.axis {{display:flex;gap:8px;align-items:center;margin:8px 0}}
-      .option {{padding:5px;cursor:pointer}}
-      .surface-swatch {{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}}
-      .opacity-slider {{position:relative;padding:18px 0 6px;margin:0 6px 20px;--track:#c8c9ce}}
-      :root[data-theme="dark"] .opacity-slider {{--track:#454545}}
-      @media(prefers-color-scheme:dark) {{:root:not([data-theme="light"]) .opacity-slider {{--track:#454545}}}}
-      .range-value {{position:absolute;top:-2px;left:clamp(10px,var(--position),calc(100% - 10px));transform:translateX(-50%);color:var(--accent);font-size:13px;line-height:17px;white-space:nowrap;pointer-events:none}}
-      .opacity-slider input[type=range] {{appearance:none;-webkit-appearance:none;display:block;width:100%;height:4px;border:none;border-radius:0;margin:8px 0;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--position),var(--track) var(--position),var(--track) 100%);cursor:pointer}}
-      .opacity-slider input[type=range]::-webkit-slider-thumb {{appearance:none;-webkit-appearance:none;width:12px;height:12px;border:0;border-radius:50%;background:var(--accent);cursor:grab}}
-      .opacity-slider input[type=range]::-moz-range-thumb {{width:12px;height:12px;border:0;border-radius:50%;background:var(--accent);cursor:grab}}
-      .opacity-slider input[type=range]:focus-visible {{outline:2px solid var(--accent);outline-offset:6px}}
-      .reset {{width:auto;background:transparent;cursor:pointer;margin-top:14px}}
+      summary {{cursor:pointer;list-style:none}}
+      summary::-webkit-details-marker {{display:none}}
+      #camera-menu summary,.reset {{border:1px solid var(--border);border-radius:7px;min-height:40px;padding:8px 10px;background:var(--field);color:var(--fg);font:inherit}}
+      #camera-menu summary {{display:flex;align-items:center;justify-content:space-between}}
+      .menu {{padding:4px;background:var(--panel);border:1px solid var(--border);border-radius:7px;margin-top:4px}}
+      .camera-option {{display:block;width:100%;border:0;background:transparent;color:var(--fg);text-align:left;padding:9px 10px;border-radius:4px;cursor:pointer;font:inherit}}
+      .camera-option:hover,.camera-option[aria-selected="true"] {{background:var(--field)}}
+      .reset {{background:transparent;cursor:pointer;margin-top:10px}}
       .reset:hover {{border-color:var(--accent);color:var(--accent)}}
-      .muted,p {{color:var(--muted);font-size:12px;line-height:1.5}}
-      @media(max-width:760px) {{.layout {{grid-template-columns:1fr}} aside {{grid-row:1;grid-column:1}} .plot {{grid-row:2;grid-column:1}}}}
+      .advanced {{margin:8px 0}}
+      .advanced>summary {{color:var(--muted);font-size:13px}}
+      .muted,p {{color:var(--muted);font-size:12px;line-height:1.5;margin:6px 0}}
+      @media(max-width:700px) {{.layout {{grid-template-columns:1fr;gap:12px}} .plot {{grid-column:1;grid-row:1}} .controls {{grid-column:1;grid-row:2}}}}
     </style>
     <div class="layout">
-      <aside aria-label="Display controls">
-        <h3>Display controls</h3>
-        <label>Visible surfaces</label>
-        <details><summary><span class="chips" id="chips"></span><span aria-hidden="true">⌄</span></summary>
-          <div class="menu">{role_options}</div>
-        </details>
-        {opacity_control}
-        <label for="camera">Camera orientation</label>
-        <select id="camera">{camera_options}</select>
-        <label class="axis"><input type="checkbox" id="axes" checked>Show anatomical axes (mm)</label>
-        <label class="axis"><input type="checkbox" id="smooth-shading" checked>Smooth shading</label>
-        {geometry_control}
-        <button type="button" class="reset" id="reset">Reset camera</button>
-        <p>Drag to rotate, scroll to zoom. All surfaces retain their original relative geometry. Smooth shading changes lighting only.</p>
+      <aside class="controls" aria-label="3D display controls">
+        <strong>3D display controls</strong>
+        <div class="control-column">
+          {opacity_control}
+          <label class="axis"><input type="checkbox" id="axes" checked>Show anatomical axes (mm)</label>
+          <label class="axis"><input type="checkbox" id="smooth-shading" checked>Smooth shading</label>
+          <details class="advanced"><summary>▸ Optional geometry smoothing</summary>{geometry_control}</details>
+        </div>
+        <div class="control-column">
+          <label>Camera orientation</label>
+          <details id="camera-menu"><summary><span id="camera-value">Oblique</span><span aria-hidden="true">⌄</span></summary>
+            <div class="menu" role="listbox" aria-label="Camera orientation">{camera_options}</div>
+          </details>
+          <button type="button" class="reset" id="reset">Reset camera</button>
+          <p>Click the surface names below the model to toggle visibility. Drag to rotate; scroll to zoom.</p>
+        </div>
       </aside>
       <div class="plot">{plot}</div>
     </div></html>"""
