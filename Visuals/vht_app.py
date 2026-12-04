@@ -13,14 +13,23 @@ from vht_body import body_figure, REGIONS
 from vht_timeline import timeline_figure, COLORS
 from vht_scan_viewer import render_scan_viewer
 from vht_fusion_viewer import find_fusion_pairs, render_fusion_viewer
-from vht_linked_viewer import render_linked_viewer
+from vht_linked_viewer import render_linked_viewer, render_imaging_inventory
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
 
 st.set_page_config(page_title="Virtual Human Twin | Research Prototype", layout="wide")
-st.title("Virtual Human Twin")
-st.caption("Research prototype · patient-specific clinical, imaging and model information · research use only")
+st.markdown("""
+<style>
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.75rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    padding-top: 0 !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 @st.cache_data(show_spinner=False)
 def publication_index(root, assets):
@@ -32,7 +41,16 @@ def patient_view(root, assets, patient_id, publication_id):
 
 source = IsolatedLakehouseDataSource(ROOT, ASSETS)
 with st.sidebar:
-    st.header("Patient browser")
+    st.markdown("""
+<div style="margin:0;padding:0">
+  <h1 style="font-size:1.35rem;line-height:1.2;margin:0 0 .4rem;padding:0">Virtual Human Twin</h1>
+  <div style="font-size:.875rem;line-height:1.4;opacity:.72">
+    Research prototype · patient-specific clinical, imaging and model information · research use only
+  </div>
+  <div style="border-top:1px solid rgba(128,128,128,.35);margin:.65rem 0"></div>
+  <h2 style="font-size:1.12rem;line-height:1.25;margin:0;padding:0">Patient browser</h2>
+</div>
+""", unsafe_allow_html=True)
     if st.button("Refresh publications"):
         publication_index.clear()
         patient_view.clear()
@@ -195,6 +213,7 @@ elif page == "Imaging":
         roles = available_roles(study)
         scope = f"{bid}-{idx}"
         scan_root = ASSETS / "data/dicom_source_scans"
+        render_imaging_inventory(study, patient.studies, scan_root)
         layout = st.radio("Imaging workspace", ["Independent viewers", "Linked 2D / 3D"],
                           horizontal=True, key=f"workspace-{scope}")
         if layout == "Linked 2D / 3D":

@@ -11,7 +11,7 @@ import matplotlib as mpl
 from scipy.ndimage import binary_erosion, binary_dilation, label as component_label, find_objects
 from PIL import Image, ImageDraw
 
-from vht_anatomy_viewer import enhanced_figure
+from vht_anatomy_viewer import enhanced_figure, CAMERAS, _camera
 from vht_scan_viewer import index_source_scans, load_scan_study, read_scan_slice
 from vht_fusion_viewer import find_fusion_pairs, load_fusion_pair, load_fused_slice, series_metadata, validate_grid, load_candidate
 
@@ -116,52 +116,87 @@ def linked_scene_html(study, channel, multi=False):
     const slider = document.getElementById('lung-opacity');
     const value = document.getElementById('lung-value');
     const status = document.getElementById('sync-status');
-    if (lungIndex < 0) slider.disabled = true;
-    slider.addEventListener('input', () => {
+    if (slider && lungIndex < 0) slider.disabled = true;
+    if (slider) slider.addEventListener('input', () => {
         value.textContent = Number(slider.value).toFixed(2);
         slider.style.setProperty(
             '--position',
             (Number(slider.value) * 100) + '%'
         );
     });
-    slider.addEventListener('change', () => {
+    if (slider) slider.addEventListener('change', () => {
       if (lungIndex >= 0) Plotly.restyle(graph, {opacity:Number(slider.value)}, [lungIndex]);
     });
     let last = null;
+    const anatomyTraces = Array.from({length:planeIndex}, (_, i) => i);
+    let anatomy = {};
+    function syncAnatomy(settings) {
+      if (!settings) return;
+      if (lungIndex >= 0 && settings.opacity !== anatomy.opacity)
+        Plotly.restyle(graph,{opacity:settings.opacity},[lungIndex]);
+      if (settings.axes !== anatomy.axes)
+        Plotly.relayout(graph,{'scene.xaxis.visible':settings.axes,
+                              'scene.yaxis.visible':settings.axes,
+                              'scene.zaxis.visible':settings.axes});
+      if (settings.smooth !== anatomy.smooth && anatomyTraces.length)
+        Plotly.restyle(graph,{flatshading:!settings.smooth},anatomyTraces);
+      if (settings.camera && (settings.camera_name !== anatomy.camera_name ||
+                              settings.reset !== anatomy.reset))
+        Plotly.relayout(graph,{'scene.camera':settings.camera});
+      anatomy = settings;
+    }
+    const visibility = Object.fromEntries(planeNames.map(name => [name, true]));
     function getPatch(message, name) {
       return message && (message.patches ? message.patches[name] : message.patch);
     }
-    function syncPlanes(previous) {
+    function syncPlanes(previous, previousVisibility) {
       const changed = [], xs = [], ys = [], zs = [], visible = [];
+      const visibilityOnly = [], visibleOnly = [];
       planeNames.forEach((name, i) => {
         const p = getPatch(last, name);
-        if (previous && JSON.stringify(getPatch(previous,name)) === JSON.stringify(p)) return;
+        const shown = Boolean(p && visibility[name]);
+        if (previous && JSON.stringify(getPatch(previous,name)) === JSON.stringify(p)) {
+          if (previousVisibility[name] !== visibility[name]) {
+            visibilityOnly.push(planeIndex+i);
+            visibleOnly.push(shown);
+          }
+          return;
+        }
         changed.push(planeIndex+i);
         const points = p || [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
         xs.push(points.map(v=>v[0]));
         ys.push(points.map(v=>v[1]));
         zs.push(points.map(v=>v[2]));
-        visible.push(Boolean(p && document.getElementById('show-plane-'+name).checked));
+        visible.push(shown);
       });
       if (changed.length) Plotly.restyle(graph,{x:xs,y:ys,z:zs,visible:visible},changed);
+      if (visibilityOnly.length) Plotly.restyle(graph,{visible:visibleOnly},visibilityOnly);
     }
     planeNames.forEach((name,i) => {
       const toggle = document.getElementById('show-plane-'+name);
-      toggle.addEventListener('change', () => {
-        // Geometry is already stored, so changing visibility needs only one trace update.
-        Plotly.restyle(graph,{visible:Boolean(toggle.checked && getPatch(last,name))},[planeIndex+i]);
+      if (toggle) toggle.addEventListener('change', () => {
+        visibility[name] = toggle.checked;
+        Plotly.restyle(graph,{visible:Boolean(visibility[name] && getPatch(last,name))},[planeIndex+i]);
       });
     });
     channel.onmessage = event => {
       const m = event.data;
-      if (!m || m.type !== 'plane') return;
+      if (!m) return;
+      if (m.type !== 'plane') return;
       if (last && last.id === m.id) {
-        channel.postMessage({type:'ack',id:m.id});
+        channel.postMessage({type:'ack',id:m.id,visibility:visibility});
         return;
       }
       const previous = last;
+      const previousVisibility = {...visibility};
+      if (m.plane_visibility) {
+        planeNames.forEach(name => {
+          if (name in m.plane_visibility) visibility[name] = Boolean(m.plane_visibility[name]);
+        });
+      }
       last = m;
-      syncPlanes(previous);
+      syncPlanes(previous, previousVisibility);
+      syncAnatomy(m.anatomy);
       if ((!previous || JSON.stringify(previous.marker) !== JSON.stringify(m.marker)) && m.marker) {
         const coords = [0,1,2].map(axis => m.marker.map(p => p === null ? null : p[axis]));
         Plotly.restyle(graph,{x:[coords[0],coords[0]],y:[coords[1],coords[1]],
@@ -169,14 +204,16 @@ def linked_scene_html(study, channel, multi=False):
       } else if (previous && previous.marker && !m.marker) {
         Plotly.restyle(graph,{visible:false},[markerIndex,markerIndex+1]);
       }
-      status.textContent = m.patches ? 'Three slice positions synchronized' : (m.patch ? m.orientation + ' slice ' + m.slice : 'Selected slice outside model extent');
-      channel.postMessage({type:'ack',id:m.id});
+      if (status) status.textContent = m.patch ? m.orientation + ' slice ' + m.slice : 'Selected slice outside model extent';
+      channel.postMessage({type:'ack',id:m.id,visibility:visibility});
     };
     channel.postMessage({type:'request'});
     window.addEventListener('pagehide',()=>channel.close());
     """.replace("LUNG_INDEX",str(lung_index)).replace("PLANE_INDEX",str(plane_index)).replace("PLANE_NAMES",json.dumps(plane_names)).replace("MARKER_INDEX",str(marker_index)).replace("CHANNEL_NAME",json.dumps(channel))
     plot = fig.to_html(full_html=False,include_plotlyjs=True,div_id="linked-plot",post_script=script,
                        config={"scrollZoom":True,"displaylogo":False,"responsive":True})
+    if multi:
+        return plot
     return """<!doctype html><meta charset="utf-8"><style>
     body{margin:0;color:#e5e7eb;font:14px system-ui;background:transparent}
     .linked-layout{display:flex;flex-direction:column}
@@ -220,16 +257,19 @@ input[type=range]::-webkit-slider-thumb {
     #sync-status{font-size:12px;color:#cbd5e1}
     </style><div class="linked-layout"><div class="controls"><label>3D lung opacity <span id="lung-value">0.18</span></label>
     <input id="lung-opacity" type="range" min="0" max="1" step=".02" value=".18" style="--position:18%">
-    """ + "".join(f'<label><input id="show-plane-{name}" type="checkbox" checked> Show {name.lower() if multi else ""} slice plane</label>' for name in plane_names) + """ 
-    <span id="sync-status">Waiting for linked slice...</span></div><div class="linked-plot">""" + plot + "</div></div>"
+    """ + ("" if multi else '<label><input id="show-plane-Selected" type="checkbox" checked> Show slice plane</label><span id="sync-status">Waiting for linked slice...</span>') + """</div><div class="linked-plot">""" + plot + "</div></div>"
 
 
-def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=None, patches=None):
+def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=None, patches=None, plane_visibility=None, anatomy=None):
     payload = {"type":"plane","patch":None if patch is None else patch.tolist(),
                "marker":marker,"lesion":lesion,"slice":int(index)+1,"orientation":orientation,"id":uuid.uuid4().hex}
     if patches is not None:
         payload["patches"] = {name: None if value is None else value.tolist()
                               for name,value in patches.items()}
+    if plane_visibility is not None:
+        payload["plane_visibility"] = plane_visibility
+    if anatomy is not None:
+        payload["anatomy"] = anatomy
     script = """
     <script>
     const channel = new BroadcastChannel(CHANNEL_NAME);
@@ -239,7 +279,8 @@ def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=N
     channel.onmessage = (event) => {
         if(event.data?.type==='request') send();
         if(event.data?.type==='ack' && event.data.id===message.id) {
-            clearInterval(timer); status.textContent='Slice position synchronized';
+            clearInterval(timer);
+            status.textContent=message.patches ? 'Three slice positions synchronized' : 'Slice position synchronized';
         }
     };
     const timer=setInterval(send,250); send();
@@ -247,7 +288,8 @@ def send_plane(channel, patch, index, orientation="Axial", marker=None, lesion=N
     window.addEventListener('pagehide',()=>{clearInterval(timer);channel.close();});
     </script>
     """.replace("CHANNEL_NAME",json.dumps(channel)).replace("PAYLOAD",json.dumps(payload))
-    components.html('<div id="status" style="font:12px/20px system-ui;color:#888">Synchronizing slice...</div>'+script,height=36)
+    components.html('<div id="status" style="font:12px/20px system-ui;color:#888;margin-top:4px">Synchronizing slice...</div>'+script,
+                    height=36)
 
 def render_rgb(pixels, masks, selected, modality, window, pet=None,
                pet_opacity=.6, threshold=.15, annotation_opacity=.4,
@@ -274,6 +316,85 @@ def render_rgb(pixels, masks, selected, modality, window, pet=None,
         if style in ("Outline","Both"):
             rgb[mask & ~binary_erosion(mask)] = color
     return np.clip(rgb,0,255).astype(np.uint8)
+
+
+@st.cache_data(show_spinner=False)
+def local_series_inventory(source_root, patient_id, study_uid):
+    """List locally indexed CT/PET series for this exact patient and study."""
+    rows = []
+    for uid, paths in index_source_scans(source_root).items():
+        if not paths:
+            continue
+        meta = series_metadata(paths[0])
+        if meta["patient"] != patient_id or meta["study"] != study_uid:
+            continue
+        header = pydicom.dcmread(paths[0], stop_before_pixels=True)
+        rows.append({"uid": uid, "Modality": "PET" if meta["modality"] == "PT" else meta["modality"],
+                     "Series": str(getattr(header, "SeriesDescription", "")) or "Unnamed series",
+                     "Local files": len(paths)})
+    return sorted(rows, key=lambda row: (row["Modality"], row["Series"], row["uid"]))
+
+
+def render_imaging_inventory(study, studies, source_root):
+    with st.expander("Imaging overview", expanded=True):
+        try:
+            rows = local_series_inventory(str(source_root), str(study["patient_id"]), str(study["study_uid"]))
+            pairs = find_fusion_pairs(study, studies, source_root)
+        except Exception as exc:
+            st.info(f"Imaging inventory unavailable: {exc}")
+            return
+        ct_col, pet_col, pair_col = st.columns(3)
+        ct_col.metric("Local CT series", sum(r["Modality"] == "CT" for r in rows))
+        pet_col.metric("Local PET series", sum(r["Modality"] == "PET" for r in rows))
+        pair_col.metric("Candidate fusion pairs", len(pairs))
+        referenced = {uid for item in studies
+                      if item["patient_id"] == study["patient_id"] and item["study_uid"] == study["study_uid"]
+                      for uid in item.get("referenced_series_uids", [])}
+        if rows:
+            st.dataframe([{"Modality": r["Modality"], "Series": r["Series"],
+                           "Series ID suffix": r["uid"][-12:], "Local files": r["Local files"],
+                           "Referenced by annotation": "Yes" if r["uid"] in referenced else "No"}
+                          for r in rows], hide_index=True, use_container_width=True)
+        if pairs:
+            st.dataframe([{"CT series": ct["uid"][-12:], "PET series": pet["uid"][-12:],
+                           "Mapping": "Experimental rigid registration" if ct.get("registration")
+                           else "Shared DICOM frame"} for ct, pet in pairs],
+                         hide_index=True, use_container_width=True)
+        else:
+            st.caption("No compatible fusion candidate identified for this annotation selection.")
+        st.caption("Local series inventory for the selected DICOM study. Candidate pairs still require "
+                   "geometry checks when loaded; a shared frame does not establish clinical alignment.")
+
+
+def render_lesion_overview(lesions, complete=True):
+    with st.expander("Lesion comparison · selected imaging source", expanded=True):
+        if not complete:
+            st.warning("The annotation catalog could not be fully prepared; counts and measurements may be incomplete.")
+        if not lesions:
+            st.caption("No lesion components available for comparison in this source.")
+            return
+        ct_count = sum(l["modality"] == "CT" and "nodule" in l["name"].lower() for l in lesions)
+        pet_count = sum(l["modality"] == "PT" and ("tumor" in l["name"].lower() or "tumour" in l["name"].lower()) for l in lesions)
+        a, b = st.columns(2)
+        a.metric("CT nodule components", ct_count)
+        b.metric("PET tumor components", pet_count)
+        names = [f"{l['name']} ({'PET' if l['modality']=='PT' else l['modality']}) · {l['number']}" for l in lesions]
+        rows = []
+        for lesion, name in zip(lesions, names):
+            row = {"Annotation": name, "Series ID suffix": str(lesion["header"].SeriesInstanceUID)[-12:]}
+            try:
+                m = lesion_measurements(lesion)
+                row.update({"Volume (cm³)": round(m["volume_cm3"], 3),
+                            "LR (mm)": round(m["lr_mm"], 2), "AP (mm)": round(m["ap_mm"], 2),
+                            "SI (mm)": round(m["si_mm"], 2), "Max axial area (mm²)": round(m["max_axial_area_mm2"], 2)})
+            except ValueError:
+                row.update({"Volume (cm³)": None, "LR (mm)": None, "AP (mm)": None,
+                            "SI (mm)": None, "Max axial area (mm²)": None})
+            rows.append(row)
+        st.dataframe(rows, hide_index=True, use_container_width=True)
+        st.caption("Native mask estimates. CT and PET components are listed independently: matching "
+                   "component numbers do not establish correspondence, and volumes should not be added. "
+                   "These extents are voxel bounds, not clinical tumor diameters.")
 
 
 def render_linked_viewer(study, studies, source_root, scope):
@@ -321,6 +442,7 @@ def render_linked_viewer(study, studies, source_root, scope):
         st.error(f"Cannot load linked imaging: {exc}")
         return
     lesions = []
+    catalog_complete = True
     try:
         if kind == "fusion":
             if data["annotation_sources"].get("Nodules") == "CT":
@@ -331,6 +453,7 @@ def render_linked_viewer(study, studies, source_root, scope):
         else:
             lesions = lesion_catalog(data, source_headers(tuple(data["paths"])))
     except Exception as exc:
+        catalog_complete = False
         st.caption(f"Lesion navigation unavailable: {exc}")
     if registration:
         st.warning("Experimentally registered fusion; qualitative assessment only.")
@@ -338,13 +461,14 @@ def render_linked_viewer(study, studies, source_root, scope):
     channel = "vht-linked-" + uuid.uuid4().hex
     layout = st.radio("Imaging layout", ["Single slice", "Four-panel MPR"],
                       horizontal=True, key=f"linked-layout-{key}")
+    render_lesion_overview(lesions, catalog_complete)
     if layout == "Four-panel MPR":
         # Place stable image placeholders outside the fragment so 3D is mounted once.
         controls = st.container()
         left, right = st.columns(2)
         with left:
             st.markdown("**3D anatomy**")
-            components.html(linked_scene_html(study, channel, multi=True), height=745, scrolling=True)
+            components.html(linked_scene_html(study, channel, multi=True), height=550, scrolling=True)
         with right:
             axial_slot = st.empty()
         lower_left, lower_right = st.columns(2)
@@ -881,7 +1005,7 @@ def cursor_pixel(header, xyz, width, height):
     return ((c+.5)*width/header.Columns-.5, (r+.5)*height/header.Rows-.5)
 
 
-def mpr_crosshair(rgb, header, xyz, orientation):
+def mpr_crosshair(rgb, header, xyz, orientation, plane_visibility):
     img = Image.fromarray(np.asarray(rgb,dtype=np.uint8))
     w,h = img.size
     x,y = cursor_pixel(header,xyz,w,h)
@@ -891,15 +1015,17 @@ def mpr_crosshair(rgb, header, xyz, orientation):
         "Sagittal": ("Coronal","Axial")
     }[orientation]
     draw = ImageDraw.Draw(img)
-    for line,color in [((x,0,x,h-1),MPR_COLORS[vertical]),((0,y,w-1,y),MPR_COLORS[horizontal])]:
+    for line, name in [((x,0,x,h-1),vertical),((0,y,w-1,y),horizontal)]:
+        if not plane_visibility.get(name, False):
+            continue
         draw.line(line,fill="#101820",width=4)
-        draw.line(line,fill=color,width=2)
+        draw.line(line,fill=MPR_COLORS[name],width=2)
     return img
 
 
 def mpr_render_slice(study,kind,data,indices,labels,modality,registration,transform,
                      ct,pet,headers,orientation,index,selected,window,show_pet,
-                     opacity,threshold,annotation_opacity,style,active,highlight,xyz,crosshairs):
+                     opacity,threshold,annotation_opacity,style,active,highlight,xyz,plane_visibility):
     if orientation != "Axial":
         header,pixels,pet_pixels,masks = reformat_plane(data,headers,indices,orientation,index,fusion=kind=="fusion")
     elif kind=="fusion":
@@ -930,8 +1056,8 @@ def mpr_render_slice(study,kind,data,indices,labels,modality,registration,transf
     if focus is not None:
         mask = np.asarray(Image.fromarray(focus.astype(np.uint8)).resize((width,height),Image.Resampling.NEAREST),dtype=bool)
         rgb = draw_lesion_highlight(rgb,mask)
-    if crosshairs:
-        rgb = mpr_crosshair(rgb,header,xyz,orientation)
+    if any(plane_visibility.values()):
+        rgb = mpr_crosshair(rgb,header,xyz,orientation,plane_visibility)
     patch = plane_patch(study,plane_geometry(header,study,registration,transform))
     return rgb,patch,width
 
@@ -961,7 +1087,37 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
     highlight = False
     lesion_name = None
     with st.expander("Linked MPR controls",expanded=True):
-        first,second,third = st.columns(3)
+        individual = st.checkbox("Show individual controls",value=False,key=f"{key}-individual")
+        anatomy_state_key = f"{key}-anatomy-settings"
+        anatomy = st.session_state.get(anatomy_state_key, {
+            "opacity": .18, "axes": True, "smooth": True,
+            "camera_name": "Current view", "camera": None, "reset": None,
+        }).copy()
+        def anatomy_opacity():
+            opacity_key = f"{key}-anatomy-opacity"
+            if opacity_key not in st.session_state:
+                st.session_state[opacity_key] = anatomy["opacity"]
+            return st.slider("3D lung opacity", 0., 1., step=.02,
+                             key=opacity_key,
+                             disabled=not bool(study.get("lung_mesh")))
+        shared_state_key = f"{key}-shared-settings"
+        shared = st.session_state.get(shared_state_key, {
+            "labels": list(labels), "style": "Outline", "anno": .4, "window": "Lung",
+            "pet": kind == "fusion", "opacity": .6 if kind == "fusion" else 0.,
+            "threshold": .15 if kind == "fusion" else 0., "crosshairs": True,
+        }).copy()
+        def annotation_label(name):
+            return (f"{'FDG-avid tumor' if name=='Tumor' else name} ({data['annotation_sources'][name]})"
+                    if kind=="fusion" else name)
+        if individual:
+            first, info_col = st.columns([1, 1])
+            info_slot = info_col.container()
+        else:
+            first, second, third = st.columns(3)
+            for field,value in shared.items():
+                widget_key = f"{key}-{field}"
+                if widget_key not in st.session_state:
+                    st.session_state[widget_key] = value
         with first:
             names = ["None"]+[f"{l['name']} ({'PET' if l['modality']=='PT' else l['modality']}) · {l['number']}" for l in lesions]
             choice = st.selectbox("Lesion",range(len(names)),format_func=lambda i:names[i],key=f"{key}-lesion")
@@ -981,37 +1137,66 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
                     else:
                         for k,v in zip(keys,target):
                             st.session_state[k]=v
-            crosshairs = st.checkbox("Show crosshairs",True,key=f"{key}-crosshairs")
-        with second:
-            def annotation_label(name):
-                return (f"{'FDG-avid tumor' if name=='Tumor' else name} ({data['annotation_sources'][name]})"
-                        if kind=="fusion" else name)
-            selected = st.multiselect("Annotations",labels,default=labels,format_func=annotation_label,key=f"{key}-labels")
-            style = st.selectbox("Annotation style",["Outline","Filled","Both"],key=f"{key}-style")
-            annotation_opacity = st.slider("Annotation opacity",0.,1.,.4,.05,key=f"{key}-anno")
-            window = st.selectbox("CT window",["Lung","Soft tissue","Bone"],key=f"{key}-window") if modality=="CT" else "Lung"
-        with third:
-            show_pet = st.checkbox("Show PET activity",True,key=f"{key}-pet") if kind=="fusion" else False
-            opacity = st.slider("PET opacity",0.,1.,.6,.05,key=f"{key}-opacity") if kind=="fusion" else 0.
-            threshold = st.slider("Minimum PET intensity",0.,1.,.15,.05,key=f"{key}-threshold") if kind=="fusion" else 0.
+            if not individual:
+                shared["crosshairs"] = st.checkbox("Show slice planes and crosshairs", key=f"{key}-crosshairs",
+                    help="Show the planes in 3D and their reference lines in all 2D views.")
+                info_slot = st.container()
+        if not individual:
+            with second:
+                shared["labels"] = st.multiselect("Annotations",labels,format_func=annotation_label,key=f"{key}-labels")
+                shared["style"] = st.selectbox("Annotation style",["Outline","Filled","Both"],key=f"{key}-style")
+                shared["anno"] = st.slider("Annotation opacity",0.,1.,step=.05,key=f"{key}-anno")
+                if modality=="CT":
+                    shared["window"] = st.selectbox("CT window",["Lung","Soft tissue","Bone"],key=f"{key}-window")
+            with third:
+                if kind=="fusion":
+                    shared["pet"] = st.checkbox("Show PET activity",key=f"{key}-pet")
+                    shared["opacity"] = st.slider("PET opacity",0.,1.,step=.05,key=f"{key}-opacity")
+                    shared["threshold"] = st.slider("Minimum PET intensity",0.,1.,step=.05,key=f"{key}-threshold")
+                anatomy["opacity"] = anatomy_opacity()
+        st.session_state[shared_state_key] = shared
+        selected,window,show_pet,opacity,threshold,annotation_opacity,style,show_planes = (
+            shared[k] for k in ("labels","window","pet","opacity","threshold","anno","style","crosshairs"))
         shared_settings = (selected,window,show_pet,opacity,threshold,annotation_opacity,style)
         settings_by_view = {name:shared_settings for name in MPR_COLORS}
-        individual = st.checkbox("Show individual controls",value=False,key=f"{key}-individual")
+        plane_visibility = {name:show_planes for name in MPR_COLORS}
         if individual:
-            st.caption("Individual settings override the shared display settings while enabled. Slice positions remain linked.")
-            view_cols = st.columns(3)
+            st.caption("Each view has its own display settings. Slice positions remain linked.")
+            anatomy_col, *view_cols = st.columns(4)
+            with anatomy_col:
+                st.markdown('<span style="color:#a58bd4">●</span> <b>3D anatomy display</b>', unsafe_allow_html=True)
+                # Persist controls when the individual section is hidden.
+                axis_key, smooth_key, camera_key = (f"{key}-anatomy-{name}" for name in ("axes","smooth","camera"))
+                for widget_key, field in ((axis_key,"axes"), (smooth_key,"smooth"), (camera_key,"camera_name")):
+                    if widget_key not in st.session_state:
+                        st.session_state[widget_key] = anatomy[field]
+                anatomy["axes"] = st.checkbox("Show anatomical axes (mm)", key=axis_key)
+                anatomy["opacity"] = anatomy_opacity()
+                anatomy["smooth"] = st.checkbox("Smooth shading", key=smooth_key)
+                camera_name = st.selectbox("Camera orientation", ["Current view", *CAMERAS], key=camera_key)
+                anatomy["camera_name"] = camera_name
+                anatomy["camera"] = _camera(camera_name) if camera_name != "Current view" else None
+                if st.button("Reset camera", key=f"{key}-anatomy-reset"):
+                    target = camera_name if camera_name != "Current view" else "Oblique"
+                    anatomy["camera"] = _camera(target)
+                    anatomy["reset"] = uuid.uuid4().hex
+                st.caption("Click the surface names below the model to toggle visibility.")
             for name,col in zip(MPR_COLORS,view_cols):
                 vk = f"{key}-individual-{name}"
                 with col:
                     st.markdown(f'<span style="color:{MPR_COLORS[name]}">●</span> <b>{name} display</b>',unsafe_allow_html=True)
                     initial = {
                         "labels":list(selected), "style":style, "anno":annotation_opacity,
-                        "window":window,"pet":show_pet,"opacity":opacity,"threshold":threshold
+                        "window":window,"pet":show_pet,"opacity":opacity,"threshold":threshold,
+                        "plane":show_planes
                     }
+                    initial = st.session_state.get(f"{vk}-settings", initial)
                     for field,value in initial.items():
                         widget_key=f"{vk}-{field}"
                         if widget_key not in st.session_state:
                             st.session_state[widget_key]=value
+                    plane_visibility[name] = st.checkbox("Show slice plane and its reference lines",
+                                                         key=f"{vk}-plane")
                     v_selected = st.multiselect("Annotations",labels,format_func=annotation_label,key=f"{vk}-labels")
                     v_style = st.selectbox("Annotation style",["Outline","Filled","Both"],key=f"{vk}-style")
                     v_anno = st.slider("Annotation opacity",0.,1.,step=.05,key=f"{vk}-anno")
@@ -1020,6 +1205,12 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
                     v_opacity = st.slider("PET opacity",0.,1.,step=.05,key=f"{vk}-opacity") if kind=="fusion" else 0.
                     v_threshold = st.slider("Minimum PET intensity",0.,1.,step=.05,key=f"{vk}-threshold") if kind=="fusion" else 0.
                     settings_by_view[name]=(v_selected,v_window,v_pet,v_opacity,v_threshold,v_anno,v_style)
+                    st.session_state[f"{vk}-settings"] = {
+                        "labels": list(v_selected), "window": v_window, "pet": v_pet,
+                        "opacity": v_opacity, "threshold": v_threshold, "anno": v_anno,
+                        "style": v_style, "plane": plane_visibility[name],
+                    }
+        st.session_state[anatomy_state_key] = anatomy
         cols = st.columns(3)
         selected_indices=[]
         for i,(name,col,opt,k) in enumerate(zip(MPR_COLORS,cols,options,keys)):
@@ -1030,7 +1221,22 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
             render_lesion_measurements(active)
     iz,iy,ix = selected_indices
     xyz=np.array([x[ix],y[iy],z[iz]])
-    st.caption(f"Shared cursor (patient LPS mm): {xyz[0]:.1f}, {xyz[1]:.1f}, {xyz[2]:.1f}")
+    # Render one stable text element before the potentially expensive image updates.
+    with info_slot:
+        pet_scale = ""
+        if any(settings[2] for settings in settings_by_view.values()):
+            stops = ", ".join(mpl.colors.to_hex(mpl.colormaps["hot"](v)) for v in np.linspace(0,1,16))
+            pet_scale = (
+                f'<div style="height:7px;border-radius:4px;background:linear-gradient(to right,{stops});margin:.4rem 0 .15rem"></div>'
+                '<div>0.0 — Relative PET intensity — 1.0</div>'
+            )
+        st.markdown(
+            '<div style="font-size:.8rem;line-height:1.45;opacity:.76">'
+            f'<div>Shared cursor (LPS mm): {xyz[0]:.1f}, {xyz[1]:.1f}, {xyz[2]:.1f}</div>'
+            + pet_scale +
+            '<div style="margin-top:.3rem">Research visualization; no clinical registration validation.</div></div>',
+            unsafe_allow_html=True)
+        sync_slot = st.container()
     patches={}
     for orientation,index,slot in zip(MPR_COLORS,selected_indices,slots):
         with slot.container():
@@ -1038,15 +1244,12 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
             try:
                 image,patch,width = mpr_render_slice(study,kind,data,indices,labels,modality,
                     registration,transform,ct,pet,headers,orientation,index,*settings_by_view[orientation],
-                    active,highlight,xyz,crosshairs)
+                    active,highlight,xyz,plane_visibility)
                 patches[orientation]=patch
                 st.image(image,caption=f"{orientation} slice {index+1}",width=width)
             except Exception as exc:
                 patches[orientation]=None
                 st.error(f"{orientation} unavailable: {exc}")
-    send_plane(channel,None,iz,marker=marker,lesion=lesion_name,patches=patches)
-    if any(settings[2] for settings in settings_by_view.values()):
-        gradient=np.tile(np.linspace(0,1,256),(12,1))
-        st.image((mpl.colormaps["hot"](gradient)[...,:3]*255).astype(np.uint8),width=256)
-        st.caption("0.0 — Relative PET intensity — 1.0")
-    st.caption("Research visualization; no clinical registration validation.")
+    with sync_slot:
+        send_plane(channel,None,iz,marker=marker,lesion=lesion_name,patches=patches,
+                   plane_visibility=plane_visibility,anatomy=anatomy)
