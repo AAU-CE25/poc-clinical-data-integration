@@ -461,7 +461,8 @@ def render_rgb(pixels, masks, selected, modality, window, pet=None,
         if style in ("Filled","Both"):
             rgb[mask] = rgb[mask]*(1-annotation_opacity)+color*annotation_opacity
         if style in ("Outline","Both"):
-            rgb[mask & ~binary_erosion(mask)] = color
+            boundary = mask & ~binary_erosion(mask)
+            rgb[boundary] = rgb[boundary]*(1-annotation_opacity)+color*annotation_opacity
     return np.clip(rgb,0,255).astype(np.uint8)
 
 

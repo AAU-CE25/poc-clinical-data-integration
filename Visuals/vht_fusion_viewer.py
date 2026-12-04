@@ -593,7 +593,10 @@ def render_fusion_viewer(ct_candidate, pet_candidate, scope):
                 iterations=2
             )
 
-            rgb[boundary] = color
+            rgb[boundary] = (
+                rgb[boundary] * (1 - annotation_opacity)
+                + color * annotation_opacity
+            )
 
     with image_area:
         st.image(

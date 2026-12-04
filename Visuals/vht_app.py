@@ -13,9 +13,10 @@ from vht_imaging import study_description, read_surface
 from vht_anatomy_viewer import ROLES, available_roles, viewer_html, inspect_role
 from vht_body import body_figure, REGIONS
 from vht_timeline import timeline_figure, COLORS
-from vht_scan_viewer import render_scan_viewer
+from vht_scan_viewer import render_scan_viewer, index_source_scans, load_scan_study
 from vht_fusion_viewer import find_fusion_pairs, render_fusion_viewer
-from vht_linked_viewer import render_linked_viewer, render_imaging_inventory, mpr_panel_header
+from vht_linked_viewer import (render_linked_viewer, render_imaging_inventory, mpr_panel_header,
+                               source_headers, lesion_catalog, sample_component)
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -336,6 +337,327 @@ def render_treatment_response_demo(bid):
                       for i,d in enumerate(days)], hide_index=True, width="stretch")
         st.caption("Source: fixed synthetic examples for visualization research. Patient binding: none. "
                    "Model execution: none. Clinical validation: none.")
+
+
+def illustrative_spatial_values(x, y, z, pattern):
+    """Dimensionless mathematical patterns for visualization research only."""
+    if pattern == "Localized":
+        return np.exp(-2.2*((x-.35)**2 + (y+.15)**2 + (z-.25)**2))
+    if pattern == "Distributed":
+        a = np.exp(-1.6*((x+.45)**2 + (y-.1)**2 + (z+.2)**2))
+        b = np.exp(-1.6*((x-.45)**2 + (y+.1)**2 + (z-.45)**2))
+        return .5*a + .5*b
+    raise ValueError("Unknown illustrative pattern")
+
+
+@st.cache_resource(show_spinner=False, max_entries=4)
+def patient_spatial_geometry(study, source_root, role="Tumor"):
+    """Reuse the verified segmentation and its own referenced source grid."""
+    mesh_field = "tumour_mesh" if role == "Tumor" else "nodule_mesh"
+    vertices, faces = read_surface(study[mesh_field])
+    index = index_source_scans(str(source_root))
+    errors = []
+    for uid in study.get("referenced_series_uids", []):
+        paths = index.get(uid)
+        if not paths:
+            continue
+        try:
+            source = load_scan_study(study["source_seg"], tuple(paths),
+                                     str(study["patient_id"]),str(study["study_uid"]),uid)
+            components = lesion_catalog(source, source_headers(tuple(source["paths"])), role)
+            if not components:
+                continue
+            if any(str(c["header"].FrameOfReferenceUID) != str(study["frame_of_reference_uid"])
+                   for c in components):
+                raise ValueError("Source frame and verified mesh frame differ.")
+            lo,hi = vertices.min(axis=0),vertices.max(axis=0)
+            center = (lo+hi)/2
+            scale = float(np.max(hi-lo)/2)
+            if not np.isfinite(scale) or scale <= 0:
+                raise ValueError("Invalid tumor surface extent.")
+            import trimesh
+            normalized = (vertices-center)/scale
+            # Merge duplicate STL vertices for topology checks only; keep the rendered mesh unchanged.
+            section_mesh = trimesh.Trimesh(vertices=normalized, faces=faces, process=True)
+            return {"vertices": normalized, "faces": faces, "section_mesh": section_mesh,
+                    "mesh_sections_available": bool(section_mesh.is_watertight),
+                    "center": center, "scale": scale, "components": components,
+                    "series_uid": uid}
+        except Exception as exc:
+            errors.append(str(exc))
+    raise ValueError("No matching source-referenced lesion mask is available."
+                     + (" " + errors[-1] if errors else ""))
+
+
+def native_component_bounds(component):
+    """Voxel bounds in RAS, with half-cell padding for mesh correspondence."""
+    axes = component["axes"]
+    offset = component["offset"]
+    low, high = [], []
+    for axis,start,n in zip(axes,offset,component["mask"].shape):
+        step = float(np.median(np.diff(axis)))
+        low.append(float(axis[start]-step/2))
+        high.append(float(axis[start+n-1]+step/2))
+    bounds = np.asarray([low[::-1],high[::-1]]) * [-1,-1,1]
+    return np.stack((bounds.min(axis=0),bounds.max(axis=0)))
+
+
+def spatial_lesion_components(geometry):
+    """Split reconstructed surfaces, retaining native masks only if correspondence is unambiguous."""
+    import trimesh
+    parts = list(geometry["section_mesh"].split(only_watertight=False))
+    if len(parts) <= 1:
+        return [geometry]
+    parts.sort(key=lambda m: (-len(m.faces), *m.centroid))
+    native_bounds = [native_component_bounds(c) for c in geometry["components"]]
+    matches = []
+    for part in parts:
+        bounds = part.bounds*geometry["scale"] + geometry["center"]
+        candidates = []
+        for i,b in enumerate(native_bounds):
+            overlap = np.minimum(bounds[1],b[1])-np.maximum(bounds[0],b[0])
+            if np.all(overlap > 0):
+                candidates.append(i)
+        matches.append(candidates[0] if len(candidates)==1 else None)
+    result = []
+    for part,match in zip(parts,matches):
+        vertices = np.asarray(part.vertices)*geometry["scale"] + geometry["center"]
+        lo,hi = vertices.min(axis=0),vertices.max(axis=0)
+        center = (lo+hi)/2
+        scale = float(np.max(hi-lo)/2)
+        if scale <= 0:
+            continue
+        normalized = (vertices-center)/scale
+        mesh = trimesh.Trimesh(vertices=normalized,faces=part.faces,process=False)
+        component = geometry["components"][match] if match is not None and matches.count(match)==1 else None
+        # A connected mesh can contain multiple surfaces or split a native mask.
+        # Avoid attributing a whole native mask to an ambiguous surface component.
+        if component is None and not mesh.is_watertight:
+            continue
+        result.append(dict(geometry, vertices=normalized,faces=np.asarray(part.faces),
+                           section_mesh=mesh,mesh_sections_available=bool(mesh.is_watertight),
+                           center=center,scale=scale,
+                           components=[component] if component is not None else []))
+    return result
+
+
+def spatial_mask(x, y, z, geometry=None):
+    if geometry is None:
+        return x*x + (y/.8)**2 + (z/1.25)**2 <= 1
+    # Plot coordinates are centered, uniformly scaled RAS; native masks use LPS.
+    ras = np.stack(np.broadcast_arrays(x,y,z),axis=-1)*geometry["scale"] + geometry["center"]
+    lps = ras * [-1,-1,1]
+    result = np.zeros(lps.shape[:-1],dtype=bool)
+    for component in geometry["components"]:
+        result |= sample_component(component,lps)
+    return result
+
+
+def mesh_section_segments(geometry, fixed_axis, fixed):
+    """Intersect the prepared surface with a display-coordinate plane."""
+    import trimesh
+    normal = np.eye(3)[fixed_axis]
+    return trimesh.intersections.mesh_plane(geometry["section_mesh"],
+                                           plane_normal=normal, plane_origin=normal*fixed)
+
+
+def mesh_section_mask(segments, u, v, ui, vi):
+    """Even-odd fill of closed mesh cross-sections, including holes and disjoint regions."""
+    u,v = np.broadcast_arrays(u,v)
+    inside = np.zeros(u.shape,dtype=bool)
+    for segment in segments:
+        a,b = segment[:, [ui,vi]]
+        # Half-open crossing rule avoids counting shared vertices twice.
+        if a[1] == b[1]:
+            continue
+        crosses = (a[1] > v) != (b[1] > v)
+        x_intersection = a[0] + (v-a[1])*(b[0]-a[0])/(b[1]-a[1])
+        inside ^= crosses & (u < x_intersection)
+    return inside
+
+
+def spatial_field_figure(pattern, cursor, show_planes=True, geometry=None, mesh_sections=False):
+    """One synthetic phantom, three sections, common normalized color mapping."""
+    radii = np.array([1., .8, 1.25])
+    grid = np.linspace(-1.35, 1.35, 201 if mesh_sections else 101)
+    x0,y0,z0 = cursor
+    theta,phi = np.meshgrid(np.linspace(0,2*np.pi,81),np.linspace(0,np.pi,51))
+    x = radii[0]*np.sin(phi)*np.cos(theta)
+    y = radii[1]*np.sin(phi)*np.sin(theta)
+    z = radii[2]*np.cos(phi)
+    fig = make_subplots(rows=2, cols=2, specs=[[{"type":"scene"},{"type":"xy"}],[{"type":"xy"},{"type":"xy"}]],
+                        subplot_titles=["3D lesion annotation" if geometry is not None else "3D synthetic phantom", "XY section", "XZ section", "YZ section"],
+                        horizontal_spacing=.10, vertical_spacing=.14)
+    if geometry is None:
+        fig.add_trace(go.Surface(x=x,y=y,z=z, surfacecolor=illustrative_spatial_values(x,y,z,pattern),
+            customdata=illustrative_spatial_values(x,y,z,pattern),
+            coloraxis="coloraxis", showscale=False, opacity=1,
+            lighting=dict(ambient=.95,diffuse=.35,specular=.05),
+            name="Synthetic surface", hovertemplate="Illustrative field: %{customdata:.2f}<extra></extra>"),
+            row=1,col=1)
+    else:
+        vx,vy,vz = geometry["vertices"].T
+        i,j,k = geometry["faces"].T
+        values = illustrative_spatial_values(vx,vy,vz,pattern)
+        fig.add_trace(go.Mesh3d(x=vx,y=vy,z=vz,i=i,j=j,k=k,
+            intensity=values,intensitymode="vertex",coloraxis="coloraxis",showscale=False,
+            customdata=values,
+            lighting=dict(ambient=.95,diffuse=.35,specular=.05),
+            name="Verified lesion geometry · synthetic field",
+            hovertemplate="Illustrative field: %{customdata:.2f}<extra></extra>"),row=1,col=1)
+
+    sections = [
+        ("XY", 1,2, x0,y0,z0, 0,1,2, "#f4b942"),
+        ("XZ", 2,1, x0,z0,y0, 0,2,1, "#36e17b"),
+        ("YZ", 2,2, y0,z0,x0, 1,2,0, "#57c4ff"),
+    ]
+    for name,row,col,u0,v0,fixed,ui,vi,fi,color in sections:
+        u,v = np.meshgrid(grid,grid)
+        coords = [None,None,None]
+        coords[ui],coords[vi],coords[fi] = u,v,np.full_like(u,fixed)
+        cx,cy,cz = coords
+        segments = None
+        if geometry is not None and (mesh_sections or show_planes):
+            segments = mesh_section_segments(geometry,fi,fixed)
+        if mesh_sections and geometry is not None:
+            inside = mesh_section_mask(segments,u,v,ui,vi)
+        else:
+            inside = spatial_mask(cx,cy,cz,geometry)
+        values = np.where(inside, illustrative_spatial_values(cx,cy,cz,pattern), np.nan)
+        fig.add_trace(go.Heatmap(x=grid,y=grid,z=values,coloraxis="coloraxis",
+            hoverongaps=False, hovertemplate="Coordinates (%{x:.2f}, %{y:.2f})<br>Illustrative field: %{z:.2f}<extra></extra>"),
+            row=row,col=col)
+        axis_index = (1 if name=="XY" else 2 if name=="XZ" else 3)
+        xref = "x" if axis_index==1 else f"x{axis_index}"
+        yref = "y" if axis_index==1 else f"y{axis_index}"
+        if show_planes:
+            fig.add_shape(type="line", x0=u0,x1=u0,y0=-1.35,y1=1.35,xref=xref,yref=yref,
+                          line=dict(color="#e5e7eb",width=1,dash="dot"))
+            fig.add_shape(type="line", x0=-1.35,x1=1.35,y0=v0,y1=v0,xref=xref,yref=yref,
+                          line=dict(color="#e5e7eb",width=1,dash="dot"))
+            if geometry is None:
+                # Intersection contour on the synthetic ellipsoid, not a medical segmentation.
+                fraction = np.sqrt(max(0.,1-(fixed/radii[fi])**2))
+                angle = np.linspace(0,2*np.pi,121)
+                ring = [None,None,None]
+                ring[ui] = radii[ui]*fraction*np.cos(angle)
+                ring[vi] = radii[vi]*fraction*np.sin(angle)
+                ring[fi] = np.full_like(angle,fixed)
+                fig.add_trace(go.Scatter3d(x=ring[0],y=ring[1],z=ring[2],mode="lines",
+                    line=dict(color=color,width=5),name=f"{name} section",hoverinfo="skip",showlegend=False),
+                    row=1,col=1)
+            else:
+                if len(segments):
+                    coords = [[],[],[]]
+                    for segment in segments:
+                        for dim in range(3):
+                            coords[dim].extend([float(segment[0,dim]),float(segment[1,dim]),None])
+                    fig.add_trace(go.Scatter3d(x=coords[0],y=coords[1],z=coords[2],mode="lines",
+                        line=dict(color=color,width=5),name=f"{name} section",hoverinfo="skip",showlegend=False),
+                        row=1,col=1)
+        fig.update_xaxes(title="XYZ"[ui],range=[-1.35,1.35],constrain="domain",row=row,col=col)
+        # Match both plot axes in each section so the physical-looking aspect is not distorted.
+        fig.update_yaxes(title="XYZ"[vi],range=[-1.35,1.35],
+                         scaleanchor="x" if axis_index==1 else f"x{axis_index}",scaleratio=1,row=row,col=col)
+    fig.update_scenes(xaxis=dict(range=[-1.35,1.35],title="X"),
+        yaxis=dict(range=[-1.35,1.35],title="Y"),zaxis=dict(range=[-1.35,1.35],title="Z"),
+        aspectmode="cube",camera=dict(eye=dict(x=1.5,y=1.5,z=.9)))
+    fig.update_layout(height=720,margin=dict(l=12,r=76,t=40,b=35),
+        coloraxis=dict(colorscale="Viridis",cmin=0,cmax=1,
+                       colorbar=dict(title="Illustrative index",tickvals=[0,.25,.5,.75,1])),
+        uirevision="spatial-field-demo")
+    return fig
+
+
+def render_spatial_field_demo(patient, bid):
+    st.warning("Illustrative spatial field · invented values, not measured PET activity, drug concentration, "
+               "tissue response or patient-specific predictions.")
+    annotations = [(study,role) for study in patient.studies
+                   for role,field in (("Tumor","tumour_mesh"),("Nodules","nodule_mesh"))
+                   if study.get(field)]
+    modes = ["Selected patient's lesion annotation", "Synthetic phantom"] if annotations else ["Synthetic phantom"]
+    mode = st.radio("Geometry source",modes,horizontal=True,key=f"spatial-geometry-v2-{bid}")
+    geometry = None
+    lesion_choice = "Synthetic phantom"
+    if mode == "Selected patient's lesion annotation":
+        selected = st.selectbox("Verified lesion annotation",range(len(annotations)),format_func=lambda i:
+            f"{annotations[i][0].get('study_date','Unknown date')} · {annotations[i][1]} · {annotations[i][0].get('series_description','Annotation')}",
+            key=f"spatial-annotation-v2-{bid}")
+        study,role = annotations[selected]
+        try:
+            geometry = patient_spatial_geometry(study, str(ASSETS / "data/dicom_source_scans"),role)
+            pieces = spatial_lesion_components(geometry)
+        except Exception as exc:
+            st.info(f"Patient spatial visualization unavailable: {exc} Select Synthetic phantom to continue.")
+            return
+        if len(pieces)>1:
+            labels = [f"Surface component {i+1}" for i in range(len(pieces))] + ["All components"]
+            lesion_choice = st.selectbox("Lesion display",labels,key=f"spatial-lesion-{bid}-{selected}")
+            if lesion_choice != "All components":
+                geometry = pieces[labels.index(lesion_choice)]
+                st.caption("The selected lesion is recentered for local field inspection. Each component uses its own display scale.")
+            else:
+                st.caption("All components share one synthetic field and coordinate frame. Move the section sliders to intersect different lesions.")
+        else:
+            lesion_choice = "Whole annotation"
+        st.caption("Geometry: verified patient lesion annotation. Field values: synthetic, assigned solely for visualization research.")
+    else:
+        st.caption("Geometry and field values are both synthetic.")
+    chart, controls = st.columns([3,1],gap="medium")
+    with controls:
+        with st.container(border=True):
+            st.markdown("**Spatial field controls**")
+            pattern = st.selectbox("Illustrative pattern",["Localized","Distributed"],key=f"spatial-pattern-{bid}")
+            mesh_sections = False
+            if geometry is not None:
+                section_modes = (["Reconstructed surface"] if geometry["mesh_sections_available"] else [])
+                if geometry["components"]:
+                    section_modes.append("Original voxel mask")
+                section_mode = st.radio("Section geometry",section_modes,key=f"spatial-section-mode-{bid}-{selected}-{lesion_choice}")
+                mesh_sections = section_mode == "Reconstructed surface"
+                if not geometry["mesh_sections_available"]:
+                    st.caption("The reconstructed surface is not closed; original voxel sections are used.")
+                elif mesh_sections:
+                    st.caption("Sections follow the reconstructed 3D surface, not additional measured detail.")
+                    if not geometry["components"]:
+                        st.caption("A unique native mask could not be matched to this surface component.")
+                else:
+                    st.caption("Sections preserve the native source segmentation's coarse voxel boundaries.")
+            limits = (1.1,1.1,1.1) if geometry is not None else (.9,.7,1.1)
+            geometry_key = f"patient-{selected}-{lesion_choice}" if geometry is not None else "phantom"
+            x,y,z = [st.slider(f"{axis.upper()} position",-limit,limit,0.,.05,
+                                key=f"spatial-{axis}-{bid}-{geometry_key}")
+                     for axis,limit in zip("xyz",limits)]
+            show_planes = st.checkbox("Show section contours and crosshairs",True,key=f"spatial-planes-{bid}")
+            inside = (mesh_section_mask(mesh_section_segments(geometry,2,z),x,y,0,1)
+                      if mesh_sections else spatial_mask(x,y,z,geometry))
+            if inside:
+                st.metric("Illustrative index at cursor",f"{illustrative_spatial_values(x,y,z,pattern):.3f}")
+            else:
+                st.caption("Cursor is outside the displayed annotation or phantom.")
+            st.caption("All panels use a fixed color scale from 0 to 1.")
+            if geometry is not None:
+                st.caption(f"Coordinates: centered RAS, uniformly scaled by {geometry['scale']:.2f} mm per display unit.")
+            else:
+                st.caption("Coordinates are arbitrary.")
+    with chart:
+        with st.container(border=True):
+            st.markdown("**Linked 3D surface and cross-sectional heatmaps**")
+            st.plotly_chart(spatial_field_figure(pattern,(x,y,z),show_planes,geometry,mesh_sections),
+                            width="stretch",key=f"spatial-field-{bid}")
+            st.caption("The surface and all three sections sample the same invented field. "
+                       "The color scale is shared; blank pixels are outside the annotation or phantom. "
+                       "Colored 3D contours mark the selected sections.")
+    with st.expander("Illustrative output and visualization metadata"):
+        st.json({"source":"Mathematical demonstration", "pattern":pattern,
+                 "geometry":"Verified lesion annotation" if geometry is not None else "Synthetic phantom",
+                 "lesion_display":lesion_choice,
+                 "geometry_patient":patient.patient_id if geometry is not None else None,
+                 "source_series_uid":geometry["series_uid"] if geometry is not None else None,
+                 "coordinates":"Centered uniformly scaled RAS" if geometry is not None else "Arbitrary XYZ",
+                 "section_geometry": "Reconstructed surface" if mesh_sections else
+                     ("Original voxel mask" if geometry is not None else "Synthetic phantom"),
+                 "value_range":[0,1], "field_patient_binding":None, "clinical_model":None})
 
 
 @st.fragment
@@ -723,10 +1045,12 @@ elif page == "Clinical records":
 
 elif page == "Predictions":
     st.subheader("Prediction visualization")
-    output_type = st.radio("Output type", ["Published survival", "Illustrative treatment response"],
+    output_type = st.radio("Output type", ["Published survival", "Illustrative treatment response", "Illustrative spatial field"],
                            horizontal=True, key=f"prediction-type-{bid}")
     if output_type == "Illustrative treatment response":
         render_treatment_response_demo(bid)
+    elif output_type == "Illustrative spatial field":
+        render_spatial_field_demo(patient, bid)
     else:
         st.subheader("Overall survival · published model output")
         if patient.simulated:
