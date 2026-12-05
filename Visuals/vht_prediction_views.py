@@ -9,7 +9,7 @@ from vht_imaging import read_surface
 from vht_scan_viewer import index_source_scans, load_scan_study
 from vht_linked_viewer import source_headers, lesion_catalog
 from vht_prediction_geometry import (
-    treatment_spatial_figure, treatment_interval, spatial_lesion_components,
+    spatial_lesion_components,
     spatial_mask, mesh_section_segments, mesh_section_mask, spatial_field_figure,
     spatial_prediction, spatial_prediction_sd,
 )
@@ -96,99 +96,6 @@ def render_prediction_output(p, patient, bid, version):
         with st.expander("Complete published metadata"):
             st.json({k:v for k,v in p.items() if k != "survival_curve"})
     st.caption("Retrospective research output linked by patient identity. The selected clinical publication, follow-up records and 3D surfaces do not recalculate this prediction. No individual confidence interval is supplied; this is not a clinically validated prediction.")
-
-
-
-def render_treatment_response_demo(bid):
-    """Illustrative visualization of hypothetical external model outputs."""
-    st.warning("Synthetic visualization demonstration · not a patient-specific prediction. "
-               "The values are invented for interface testing and are not linked to the selected patient, "
-               "any real drug, dose, or treatment recommendation.")
-    # Fixed illustrative output samples; no biological or pharmacological model is evaluated here.
-    days = [0, 14, 28, 42, 56, 70, 84]
-    scenarios = {
-        "Scenario A": {"values": [100, 92, 83, 75, 70, 66, 64], "color": "#2ca7a0"},
-        "Scenario B": {"values": [100, 96, 91, 87, 85, 86, 89], "color": "#e6a14a"},
-    }
-    st.caption("Example endpoint: remaining tumor burden (% of hypothetical baseline). 100% is the starting burden. Each series represents a "
-               "hypothetical output supplied by an external treatment-response model.")
-    chart, controls = st.columns([3, 1], gap="medium")
-    with controls:
-        with st.container(border=True):
-            st.markdown("**Scenario comparison**")
-            chosen = st.multiselect("Illustrative scenarios", list(scenarios), default=list(scenarios),
-                                    key=f"treatment-scenarios-{bid}")
-            day = st.select_slider("Time from scenario start (days)", options=days, value=42,
-                                   key=f"treatment-day-{bid}")
-            sample = days.index(day)
-            show_uncertainty = st.checkbox("Show uncertainty bands",False,key=f"treatment-uncertainty-{bid}")
-            spread = "Narrow spread"
-            if show_uncertainty:
-                spread = st.radio("Example interval width",["Narrow spread","Wide spread"],
-                                  horizontal=True,key=f"treatment-spread-{bid}")
-            for name in chosen:
-                value = scenarios[name]["values"][sample]
-                st.markdown(f":small[**{name} · day {day}**]")
-                st.metric("Predicted burden", f"{value}% of baseline", delta=f"{value-100:+d}% from baseline",
-                          delta_color="off")
-                if show_uncertainty:
-                    lower, upper = treatment_interval(scenarios[name],spread)
-                    lo, hi = int(lower[sample]), int(upper[sample])
-                    st.write(f"Example range: **{lo}–{hi}% of baseline**")
-                    st.caption(f"±{hi-value} percentage points · total width {hi-lo} pp")
-            st.caption("Changes are relative to the synthetic baseline, not clinical response categories.")
-    with chart:
-        with st.container(border=True):
-            st.markdown("**Illustrative treatment-response trajectories**")
-            fig = go.Figure()
-            for name in chosen:
-                scenario = scenarios[name]
-                if show_uncertainty:
-                    lower, upper = treatment_interval(scenario,spread)
-                    color = scenario["color"]
-                    fill = f"rgba({int(color[1:3],16)},{int(color[3:5],16)},{int(color[5:7],16)},.20)"
-                    fig.add_trace(go.Scatter(x=days,y=lower,mode="lines",line=dict(color=color,width=1),
-                        showlegend=False,legendgroup=name,hovertemplate="Lower example bound: %{y}%<extra></extra>"))
-                    fig.add_trace(go.Scatter(x=days,y=upper,mode="lines",line=dict(color=color,width=1),
-                        fill="tonexty",fillcolor=fill,showlegend=False,legendgroup=name,
-                        hovertemplate="Upper example bound: %{y}%<extra></extra>"))
-                fig.add_trace(go.Scatter(x=days, y=scenario["values"], mode="lines+markers",
-                    name=name, legendgroup=name, line=dict(color=scenario["color"], width=3, dash="dash"),
-                    hovertemplate="Day %{x}<br>Burden: %{y}% of baseline<extra></extra>"))
-                fig.add_trace(go.Scatter(x=[day], y=[scenario["values"][sample]], mode="markers",
-                    marker=dict(color=scenario["color"], size=12, line=dict(color="#fff", width=1)),
-                    showlegend=False, hovertemplate="Selected day %{x}<br>Burden: %{y}% of baseline<extra></extra>"))
-            fig.add_vline(x=day, line_color="#cf4555", line_dash="dot")
-            fig.add_hline(y=100, line_dash="dot", line_color="#888")
-            fig.update_layout(height=390, margin=dict(l=12,r=15,t=12,b=35),
-                xaxis=dict(title="Days from hypothetical scenario start", range=[0,84]),
-                yaxis=dict(title="Tumor burden (% of baseline)", range=[0,125 if show_uncertainty else 115], ticksuffix="%"),
-                legend=dict(orientation="h",x=0,y=1.08), hovermode="closest")
-            st.plotly_chart(fig, width="stretch", key=f"treatment-curve-{bid}")
-            st.caption("Shaded bands show invented lower and upper bounds; no statistical coverage is assigned."
-                       if show_uncertainty else "Dashed lines connect invented output samples. Enable uncertainty bands to inspect example bounds.")
-    with st.container(border=True):
-        st.markdown("**Spatial comparison · synthetic geometry**")
-        st.caption("The shapes use arbitrary coordinates and a common scale. Their displayed volume "
-                   "is proportional to the illustrative index; they do not represent the selected patient's tumor.")
-        show_baseline = st.checkbox("Show baseline outline", value=True, key=f"treatment-baseline-{bid}")
-        if chosen:
-            st.plotly_chart(treatment_spatial_figure(scenarios, chosen, sample, day, show_baseline),
-                            width="stretch", key=f"treatment-spatial-{bid}")
-            st.caption("Rotate either view to inspect its shape. Both use the same time selection, "
-                       "scale and initial camera. Gray wireframe represents the invented baseline.")
-        else:
-            st.caption("Select at least one illustrative scenario to display the spatial comparison.")
-    with st.expander("Illustrative output and visualization metadata"):
-        st.dataframe([{"Day": d, **{name: scenario["values"][i] for name,scenario in scenarios.items()}}
-                      for i,d in enumerate(days)], hide_index=True, width="stretch")
-        if show_uncertainty:
-            st.dataframe([{"Day":d,**{f"{name} · {bound} (% baseline)":int(arr[i])
-                for name in chosen for bound,arr in zip(("lower","upper"),treatment_interval(scenarios[name],spread))}}
-                for i,d in enumerate(days)],hide_index=True,width="stretch")
-            st.caption("Example bounds: invented; statistical coverage unspecified.")
-        st.caption("Source: fixed synthetic examples for visualization research. Patient binding: none. "
-                   "Model execution: none. Clinical validation: none.")
 
 
 

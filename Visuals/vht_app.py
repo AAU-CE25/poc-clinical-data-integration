@@ -13,8 +13,10 @@ from vht_timeline import timeline_figure, COLORS
 from vht_scan_viewer import render_scan_viewer
 from vht_fusion_viewer import find_fusion_pairs, render_fusion_viewer
 from vht_linked_viewer import render_linked_viewer, render_imaging_inventory, mpr_panel_header
-from vht_prediction_views import (render_prediction_output, render_treatment_response_demo,
+from vht_prediction_views import (render_prediction_output,
                                   render_spatial_field_demo, patient_spatial_geometry)
+
+from vht_progression_views import (render_recorded_comparison, render_lesion_progression, render_metastatic_demo)
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -417,6 +419,11 @@ elif page == "Imaging":
         st.caption("This is a data-availability statement, not evidence of tumor absence.")
     else:
         st.caption(f"{len(patient.studies)} verified local thoracic annotation sets of {patient.annotation_count} published sets.")
+        imaging_view = st.radio("Imaging view", ["Inspect imaging", "Recorded comparison"], horizontal=True,
+                                key=f"imaging-view-{bid}")
+        if imaging_view == "Recorded comparison":
+            render_recorded_comparison(patient, bid)
+            st.stop()
         idx = st.selectbox("Imaging study", range(len(patient.studies)), format_func=lambda i:
             f"{patient.studies[i].get('study_date', 'Unknown date')} · {patient.studies[i].get('series_description', 'Annotation')}",
             key=f"study-{bid}")
@@ -517,12 +524,14 @@ elif page == "Clinical records":
 
 elif page == "Predictions":
     st.subheader("Prediction visualization")
-    output_type = st.radio("Output type", ["Published survival", "Illustrative treatment response", "Illustrative spatial field"],
+    output_type = st.radio("Output type", ["Published survival", "Illustrative lesion & treatment progression", "Illustrative spatial field", "Illustrative metastatic progression"],
                            horizontal=True, key=f"prediction-type-{bid}")
-    if output_type == "Illustrative treatment response":
-        render_treatment_response_demo(bid)
+    if output_type == "Illustrative lesion & treatment progression":
+        render_lesion_progression(patient, bid)
     elif output_type == "Illustrative spatial field":
         render_spatial_field_demo(patient, bid)
+    elif output_type == "Illustrative metastatic progression":
+        render_metastatic_demo(patient, bid)
     else:
         st.subheader("Overall survival · published model output")
         if patient.simulated:
