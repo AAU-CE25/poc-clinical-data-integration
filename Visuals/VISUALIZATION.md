@@ -57,6 +57,16 @@ Published survival displays the exact available sampled probabilities and horizo
 
 The treatment-response demonstration expresses remaining burden as a percentage of a hypothetical baseline. Shaded bands display invented intervals, with no assigned statistical coverage. The 3D shapes have volumes proportional to the illustrative burden. The spatial example displays synthetic local predicted burden and its standard deviation in percentage points, with consistent scales and linked sections.
 
+### Dynamic patient replay and shared presentation
+
+The separate **Dynamic VHT demo** workspace replays six fictional observation days for VHT-DEMO-001. Incoming observations advance a session-local version; historical versions retain their original clinical records and scenario outputs. The demo uses the fixed, verified TCGA-50-6590 lung and tumor surfaces and reference CT/PET examination, while the two evolving lesions, clinical assessments, treatment scenarios, survival and additional-lesion risk values are synthetic. The additional nodule is a relocated fictional shape, not a second source annotation. The original CT/PET slices remain unchanged.
+
+Both workspaces use the shared navigation, availability summary, anatomical map, clinical summary and imaging inspection in `vht_workspace.py`. They also share the prediction selector, the survival sample presenter and the metastatic risk presenter. The dynamic replay uses the same spatial-field geometry renderer, but its sections follow invented evolving surfaces rather than native voxel masks. Treatment progression and observation comparison retain separate adapters because the normal workspace uses recorded native measurements and the demo uses versioned fixture volumes and frozen forecasts.
+
+Select individual lesions in the demo under recorded comparison, treatment progression or spatial field. The demo does not publish to the clinical lakehouse or execute a clinical model. Published patient revisions can be compared under Provenance; publication timestamps are version metadata, not examination dates. Real and synthetic observations are kept separate.
+
+Regression tests include the fixture histories, geometry volumes, versioned forecast consistency and prediction selector state on leaving and re-entering the page.
+
 ## 4. Running the prototype
 
 Expected repository layout:

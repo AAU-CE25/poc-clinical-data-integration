@@ -270,17 +270,25 @@ def render_metastatic_demo(patient,bid):
 
 
 @st.fragment
-def render_metastatic_risk_controls(bid,recorded,site_labels):
-    """Update the risk workspace independently of patient context and navigation."""
+def render_metastatic_risk_controls(bid,recorded,site_labels,days=DAYS,examples=None,origin_label="Days from hypothetical baseline",synthetic_context=False):
+    examples=SITE_EXAMPLES if examples is None else examples
+    step=days[1]-days[0]
+    if any(b-a!=step for a,b in zip(days,days[1:])):
+        raise ValueError("Risk display requires evenly spaced samples")
+    def changes(values):
+        return [None,*[float(b-a) for a,b in zip(values,values[1:])]]
+    interval=f"{step} days"
+    context_label="Existing synthetic lesion region" if synthetic_context else "Recorded thoracic annotation region"
+
     controls,chart=st.columns([1,3],gap="medium")
     with controls:
         with st.container(border=True):
             st.markdown("**Risk assessment controls**")
             site=st.selectbox("Potential additional lesion location",SITES,format_func=site_labels.get,key=f"spread-site-{bid}")
-            day=st.select_slider("Days from hypothetical baseline",options=DAYS,value=42,key=f"spread-day-{bid}")
+            day=st.select_slider(origin_label,options=days,value=days[len(days)//2],key=f"spread-day-{bid}")
             chosen=st.multiselect("Scenarios",list(SCENARIOS),default=list(SCENARIOS),key=f"spread-scenarios-{bid}")
             view=st.radio("Chart measurement",["Cumulative example risk","Increase in example risk"],key=f"spread-measure-{bid}")
-    sample=DAYS.index(day)
+    sample=days.index(day)
     site_idx=SITES.index(site)
     if not chosen:
         st.info("Select at least one scenario.")
@@ -291,38 +299,38 @@ def render_metastatic_risk_controls(bid,recorded,site_labels):
             fig=go.Figure()
             for name in chosen:
                 color,_=SCENARIOS[name]
-                values=SITE_EXAMPLES[name][site_idx]
-                rates=risk_change_rates(values)
+                values=examples[name][site_idx]
+                rates=changes(values)
                 rate_at_day=rates[sample]
-                rate_label=f"{rate_at_day:+.1f} pp / 14 days" if rate_at_day is not None else "Not available at baseline"
-                natural_values=SITE_EXAMPLES["Natural progression"][site_idx]
+                rate_label=f"{rate_at_day:+.1f} pp / {interval}" if rate_at_day is not None else "Not available at baseline"
+                natural_values=examples["Natural progression"][site_idx]
                 delta=values[sample]-natural_values[sample]
                 comparison="Reference scenario" if name=="Natural progression" else f"vs. natural: {delta:+.1f} pp"
-                legend=f"<b>{name}</b><br>Risk: {values[sample]}%<br>Recent change: {rate_label}<br>{comparison}"
-                details=[[f"{r:+.1f} pp / 14 days" if r is not None else "Unavailable at baseline",
+                legend=f"<b>{name}</b><br>Risk: {values[sample]:g}%<br>Recent change: {rate_label}<br>{comparison}"
+                details=[[f"{r:+.1f} pp / {interval}" if r is not None else "Unavailable at baseline",
                           f"{v-n:+.1f} pp"] for v,n,r in zip(values,natural_values,rates)]
                 if view=="Cumulative example risk":
-                    fig.add_trace(go.Scatter(x=DAYS,y=values,mode="lines+markers",name=legend,
+                    fig.add_trace(go.Scatter(x=days,y=values,mode="lines+markers",name=legend,
                         line=dict(color=color,dash="dash",width=3),
-                        marker=dict(size=[11 if d==day else 6 for d in DAYS]),
+                        marker=dict(size=[11 if d==day else 6 for d in days]),
                         customdata=details,
                         hovertemplate=name+"<br>Day %{x}<br>Example risk: %{y:.1f}%<br>Recent change: %{customdata[0]}<br>Difference vs natural: %{customdata[1]}<extra></extra>"))
                 else:
-                    fig.add_trace(go.Bar(x=DAYS[1:],y=rates[1:],name=legend,marker_color=color,
-                        marker=dict(opacity=[1 if d==day else .65 for d in DAYS[1:]]),
+                    fig.add_trace(go.Bar(x=days[1:],y=rates[1:],name=legend,marker_color=color,
+                        marker=dict(opacity=[1 if d==day else .65 for d in days[1:]]),
                         customdata=[[v,delta[1]] for v,delta in zip(values[1:],details[1:])],
-                        hovertemplate=name+"<br>Interval ending day %{x}<br>Increase: %{y:.1f} pp / 14 days<br>Example cumulative risk: %{customdata[0]}%<br>Difference vs natural: %{customdata[1]}<extra></extra>"))
+                        hovertemplate=name+"<br>Interval ending day %{x}<br>Increase: %{y:.1f} pp / "+interval+"<br>Example cumulative risk: %{customdata[0]}%<br>Difference vs natural: %{customdata[1]}<extra></extra>"))
             fig.add_vline(x=day,line_dash="dot",line_color="#cf4555")
-            fig.update_layout(height=356,barmode="group",xaxis_title="Hypothetical day",
+            fig.update_layout(height=356,barmode="group",xaxis_title=origin_label,
                 uirevision=f"spread-{bid}-{site}-{view}",
                 yaxis=dict(title="Cumulative example risk (%)",range=[0,100],ticksuffix="%") if view=="Cumulative example risk"
-                    else dict(title="Change in risk (pp per 14 days)",rangemode="tozero"),
+                    else dict(title=f"Change in risk (pp per {interval})",rangemode="tozero"),
                 legend=dict(orientation="h",yanchor="bottom",y=1.02,x=0,itemsizing="constant"),margin=dict(l=5,r=5,t=96,b=35))
             st.plotly_chart(fig,width="stretch",key=f"spread-chart-{bid}")
-            st.caption("Recent change = difference from the previous 14-day sample. pp = percentage points. Hover for the difference versus the natural example. "
+            st.caption(f"Recent change = difference from the previous {step}-day sample. pp = percentage points. Hover for the difference versus the natural example. "
                        "The interval change is not a metastasis hazard or a lesion growth rate.")
     st.markdown("**Site risk overview**")
-    st.caption("Orange markers show example risk of additional lesions (0–100%); a red outline marks the region with recorded thoracic annotations, if available. "
+    st.caption(f"Orange markers show example risk of additional lesions (0–100%); a red outline marks the {context_label.lower()}, if available. "
                "Gray organs have no example output. All markers are schematic and do not localize lesions.")
     st.markdown("""
 <div style="max-width:320px;margin:0 auto 8px;font-size:12px">
@@ -336,7 +344,7 @@ def render_metastatic_risk_controls(bid,recorded,site_labels):
             fig=body_figure(0,theme=st.get_option("theme.base"))
             fig.data=()
             fig.layout.shapes=tuple(s for s in fig.layout.shapes if s.type!="line")
-            risks=SITE_EXAMPLES[name]
+            risks=examples[name]
             vals=[series[sample] for series in risks]
             fig.add_trace(go.Scatter(x=[REGIONS[s][0] for s in SITES],
                 y=[REGIONS[s][1] for s in SITES],mode="markers",
@@ -350,18 +358,18 @@ def render_metastatic_risk_controls(bid,recorded,site_labels):
                 x,y=REGIONS["Lungs"]
                 fig.add_trace(go.Scatter(x=[x],y=[y],mode="markers",
                     marker=dict(size=54,symbol="circle-open",color="#ef4b55",line=dict(width=3)),
-                    hovertemplate="Recorded thoracic annotation region (schematic)<extra></extra>",
+                    hovertemplate=context_label+" (schematic)<extra></extra>",
                     showlegend=False))
             for s,series in zip(SITES,risks):
                 # Anchor labels inside the plot area, independent of the aspect-ratio constrained data axes.
                 right=s=="Brain"
                 fig.add_annotation(x=.98 if right else .02,xref="paper",y=LABELS[s][1],yref="y",
-                                   text=f"{'Additional<br>lung' if s=='Lungs' else s}<br>{series[sample]}%",
+                                   text=f"{'Additional<br>lung' if s=='Lungs' else s}<br>{series[sample]:g}%",
                                    showarrow=False,xanchor="right" if right else "left",
                                    align="right" if right else "left",font=dict(size=11))
                 rows.append({"Scenario":name,"Potential additional lesion location":site_labels[s],"Example risk (%)":series[sample],
-                    "Recent increase (pp / 14 days)":risk_change_rates(series)[sample],
-                    "Difference vs natural (pp)":series[sample]-SITE_EXAMPLES["Natural progression"][SITES.index(s)][sample]})
+                    f"Recent increase (pp / {interval})":changes(series)[sample],
+                    "Difference vs natural (pp)":series[sample]-examples["Natural progression"][SITES.index(s)][sample]})
             fig.update_layout(height=330,margin=dict(l=8,r=8,t=6,b=6),
                               uirevision=f"spread-body-{bid}-{name}")
             st.plotly_chart(fig,width="stretch",key=f"spread-body-{bid}-{name}")

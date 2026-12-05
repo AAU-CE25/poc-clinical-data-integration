@@ -106,7 +106,7 @@ def benchmark(root, patient_id, repeats, timeout):
             checked_run()
             # Set the persisted prediction selection before entering the page,
             # so this measures exactly one render of the requested view.
-            app.session_state[f"prediction-type-{bid}"] = name
+            app.session_state[f"prediction-type-{bid}-stored"] = name
             app.radio(key="patient_view_page").set_value("Predictions")
             elapsed = checked_run()
             current = widget(app.radio, "Output type")

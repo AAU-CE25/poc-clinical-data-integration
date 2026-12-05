@@ -17,6 +17,60 @@ from vht_prediction_geometry import (
 ASSETS = Path(__file__).resolve().parent
 
 
+def render_survival_samples(days, probabilities, horizons, scope, *, synthetic=False):
+    """Common curve presentation; supply probabilities in the range [0,1]."""
+    title="Illustrative" if synthetic else "Published"
+    metric_label="Example survival" if synthetic else "Estimated survival"
+    origin_label="Days after selected observation" if synthetic else "Days from recorded diagnosis"
+    description=("Invented conditional survival samples; no clinical model or statistical interval."
+                 if synthetic else "Estimated overall survival from recorded diagnosis. The displayed curve contains published samples.")
+    samples = dict(zip(days, probabilities))
+    st.caption(description)
+    for col, horizon in zip(st.columns(max(1,len(horizons))), horizons):
+        with col:
+            with st.container(border=True):
+                st.caption(f"{horizon['day']}-day horizon")
+                st.metric(metric_label, f"{horizon['probability']:.1%}")
+    chart_col, controls_col = st.columns([3, 1], gap="medium")
+    with controls_col:
+        with st.container(border=True):
+            st.markdown("**Explore prediction horizon**")
+            default = horizons[0]["day"] if horizons else days[0]
+            day = st.select_slider(origin_label, options=days,
+                                   value=default, key=f"survival-day-{scope}")
+            st.metric(metric_label, f"{samples[day]:.1%}")
+            st.caption("Value at a supplied sample. Between-sample values are not calculated.")
+            st.caption(f"Sample range: {days[0]}–{days[-1]} days")
+    with chart_col:
+        with st.container(border=True):
+            st.markdown(f"**{title} survival curve**")
+            fig = go.Figure(go.Scatter(
+                x=days, y=probabilities, mode="lines",
+                line=dict(color="#2ca7a0", width=3, shape="hv"),
+                name=f"{title} survival samples",
+                hovertemplate="Day %{x}<br>"+metric_label+": %{y:.1%}<extra></extra>",
+            ))
+            fig.add_trace(go.Scatter(
+                x=[h["day"] for h in horizons],
+                y=[h["probability"] for h in horizons],
+                mode="markers", marker=dict(color="#2ca7a0", size=9, line=dict(color="#fff", width=1)),
+                name=f"{title} horizons",
+                hovertemplate="Day %{x}<br>"+metric_label+": %{y:.1%}<extra></extra>",
+            ))
+            fig.add_vline(x=day, line_color="#cf4555", line_dash="dot")
+            fig.add_trace(go.Scatter(x=[day], y=[samples[day]], mode="markers",
+                marker=dict(color="#cf4555", size=12, line=dict(color="#fff", width=1)),
+                name="Selected sample",
+                hovertemplate="Selected day %{x}<br>"+metric_label+": %{y:.1%}<extra></extra>"))
+            fig.update_layout(height=390, margin=dict(l=12, r=15, t=15, b=35),
+                xaxis=dict(title=origin_label, range=[days[0], days[-1]]),
+                yaxis=dict(title=metric_label, range=[0, 1.03], tickformat=".0%"),
+                legend=dict(orientation="h", x=0, y=1.08), hovermode="closest",
+                uirevision=f"survival-{scope}")
+            st.plotly_chart(fig, width="stretch", key=f"curve-{scope}")
+    st.caption("The step line connects supplied samples; exact event-time changes between samples are not supplied.")
+
+
 def render_prediction_output(p, patient, bid, version):
     """Visualize published samples and provenance; do not run or modify the model."""
     model = p["model"]
@@ -40,51 +94,7 @@ def render_prediction_output(p, patient, bid, version):
     else:
         curve = p["survival_curve"]
         days, probabilities = curve["days"], curve["probabilities"]
-        samples = dict(zip(days, probabilities))
-        st.caption("Estimated overall survival from recorded diagnosis. The displayed curve contains published samples.")
-        for col, horizon in zip(st.columns(len(p["horizons"])), p["horizons"]):
-            with col:
-                with st.container(border=True):
-                    st.caption(f"{horizon['day']}-day horizon")
-                    st.metric("Estimated survival", f"{horizon['probability']:.1%}")
-        chart_col, controls_col = st.columns([3, 1], gap="medium")
-        with controls_col:
-            with st.container(border=True):
-                st.markdown("**Explore prediction horizon**")
-                default = p["horizons"][0]["day"] if p["horizons"] else days[0]
-                day = st.select_slider("Days from recorded diagnosis", options=days,
-                                       value=default, key=f"survival-day-{bid}-{version}")
-                st.metric("Estimated survival", f"{samples[day]:.1%}")
-                st.caption("Value at a published sample. Between-sample values are not calculated.")
-                st.caption(f"Published range: {days[0]}–{days[-1]} days")
-        with chart_col:
-            with st.container(border=True):
-                st.markdown("**Published survival curve**")
-                fig = go.Figure(go.Scatter(
-                    x=days, y=probabilities, mode="lines",
-                    line=dict(color="#2ca7a0", width=3, shape="hv"),
-                    name="Published survival samples",
-                    hovertemplate="Day %{x}<br>Estimated survival: %{y:.1%}<extra></extra>",
-                ))
-                fig.add_trace(go.Scatter(
-                    x=[h["day"] for h in p["horizons"]],
-                    y=[h["probability"] for h in p["horizons"]],
-                    mode="markers", marker=dict(color="#2ca7a0", size=9, line=dict(color="#fff", width=1)),
-                    name="Published horizons",
-                    hovertemplate="Day %{x}<br>Estimated survival: %{y:.1%}<extra></extra>",
-                ))
-                fig.add_vline(x=day, line_color="#cf4555", line_dash="dot")
-                fig.add_trace(go.Scatter(x=[day], y=[samples[day]], mode="markers",
-                    marker=dict(color="#cf4555", size=12, line=dict(color="#fff", width=1)),
-                    name="Selected sample",
-                    hovertemplate="Selected day %{x}<br>Estimated survival: %{y:.1%}<extra></extra>"))
-                fig.update_layout(height=390, margin=dict(l=12, r=15, t=15, b=35),
-                    xaxis=dict(title="Days from recorded diagnosis", range=[days[0], days[-1]]),
-                    yaxis=dict(title="Estimated overall survival", range=[0, 1.03], tickformat=".0%"),
-                    legend=dict(orientation="h", x=0, y=1.08), hovermode="closest",
-                    uirevision=f"survival-{bid}-{version}")
-                st.plotly_chart(fig, width="stretch", key=f"curve-{bid}-{version}")
-        st.caption("The step line connects the published samples; exact event-time changes between samples are not supplied.")
+        render_survival_samples(days,probabilities,p["horizons"],f"{bid}-{version}")
     with st.expander("Input data and prediction provenance"):
         st.caption("Values from the model's separate clinical snapshot, not the selected clinical publication.")
         features = p.get("features", {})
