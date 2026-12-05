@@ -43,6 +43,12 @@ def patient_view(root, assets, patient_id, publication_id):
     return IsolatedLakehouseDataSource(root, assets).patient(patient_id, publication_id)
 
 
+@st.cache_data(show_spinner=False, max_entries=32)
+def published_predictions(root, assets, patient_id, publication_id, cohort_id, simulated, _patient):
+    """Reuse the read-only prediction worker result for this publication."""
+    return IsolatedLakehouseDataSource(root, assets).predictions(_patient)
+
+
 def render_source_value(item):
     """Display original summary values and their missingness/conflict notes."""
     with st.container(border=True):
@@ -146,7 +152,7 @@ def render_annotation_inspection(study, roles, scope):
                     c1.metric("Mesh vertices", f"{info['vertices']:,}")
                     c2.metric("Mesh triangles", f"{info['triangles']:,}")
                     if info["segments"]:
-                        st.dataframe(info["segments"], use_container_width=True, hide_index=True)
+                        st.dataframe(info["segments"], width="stretch", hide_index=True)
                     else:
                         st.info("No per-segment preparation metadata was published.")
                     st.caption("The surface combines source segments assigned to this role. Counts describe "
@@ -160,6 +166,7 @@ source = IsolatedLakehouseDataSource(ROOT, ASSETS)
 def refresh_publications():
     publication_index.clear()
     patient_view.clear()
+    published_predictions.clear()
     read_surface.cache_clear()
     clear_viewer_cache()
     patient_spatial_geometry.clear()
@@ -357,7 +364,7 @@ if page == "Overview":
         with st.container(border=True):
             st.markdown("**Anatomical overview**")
             st.caption("Generic anatomical navigation map · not patient geometry.")
-            st.plotly_chart(body_figure(len(patient.studies), theme=st.get_option("theme.base") or "dark"), use_container_width=True,
+            st.plotly_chart(body_figure(len(patient.studies), theme=st.get_option("theme.base") or "dark"), width="stretch",
                             key=body_key, on_select=select_region, selection_mode="points",
                             config={"displayModeBar": False})
             if patient.studies:
@@ -488,7 +495,7 @@ elif page == "Timeline":
                     if isinstance(selected, int) and 0 <= selected < len(visible):
                         st.session_state[event_key] = selected
 
-            st.plotly_chart(timeline_figure(visible), use_container_width=True,
+            st.plotly_chart(timeline_figure(visible), width="stretch",
                             key=chart_key, on_select=inspect_point, selection_mode="points",
                             config={"displayModeBar": False})
             selected = st.selectbox(
@@ -515,7 +522,7 @@ elif page == "Timeline":
         st.info("No supported dated clinical offsets are available in this publication.")
     if undated:
         with st.expander("Source records without a supported time offset"):
-            st.dataframe(undated, use_container_width=True, hide_index=True)
+            st.dataframe(undated, width="stretch", hide_index=True)
     st.info("This timeline does not reconstruct tumor progression or infer a current disease state. "
             "Imaging acquisition dates and lakehouse publication timestamps are separate time references.")
 
@@ -540,7 +547,8 @@ elif page == "Predictions":
             st.info("The currently integrated survival model does not cover this cohort.")
         else:
             try:
-                predictions = source.predictions(patient)
+                predictions = published_predictions(str(ROOT), str(ASSETS), patient.patient_id,
+                                                    patient.publication_id, patient.cohort_id, patient.simulated, patient)
             except Exception as exc:
                 st.error(f"Prediction unavailable: {exc}")
                 st.stop()
@@ -558,4 +566,4 @@ elif page == "Predictions":
 else:
     st.subheader("Publication and asset provenance")
     st.json(patient.provenance)
-    st.dataframe(patient.asset_checks, use_container_width=True, hide_index=True)
+    st.dataframe(patient.asset_checks, width="stretch", hide_index=True)

@@ -20,7 +20,10 @@ def index_source_scans(root):
     series = defaultdict(list)
 
     for path in Path(root).rglob("*.dcm"):
-        ds = pydicom.dcmread(path, stop_before_pixels=True)
+        # The index needs only modality and series identity, not full headers.
+        # Full source geometry and identity are still validated during study loading.
+        ds = pydicom.dcmread(path, stop_before_pixels=True,
+                             specific_tags=["Modality", "SeriesInstanceUID"])
 
         if ds.Modality in ("CT", "PT"):
             series[str(ds.SeriesInstanceUID)].append(str(path))

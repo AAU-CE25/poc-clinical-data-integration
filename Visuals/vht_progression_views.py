@@ -246,16 +246,20 @@ def render_metastatic_demo(patient,bid):
             idx=st.selectbox("Recorded reference examination",range(len(observations)),
                 format_func=lambda i:label(observations[i]),key=f"spread-reference-{bid}")
             reference=observations[idx]
+            load_counts=st.checkbox("Load native component counts",value=False,key=f"spread-counts-{bid}",
+                                    help="Reads the source segmentation and DICOM geometry only when requested.")
             rows=[]
             for role in ("Tumor","Nodules"):
                 if not reference.get(ROLE_FIELDS[role]):continue
-                try:
-                    g=patient_spatial_geometry(reference,str(ASSETS/"data/dicom_source_scans"),role)
-                    count=len(g["components"])
-                except Exception:
-                    count=None
+                count="Not loaded"
+                if load_counts:
+                    try:
+                        g=patient_spatial_geometry(reference,str(ASSETS/"data/dicom_source_scans"),role)
+                        count=len(g["components"])
+                    except Exception:
+                        count="Unavailable"
                 rows.append({"Recorded annotation type":role,
-                             "Native connected components":count if count is not None else "Unavailable",
+                             "Native connected components":count,
                              "Recorded acquisition":str(study_date(reference) or "Unknown")})
             st.dataframe(rows,hide_index=True,width="stretch")
             st.caption("Components are not confirmed malignant lesions or metastases. Selecting an examination does not change the synthetic risk values.")
