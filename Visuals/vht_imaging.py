@@ -83,6 +83,8 @@ def imaging_figure(study):
     bounds = np.column_stack((vertices.min(axis=0), vertices.max(axis=0)))
     padding = np.maximum(np.ptp(vertices, axis=0) * .08, 1.0)
     ranges = [(lo-pad, hi+pad) for (lo, hi), pad in zip(bounds, padding)]
+    spans = np.array([hi - lo for lo, hi in ranges])
+    aspect = dict(zip(("x", "y", "z"), spans / spans.max()))
     buttons = [dict(label='Show all' if len(fields) > 1 else 'Show annotation',
                     method='restyle', args=[{'visible': [True]*len(fields)}])]
     if len(fields) > 1:
@@ -96,7 +98,7 @@ def imaging_figure(study):
         # Heading belongs to the surrounding HTML, not the control overlay.
         title=dict(text=''),
         legend=dict(orientation='h', x=0, xanchor='left', y=.17, yanchor='top', font=dict(size=11)),
-        scene=dict(domain=dict(x=[.04,.96], y=[.27,.98]), aspectmode='data', camera=camera, bgcolor='#f6f9fc',
+        scene=dict(domain=dict(x=[.04,.96], y=[.27,.98]), aspectmode='manual', aspectratio=aspect, camera=camera, bgcolor='#f6f9fc',
             xaxis=dict(title='R (mm)', range=ranges[0], nticks=4, tickfont=dict(size=10), showbackground=False),
             yaxis=dict(title='A (mm)', range=ranges[1], nticks=4, tickfont=dict(size=10), showbackground=False),
             zaxis=dict(title='S (mm)', range=ranges[2], nticks=4, tickfont=dict(size=10), showbackground=False)),
