@@ -488,7 +488,7 @@ def render_scan_viewer(study, source_root, scope):
 
         st.image(
             rgb,
-            caption=f"{modality_name} slice {slice_index + 1}/{len(data['paths'])}",
+            caption=f"{modality_name} slice {slice_index + 1}/{len(data['paths'])}{_slice_reference(data['paths'][slice_index])}",
             width=512
         )
 
@@ -499,3 +499,20 @@ def render_scan_viewer(study, source_root, scope):
                 "Interpolated for display. "
                 "Intensity scaled per slice; not an SUV measurement."
             )
+
+@st.cache_data(show_spinner=False, max_entries=128)
+def _slice_reference(path):
+    ds = pydicom.dcmread(path, stop_before_pixels=True, specific_tags=[
+        "ImagePositionPatient", "ImageOrientationPatient", "InstanceNumber",
+    ])
+    parts = []
+    pos = getattr(ds, "ImagePositionPatient", None)
+    if pos is not None and len(pos) == 3:
+        ori = getattr(ds, "ImageOrientationPatient", ())
+        axial = len(ori) == 6 and np.allclose([ori[2], ori[5]], 0, atol=1e-5)
+        label = "Axial position" if axial else "Image origin z"
+        parts.append(f"{label} {float(pos[2]):.1f} mm")
+    instance = getattr(ds, "InstanceNumber", None)
+    if instance is not None and str(instance).strip():
+        parts.append(f"DICOM instance {instance}")
+    return "".join(" \u00b7 " + part for part in parts)
