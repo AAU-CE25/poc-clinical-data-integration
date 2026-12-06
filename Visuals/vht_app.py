@@ -286,7 +286,7 @@ elif page == "Imaging":
         st.caption("This is a data-availability statement, not evidence of tumor absence.")
     else:
         st.caption(f"{len(patient.studies)} verified local thoracic annotation sets of {patient.annotation_count} published sets.")
-        imaging_view = st.radio("Imaging view", ["Inspect imaging", "Recorded comparison"], horizontal=True,
+        imaging_view = st.radio("Imaging view", ["Inspect imaging", "Recorded comparison", "Compare a radiomics feature"], horizontal=True,
                                 key=f"imaging-view-{bid}")
         if imaging_view == "Recorded comparison":
             render_recorded_comparison(patient, bid)
@@ -295,6 +295,10 @@ elif page == "Imaging":
             f"{patient.studies[i].get('study_date', 'Unknown date')} · {patient.studies[i].get('series_description', 'Annotation')}",
             key=f"study-{bid}")
         study = patient.studies[idx]
+        if imaging_view == "Compare a radiomics feature":
+            from vht_feature_comparison import render_tcga_features
+            render_tcga_features(study, ASSETS / "imaging_manifest.json", f"tcga-radiomics-{bid}-{idx}")
+            st.stop()
         st.caption("Separate imaging context · acquisition date not aligned to clinical follow-up.")
         render_imaging_inspection(study,patient.studies,ASSETS/"data/dicom_source_scans",f"{bid}-{idx}")
 
@@ -370,7 +374,7 @@ elif page == "Predictions":
     elif output_type == "Illustrative metastatic progression":
         render_metastatic_demo(patient, bid)
     else:
-        st.subheader("Overall survival · published model output")
+        st.subheader("Survival over time")
         if patient.simulated:
             st.info("Published predictions are withheld for simulated clinic publications.")
         elif patient.cohort_id != "TCGA-LUAD":

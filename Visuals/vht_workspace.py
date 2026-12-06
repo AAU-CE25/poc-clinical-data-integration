@@ -104,9 +104,9 @@ def prediction_options(synthetic=False):
             "Illustrative spatial field","Illustrative metastatic progression")
 
 
-def render_prediction_selector(key,synthetic=False):
+def render_prediction_selector(key,synthetic=False,extra_options=()):
     """Preserve the selection independently of the temporary radio widget."""
-    options=prediction_options(synthetic)
+    options=(*prediction_options(synthetic), *extra_options)
     stored_key=f"{key}-stored"
     selected=st.session_state.get(stored_key,options[0])
     if selected not in options:
