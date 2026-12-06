@@ -152,6 +152,12 @@ if workspace == "Dynamic VHT demo":
     render_demo()
     st.stop()
 
+cohort = st.sidebar.selectbox("Cohort", ["All TCGA", "TCGA-LUAD", "TCGA-LUSC", "I3LUNG"])
+if cohort == "I3LUNG":
+    from vht_i3lung_views import render_i3lung
+    render_i3lung(ASSETS / "data" / "i3lung")
+    st.stop()
+
 with st.sidebar:
     try:
         index = publication_index(str(ROOT), str(ASSETS))
@@ -159,8 +165,7 @@ with st.sidebar:
         st.error(f"Cannot read publications: {exc}")
         st.button("Refresh publications", on_click=refresh_publications)
         st.stop()
-    cohort = st.selectbox("Cohort", ["All", "TCGA-LUAD", "TCGA-LUSC"])
-    rows = index if cohort == "All" else index[index.project_id.eq(cohort)]
+    rows = index if cohort == "All TCGA" else index[index.project_id.eq(cohort)]
     declared = st.checkbox("Only publications declaring 3D assets")
     if declared:
         rows = rows[rows.has_declared_model]
