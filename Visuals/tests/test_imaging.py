@@ -31,7 +31,7 @@ class ImagingTests(unittest.TestCase):
             v,f=read_surface(self.r[key])
             np.testing.assert_allclose(np.column_stack([trace.x,trace.y,trace.z]),v)
             np.testing.assert_array_equal(np.column_stack([trace.i,trace.j,trace.k]),f)
-        self.assertEqual(fig.layout.scene.aspectmode,'data')
+        self.assertEqual(fig.layout.scene.aspectmode, 'manual')
         self.assertGreater(min(fig.data[1].x),0) # Source negative-LPS-X -> patient right.
 
     def test_imaging_switch_and_cohort_isolation(self):
