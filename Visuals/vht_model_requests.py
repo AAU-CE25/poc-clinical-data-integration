@@ -52,11 +52,7 @@ def input_template(model_id: str) -> dict:
 
 def build_request(model_id: str, inputs: dict, patient: str | None = None,
                   publication_id: str | None = None) -> dict:
-    """Prepare a missing-data-aware request for future adapter implementation.
-
-    Invalid/missing clinical fields remain explicit blockers; a plan can be
-    prepared before datasets exist. Structural JSON errors are rejected.
-    """
+    """Prepare a non-executable plan only after all draft checks pass."""
     model = get_model(model_id)
     try:
         text = json.dumps(inputs, ensure_ascii=False, allow_nan=False)
@@ -69,8 +65,10 @@ def build_request(model_id: str, inputs: dict, patient: str | None = None,
     if publication_id is not None and patient is None:
         raise ValueError("A publication context requires a patient identifier.")
     check = check_inputs(model, draft)
-    blockers = [f"Missing input: {key}" for key in check["missing"]]
-    blockers.extend(check["invalid"])
+    if not check["complete"]:
+        reasons = [f"Missing input: {key}" for key in check["missing"]] + check["invalid"]
+        raise ValueError("Cannot prepare request: " + "; ".join(reasons))
+    blockers = []
     if model_id == "survival_cox":
         blockers.append("This module displays published survival outputs; new inference is not connected to the library.")
     else:

@@ -81,6 +81,10 @@ def test_published_outputs_survive_catalog_navigation_and_subject_switch(release
     element(app.selectbox, "Organ / system").set_value("All organs").run()
     assert len(element(app.selectbox, "Model").options) == 12
     element(app.selectbox, "Model").set_value("kfre").run()
+    assert all(value is None for value in json.loads(element(app.text_area, "Input draft (JSON)").value).values())
+    assert element(app.button, "Prepare request").disabled
+    element(app.text_area, "Input draft (JSON)").set_value(json.dumps(dict(age=60, sex="male", egfr=35, uacr=100, calibration_region="North America", eligibility_confirmed=True))).run()
+    assert not element(app.button, "Prepare request").disabled
     element(app.button, "Prepare request").click().run()
     request = app.session_state[request_key("105")]["request"]
     assert request["patient_context"] == {
@@ -88,7 +92,6 @@ def test_published_outputs_survive_catalog_navigation_and_subject_switch(release
     assert request["status"] == "planned" and request["result"] is None
     assert request["execution"]["executed"] is False
     assert element(app.button, "Run model").disabled
-    assert all(value is None for value in json.loads(element(app.text_area, "Input draft (JSON)").value).values())
 
     element(app.selectbox, "Subject").set_value("106").run()
     element(app.radio, "Output type").set_value("Model library").run()

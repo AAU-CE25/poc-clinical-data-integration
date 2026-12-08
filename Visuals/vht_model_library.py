@@ -89,7 +89,7 @@ def _render_input_planning(model, patient, scope):
                "Image entries are references for planning; this screen does not open or verify their files.")
     st.markdown("**Prepare an input request**")
     st.caption("Start with blank inputs or enter your own observations. Preparing a request records the intended "
-               "model and missing requirements; it does not calculate a prediction or schedule a job.")
+               "model and checked draft inputs; it does not calculate a prediction or schedule a job.")
     if patient is not None:
         st.caption("The selected patient is request context only. Draft values are not copied from the clinical "
                    "publication and are not written back to it.")
@@ -101,6 +101,7 @@ def _render_input_planning(model, patient, scope):
     if saved and saved["fingerprint"] != fingerprint:
         st.session_state.pop(saved_key, None)
         saved = None
+    ready = False
     inputs = None
     try:
         inputs = parse_inputs(text)
@@ -116,12 +117,13 @@ def _render_input_planning(model, patient, scope):
             st.info("Required inputs still missing: " + ", ".join(labels.get(name, str(name)) for name in missing))
         if invalid:
             st.warning("Input checks: " + "; ".join(map(str, invalid)))
-        if checked.get("complete"):
+        ready = checked["complete"]
+        if ready:
             st.success("The entered fields pass the draft checks. Runtime setup and model-specific verification are still required.")
         elif not missing and not invalid:
             st.info("Input compatibility still needs verification.")
-    if st.button("Prepare request", key=f"{scope}-prepare", disabled=inputs is None,
-                 help="Create a downloadable planning record. Missing inputs may remain empty."):
+    if st.button("Prepare request", key=f"{scope}-prepare", disabled=not ready,
+                 help="Create a downloadable planning record. All draft input checks must pass."):
         try:
             request = build_request(model["id"], inputs,
                                     patient=getattr(patient, "patient_id", None),

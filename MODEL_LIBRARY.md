@@ -1,6 +1,6 @@
 # 3DTwin model library
 
-The model library brings the existing lung-survival output and eleven additional model candidates into one selectable workspace. You can browse models by organ and task, inspect their requirements, check a draft set of inputs and download a planned request before the necessary patient datasets are available.
+The model library brings the existing lung-survival output and eleven additional model candidates into one selectable workspace. You can browse models by organ and task, inspect their requirements, check draft inputs and download a plan once all draft checks pass.
 
 The generic anatomical navigation also includes breast and prostate regions. Selecting an unconnected imaging region opens its relevant model cards and requirements; it does not create patient-specific anatomy.
 
@@ -50,7 +50,7 @@ For I3LUNG, choose **Patient browser → Cohort: I3LUNG**, select a subject, the
 3. Read its endpoint, expected output, intended population, input requirements and runtime/access status. An organ filter does not establish that the selected patient is eligible for the model.
 4. Download the input template or edit the JSON input draft. Start with unknown values left empty. Values entered here are draft inputs, not automatically verified observations from the patient record.
 5. Review the missing-input and validation messages. A filename or image reference does not establish that a scan has the correct modality, geometry, sequences or acquisition protocol.
-6. Prepare and download the request. The JSON preserves the selected model, draft inputs, optional patient/publication context and the reasons execution is blocked. It can be used as a handoff for a future adapter.
+6. Once all required inputs pass the draft checks, prepare and download the request. Incomplete drafts remain editable. The JSON preserves the selected model, draft inputs, optional patient/publication context and the reasons execution is blocked. It can be used as a handoff for a future adapter.
 
 Changing a model, patient or input draft must produce a corresponding new request. Keep the downloaded request with its own inputs and provenance when handing it to a teammate; do not treat an older request as describing a new selection.
 
@@ -123,7 +123,7 @@ Datasets for inference and datasets for evaluation are separate needs. A pretrai
 
 ## Verification of this update
 
-The focused suite passed **87 tests**, with **one skipped** optional real-data I3LUNG test, on Python 3.12 with Streamlit 1.68.0 and Plotly 6.9.0. The optional release ZIPs are absent from this checkout. Tests cover the twelve selections, organ/task/search filtering, input validation, incomplete request planning, stale-request removal, patient separation, the actual app entry point with a missing database, existing survival horizon values and explicit version selection, plus the unchanged survival storage contract. Added checks exercise I3LUNG catalog navigation and preserved published-output values using small synthetic release archives, subject isolation, missing results, and access without TCGA imaging dependencies. Synthetic regressions also verify fixed 3D scale and feature-comparison reference selection. These are Streamlit AppTest and fixture-based checks, not browser interaction or external model accuracy tests.
+Before the input-completeness change, the focused suite passed **87 tests**, with **one skipped** optional real-data I3LUNG test, on Python 3.12 with Streamlit 1.68.0 and Plotly 6.9.0. The optional release ZIPs are absent from this checkout. Tests cover the twelve selections, organ/task/search filtering, input validation, incomplete request planning, stale-request removal, patient separation, the actual app entry point with a missing database, existing survival horizon values and explicit version selection, plus the unchanged survival storage contract. Added checks exercise I3LUNG catalog navigation and preserved published-output values using small synthetic release archives, subject isolation, missing results, and access without TCGA imaging dependencies. Synthetic regressions also verify fixed 3D scale and feature-comparison reference selection. These are Streamlit AppTest and fixture-based checks, not browser interaction or external model accuracy tests.
 
 From the project root, after installing the full test dependencies, reproduce the checks with:
 

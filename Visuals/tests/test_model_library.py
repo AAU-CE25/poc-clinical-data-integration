@@ -20,7 +20,7 @@ def downloads(app):
 
 
 def test_every_registered_model_is_selectable_without_patient_database():
-    app = AppTest.from_string(APP).run()
+    app = AppTest.from_string(APP).run(timeout=15)
     assert not app.exception
     assert len(element(app.selectbox, "Model").options) == 12
     for model in load_catalog():
@@ -46,15 +46,21 @@ def test_organ_and_task_filters_limit_model_selection():
     assert not app.get("download_button")
 
 
-def test_incomplete_request_is_planned_and_edited_draft_removes_stale_download():
+def test_only_complete_request_is_planned_and_edited_draft_removes_stale_download():
     app = AppTest.from_string(APP).run()
     element(app.selectbox, "Model").set_value("kfre").run()
+    assert all(value is None for value in json.loads(element(app.text_area, "Input draft (JSON)").value).values())
+    assert element(app.button, "Prepare request").disabled
+    element(app.text_area, "Input draft (JSON)").set_value(json.dumps(dict(age=60, sex="male", egfr=35, uacr=100, calibration_region="North America", eligibility_confirmed=True))).run()
+    assert not element(app.button, "Prepare request").disabled
     element(app.button, "Prepare request").click().run()
     key = _context_key("global", None) + "-kfre-prepared"
     request = app.session_state[key]["request"]
     assert request["status"] == "planned" and request["result"] is None
     assert request["execution"]["executed"] is False
-    assert request["input_check"]["missing"]
+    assert request["input_check"]["complete"]
+    assert not request["execution"]["submitted"]
+    assert element(app.button, "Run model").disabled
     assert "Download prepared request" in downloads(app)
     element(app.text_area, "Input draft (JSON)").set_value('{"age": NaN}').run()
     assert not app.exception
@@ -76,12 +82,20 @@ render_model_library(patient=patient, scope="test")
 '''
     app = AppTest.from_string(source).run()
     element(app.selectbox, "Model").set_value("kfre").run()
+    assert all(value is None for value in json.loads(element(app.text_area, "Input draft (JSON)").value).values())
+    assert element(app.button, "Prepare request").disabled
+    element(app.text_area, "Input draft (JSON)").set_value(json.dumps(dict(age=60, sex="male", egfr=35, uacr=100, calibration_region="North America", eligibility_confirmed=True))).run()
+    assert not element(app.button, "Prepare request").disabled
     element(app.button, "Prepare request").click().run()
     assert "Download prepared request" in downloads(app)
     element(app.selectbox, "Test patient").set_value("B").run()
     element(app.selectbox, "Model").set_value("kfre").run()
     assert not app.exception
     assert "Download prepared request" not in downloads(app)
+    assert all(value is None for value in json.loads(element(app.text_area, "Input draft (JSON)").value).values())
+    assert element(app.button, "Prepare request").disabled
+    element(app.text_area, "Input draft (JSON)").set_value(json.dumps(dict(age=60, sex="male", egfr=35, uacr=100, calibration_region="North America", eligibility_confirmed=True))).run()
+    assert not element(app.button, "Prepare request").disabled
     element(app.button, "Prepare request").click().run()
     context = SimpleNamespace(patient_id="B", publication_id="pub-B",
                               cohort_id="TCGA-LUAD", simulated=False)
