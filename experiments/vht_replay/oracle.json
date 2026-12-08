@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "archive_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+  "clinical_patients": 585,
+  "first_usable_day_arm": {"issued": 458, "matched": 258, "agreements": 205},
+  "real": {
+    "patient_id": "TCGA-05-5420",
+    "rows": [
+      [1479, "31", "TF-Tumor Free", "145cb827-4c71-43c2-b447-67a6fd039c22"],
+      [1480, "457", "WT-With Tumor", "5fa8faf9-a802-4ffc-b96f-62b3d031e5c5"],
+      [1481, "245", "'--", "c71c88c5-a726-4fa3-bf50-c6f7f09b24b2"],
+      [1482, "457", "WT-With Tumor", "f8b1b321-a41b-42e7-a59a-88ce50ac9bbd"]
+    ],
+    "issue_day": 31,
+    "output": "tumor_free",
+    "stale_cutoff": 365,
+    "stale_age": 334,
+    "target_day": 457,
+    "target": "with_tumor",
+    "gap_days": 426,
+    "agreement": false
+  },
+  "synthetic": {
+    "patient_id": "SYNTHETIC-01",
+    "issue_day": 10,
+    "issue_arrival": 1,
+    "output": "tumor_free",
+    "late_day": 5,
+    "late_arrival": 2,
+    "target_day": 20,
+    "first_target_arrival": 3,
+    "first_target": "with_tumor",
+    "first_agreement": false,
+    "corrected_target_arrival": 4,
+    "corrected_target": "tumor_free",
+    "corrected_agreement": true,
+    "conflict_day": 25,
+    "conflict_arrival": 6,
+    "active_rows_after_duplicate": 5
+  },
+  "policy_comparison": {"cutoffs": [180, 365], "max_age_days": [null, 180]}
+}

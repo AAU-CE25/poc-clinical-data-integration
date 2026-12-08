@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "input_manifest": "oracle.json",
+  "seed": 5420,
+  "cutoffs": [180, 365],
+  "max_age_days": [null, 180],
+  "history_multipliers": [1, 10],
+  "change_percentages": [1, 10, 100],
+  "replay_modes": ["full", "selective"],
+  "executors": ["sequential", "local_processes", "same_host_http_control", "two_host_http"],
+  "parallel_workers": 2,
+  "batch_size": 32,
+  "trials_per_configuration": 5,
+  "expected_comparison": "same canonical per-patient results and coverage as sequential full replay",
+  "failure_cases": ["worker_loss", "response_loss", "duplicate_response"]
+}

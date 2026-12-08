@@ -141,12 +141,19 @@ with st.sidebar:
 </h2>
 """, unsafe_allow_html=True)
     # A code-only checkout can browse the catalog before any cohort import.
-    default_workspace = 0 if (ROOT / "gold/patient_bundles").is_dir() else 1
-    workspace = st.radio("Workspace", ["Patient browser", "Model library", "Dynamic VHT demo"],
-                         index=default_workspace, horizontal=True, key="vht-workspace")
+    workspaces = ["Patient browser", "Patient evolution", "Model library", "Dynamic VHT demo"]
+    default_workspace = "Patient browser" if (ROOT / "gold/patient_bundles").is_dir() else "Model library"
+    workspace = st.radio("Workspace", workspaces, index=workspaces.index(default_workspace),
+                         horizontal=True, key="vht-workspace")
 
 if workspace == "Model library":
     render_model_library(scope="global")
+    st.stop()
+
+if workspace == "Patient evolution":
+    from vht_replay_view import render_patient_evolution
+
+    render_patient_evolution(ASSETS, ROOT, publication_index, patient_view)
     st.stop()
 
 # Keep the independent I3LUNG release accessible without the TCGA lakehouse
