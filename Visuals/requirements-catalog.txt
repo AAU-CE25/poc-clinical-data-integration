@@ -1,0 +1,4 @@
+# Browse and prepare model requests without installing the imaging/database stack.
+# This does not install any external clinical inference runtime or model weights.
+streamlit>=1.68,<2
+plotly>=6.9,<7

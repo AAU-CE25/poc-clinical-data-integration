@@ -4,6 +4,12 @@ This semester project explores how clinical data, patient-specific imaging and p
 
 **Status: clinical data, verified 3D surfaces and the LUAD survival model are connected. Run `python -m streamlit run vht_app.py` from Visuals to use the dashboard; notebook 09 republishes the packaged prediction outputs.**
 
+**Model library update (7 December 2026):** the dashboard now includes 12 selectable modules: the existing survival integration and 11 additional models. Filter by organ/task, inspect inputs and prepare downloadable requests even without a dataset. New model runtimes are explicitly pending; selecting a model does not execute it. See [MODEL_LIBRARY.md](MODEL_LIBRARY.md) for startup, scope and the adapter handoff.
+
+For a code-only demonstration, install `Visuals/requirements-catalog.txt` and open **Model library**. It is the default workspace when no local patient lakehouse exists. Existing patients access the same library through **Predictions**; the published Cox curves remain connected.
+
+This update is based on `feature/vht-visualization` at `ee2c81c`. It preserves the I3LUNG browser and its published MLEF outputs, radiomics comparisons, DICOM slice information and fixed 3D anatomy scale. I3LUNG subjects can open the same catalog from **Predictions → Model library** without a TCGA database.
+
 This is a patient-specific research prototype contributing towards a VHT. It does not currently simulate a patient's changing anatomy or automatically update predictions from new observations.
 
 ## What works
@@ -106,7 +112,7 @@ Select **Python (VHT lung)** in the notebooks. These commands do not require act
 
 The completed user import ran under Python 3.14.3 on Windows. Development checks also ran under Python 3.12 on Linux. The requirements file uses compatible version ranges; it is not an exact environment lockfile.
 
-Maintain **one `Visuals/requirements.txt`** for the dashboard, publication and integration checks. Prediction display reads validated JSON/Delta, so no additional ML dependency or executable model loading is needed. Rebuilding the model export uses the separately preserved Python 3.12 training dependencies in `ML/survival_demo/requirements.txt`; see `INTEGRATION.md`.
+Use **`Visuals/requirements.txt`** for the full dashboard, publication and integration checks. `Visuals/requirements-catalog.txt` is a smaller alternative for the model library alone; it does not install imaging or database tooling. Prediction display reads validated JSON/Delta, so no additional ML dependency or executable model loading is needed. Rebuilding the model export uses the separately preserved Python 3.12 training dependencies in `ML/survival_demo/requirements.txt`; see `INTEGRATION.md`.
 
 ## Project-relative paths and moving the project
 

@@ -5,15 +5,11 @@ import os
 import streamlit as st
 
 from vht_data_source import IsolatedLakehouseDataSource
-from vht_imaging import read_surface
-from vht_anatomy_viewer import clear_viewer_cache
 from vht_body import REGIONS
 from vht_timeline import timeline_figure, COLORS
-from vht_prediction_views import (render_prediction_output,
-                                  render_spatial_field_demo, patient_spatial_geometry)
+from vht_model_library import render_model_library
 
-from vht_workspace import (render_prediction_selector, render_navigation, availability_panel, anatomical_overview, clinical_summary_panel, render_imaging_inspection)
-from vht_progression_views import (render_recorded_comparison, render_lesion_progression, render_metastatic_demo)
+from vht_workspace import (render_navigation, availability_panel, anatomical_overview, clinical_summary_panel, render_imaging_inspection)
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
@@ -144,18 +140,39 @@ with st.sidebar:
   Patient browser
 </h2>
 """, unsafe_allow_html=True)
-    workspace = st.radio("Workspace", ["Patient browser", "Dynamic VHT demo"],
-                         horizontal=True, key="vht-workspace")
+    # A code-only checkout can browse the catalog before any cohort import.
+    default_workspace = 0 if (ROOT / "gold/patient_bundles").is_dir() else 1
+    workspace = st.radio("Workspace", ["Patient browser", "Model library", "Dynamic VHT demo"],
+                         index=default_workspace, horizontal=True, key="vht-workspace")
+
+if workspace == "Model library":
+    render_model_library(scope="global")
+    st.stop()
+
+# Keep the independent I3LUNG release accessible without the TCGA lakehouse
+# or its imaging dependencies.
+if workspace == "Patient browser":
+    cohort = st.sidebar.selectbox("Cohort", ["All TCGA", "TCGA-LUAD", "TCGA-LUSC", "I3LUNG"])
+    if cohort == "I3LUNG":
+        from vht_i3lung_views import render_i3lung
+        render_i3lung(ASSETS / "data" / "i3lung")
+        st.stop()
+
+# These dependencies are only needed by the TCGA and dynamic imaging views.
+try:
+    from vht_imaging import read_surface
+    from vht_anatomy_viewer import clear_viewer_cache
+    from vht_prediction_views import render_spatial_field_demo, patient_spatial_geometry
+    from vht_progression_views import (render_recorded_comparison, render_lesion_progression,
+                                       render_metastatic_demo)
+except ImportError as exc:
+    st.error(f"The TCGA and dynamic workspaces need the full Visuals/requirements.txt environment: {exc}")
+    st.info("Model library and the I3LUNG cohort remain available from the sidebar.")
+    st.stop()
 
 if workspace == "Dynamic VHT demo":
     from vht_dynamic_demo import render_demo
     render_demo()
-    st.stop()
-
-cohort = st.sidebar.selectbox("Cohort", ["All TCGA", "TCGA-LUAD", "TCGA-LUSC", "I3LUNG"])
-if cohort == "I3LUNG":
-    from vht_i3lung_views import render_i3lung
-    render_i3lung(ASSETS / "data" / "i3lung")
     st.stop()
 
 with st.sidebar:
@@ -218,6 +235,14 @@ with patient_context:
     st.markdown(f"Verified local imaging: **{len(patient.studies)} / {patient.annotation_count} annotation sets**")
 if patient.simulated:
     st.info("Simulated clinic export, not a new clinical assessment.")
+
+
+def load_patient_outputs(selected_patient):
+    return published_predictions(str(ROOT), str(ASSETS), selected_patient.patient_id,
+                                 selected_patient.publication_id, selected_patient.cohort_id,
+                                 selected_patient.simulated, selected_patient)
+
+
 pages = ["Overview", "Imaging", "Timeline", "Clinical records", "Predictions", "Provenance"]
 if st.session_state.get("patient_view_page") not in pages:
     st.session_state["patient_view_page"] = "Overview"
@@ -273,9 +298,11 @@ elif page == "Imaging":
     region = st.selectbox("Region", list(REGIONS), key=region_key)
     st.session_state["anatomical_region"] = region
     if region != "Lungs":
-        st.info(f"{region} is outside the current lung-cancer prototype scope. "
-                "No patient-specific model is provided for this region.")
+        st.info(f"No patient-specific imaging is connected for {region}. "
+                "You can explore the registered models and their input requirements below.")
         st.caption("This does not indicate whether the organ is healthy or diseased.")
+        render_model_library(patient=patient, scope=f"organ-{region}", initial_organ=region,
+                             published_loader=load_patient_outputs)
     elif not patient.studies:
         st.subheader("Patient-specific thoracic imaging")
         st.caption(f"0 verified local annotation sets of {patient.annotation_count} published sets.")
@@ -365,37 +392,22 @@ elif page == "Clinical records":
     render_clinical_records(patient, bid)
 
 elif page == "Predictions":
-    st.subheader("Prediction visualization")
-    output_type = render_prediction_selector(f"prediction-type-{bid}")
-    if output_type == "Illustrative lesion & treatment progression":
-        render_lesion_progression(patient, bid)
-    elif output_type == "Illustrative spatial field":
-        render_spatial_field_demo(patient, bid)
-    elif output_type == "Illustrative metastatic progression":
-        render_metastatic_demo(patient, bid)
+    section = st.radio("Prediction workspace", ["Model library", "Illustrative views"],
+                       horizontal=True, key=f"prediction-workspace-{bid}")
+    if section == "Model library":
+        render_model_library(patient=patient, scope="patient-predictions",
+                             published_loader=load_patient_outputs)
     else:
-        st.subheader("Survival over time")
-        if patient.simulated:
-            st.info("Published predictions are withheld for simulated clinic publications.")
-        elif patient.cohort_id != "TCGA-LUAD":
-            st.info("The currently integrated survival model does not cover this cohort.")
+        st.caption("These visual demonstrations use invented prediction values; they are separate from the model library.")
+        output_type = st.radio("Illustrative output", ["Lesion & treatment progression",
+                              "Spatial field", "Metastatic progression"], horizontal=True,
+                              key=f"illustrative-type-{bid}")
+        if output_type == "Lesion & treatment progression":
+            render_lesion_progression(patient, bid)
+        elif output_type == "Spatial field":
+            render_spatial_field_demo(patient, bid)
         else:
-            try:
-                predictions = published_predictions(str(ROOT), str(ASSETS), patient.patient_id,
-                                                    patient.publication_id, patient.cohort_id, patient.simulated, patient)
-            except Exception as exc:
-                st.error(f"Prediction unavailable: {exc}")
-                st.stop()
-            if not predictions:
-                st.info("No published model output is available for this patient.")
-            else:
-                options = {r["model"]["version"]: r for r in predictions}
-                version = st.selectbox("Published model output", list(options), index=0 if len(options) == 1 else None,
-                                       key=f"prediction-{bid}")
-                if version is not None:
-                    render_prediction_output(options[version], patient, bid, version)
-                else:
-                    st.caption("Select a published model output to inspect its visualization.")
+            render_metastatic_demo(patient, bid)
 
 else:
     st.subheader("Publication and asset provenance")

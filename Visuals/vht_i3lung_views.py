@@ -1,5 +1,6 @@
 """Patient browser pages for the retrospective I3LUNG release."""
 from math import isfinite
+from types import SimpleNamespace
 from zipfile import BadZipFile, ZipFile
 import plotly.graph_objects as go
 import streamlit as st
@@ -82,7 +83,8 @@ def render_i3lung(directory):
     st.caption(f"I3LUNG · Subject {subject} · Center {cb['CENTER']} · {cb['SET']}")
     if page == "Predictions":
         st.subheader("Prediction visualization")
-        mode = render_prediction_selector(f"i3-prediction-{subject}", extra_options=("Published disease control",))
+        mode = render_prediction_selector(f"i3-prediction-{subject}",
+                                          extra_options=("Published disease control", "Model library"))
         if mode in ("Published survival", "Published disease control"):
             st.subheader("Survival at fixed horizons" if mode == "Published survival" else "Disease control")
             st.caption("I3LUNG · MLEF · published model outputs")
@@ -90,6 +92,16 @@ def render_i3lung(directory):
                 st.caption("Independent estimates at 6 and 24 months. No continuous survival curve was released in this sample.")
             _prediction_panel(scores.get(subject, {}), out,
                               ("OS_6", "OS_24") if mode == "Published survival" else ("DCR",))
+        elif mode == "Model library":
+            from vht_model_library import render_model_library
+
+            # Namespace the release's subject ID; it is not a TCGA patient or a
+            # lakehouse publication. Draft input values remain user supplied.
+            context = SimpleNamespace(patient_id=f"I3LUNG:{subject}", cohort_id="I3LUNG",
+                                      publication_id=None, simulated=False)
+            st.caption("I3LUNG results remain under Published survival and Published disease control. "
+                       "The catalog below prepares separate requests for future model execution.")
+            render_model_library(patient=context, scope="i3lung", initial_organ="Lungs")
         else:
             reasons = {"Illustrative lesion & treatment progression": "No serial lesion measurements or treatment trajectories.",
                        "Illustrative spatial field": "No voxel grid, lesion mask, or spatial prediction field.",

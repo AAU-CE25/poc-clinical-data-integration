@@ -13,6 +13,11 @@ import time
 ASSETS = Path(__file__).resolve().parent.parent
 OUTPUTS = ("Published survival", "Illustrative lesion & treatment progression",
            "Illustrative spatial field", "Illustrative metastatic progression")
+ILLUSTRATIVE_OUTPUTS = {
+    "Illustrative lesion & treatment progression": "Lesion & treatment progression",
+    "Illustrative spatial field": "Spatial field",
+    "Illustrative metastatic progression": "Metastatic progression",
+}
 
 
 def coverage(root):
@@ -72,6 +77,7 @@ def benchmark(root, patient_id, repeats, timeout):
     bid = rows.iloc[0].bundle_id
     os.environ["VHT_LAKEHOUSE_ROOT"] = str(root.resolve())
     app = AppTest.from_file(str(ASSETS / "vht_app.py"), default_timeout=timeout)
+    app.session_state["vht-workspace"] = "Patient browser"
 
     def checked_run():
         start = time.perf_counter()
@@ -104,14 +110,29 @@ def benchmark(root, patient_id, repeats, timeout):
         for name in OUTPUTS:
             app.radio(key="patient_view_page").set_value("Overview")
             checked_run()
-            # Set the persisted prediction selection before entering the page,
+            # Set both levels of prediction navigation before entering the page,
             # so this measures exactly one render of the requested view.
-            app.session_state[f"prediction-type-{bid}-stored"] = name
+            section = "Model library" if name == "Published survival" else "Illustrative views"
+            app.session_state[f"prediction-workspace-{bid}"] = section
+            if name in ILLUSTRATIVE_OUTPUTS:
+                app.session_state[f"illustrative-type-{bid}"] = ILLUSTRATIVE_OUTPUTS[name]
             app.radio(key="patient_view_page").set_value("Predictions")
             elapsed = checked_run()
-            current = widget(app.radio, "Output type")
-            if current.value != name:
-                raise RuntimeError(f"Expected {name!r}, rendered {current.value!r}")
+            current = widget(app.radio, "Prediction workspace")
+            if current.value != section:
+                raise RuntimeError(f"Expected workspace {section!r}, rendered {current.value!r}")
+            if name == "Published survival":
+                selected_model = widget(app.selectbox, "Model").value
+                if selected_model != "survival_cox":
+                    raise RuntimeError(f"Expected 'survival_cox', rendered {selected_model!r}")
+                if not any(item.label == "Estimated survival" for item in app.metric):
+                    raise RuntimeError("No published survival curve was rendered. Use a patient with "
+                                       "one available published TCGA-LUAD survival output.")
+            else:
+                current = widget(app.radio, "Illustrative output")
+                expected = ILLUSTRATIVE_OUTPUTS[name]
+                if current.value != expected:
+                    raise RuntimeError(f"Expected {expected!r}, rendered {current.value!r}")
             times[name].append(elapsed)
             print(f"Round {round_index + 1} | {name:44} | {elapsed:.3f} s", flush=True)
     print("\nSummary")

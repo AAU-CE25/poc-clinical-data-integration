@@ -5,12 +5,14 @@ REGIONS = {
     "Brain": (0, 8.57),
     "Thyroid": (0, 7.55),
     "Lungs": (-0.57, 6.56),
+    "Breast": (-0.70, 6.30),
     "Heart": (0.34, 6.25),
     "Liver": (-0.60, 5.48),
     "Stomach": (0.47, 5.58),
     "Kidneys": (0.65, 5.07),
     "Intestines": (-0.50, 4.25),
     "Bladder": (0, 3.60),
+    "Prostate": (0, 3.22),
 }
 
 # Generic vector illustration in arbitrary coordinates. No patient-derived anatomy.
@@ -56,6 +58,10 @@ ORGANS = {
         "Q 1.02,5.97 0.83,5.78 Q 0.64,5.63 0.48,5.84 "
         "Q 0.38,6.02 0.25,6.18 L 0.15,6.92 Z",
     ],
+    "Breast": [
+        "M -0.91,6.45 Q -1.02,6.15 -0.71,6.10 Q -0.42,6.15 -0.49,6.45 Q -0.70,6.60 -0.91,6.45 Z",
+        "M 0.91,6.45 Q 1.02,6.15 0.71,6.10 Q 0.42,6.15 0.49,6.45 Q 0.70,6.60 0.91,6.45 Z",
+    ],
     "Heart": [
         "M 0.27,6.65 Q 0.06,6.75 -0.02,6.51 Q -0.07,6.25 0.14,6.08 "
         "L 0.44,5.85 Q 0.66,6.17 0.62,6.45 Q 0.55,6.69 0.27,6.65 Z"
@@ -86,17 +92,22 @@ ORGANS = {
         "Q 0.30,3.49 0.09,3.43 L 0.06,3.31 L -0.06,3.31 "
         "L -0.09,3.43 Q -0.30,3.49 -0.32,3.75 Z",
     ],
+    "Prostate": [
+        "M -0.18,3.35 Q -0.29,3.17 0,3.10 Q 0.29,3.17 0.18,3.35 Z",
+    ],
 }
 LABELS = {
     "Brain": (2.0, 8.72),
     "Thyroid": (-2.0, 7.75),
     "Lungs": (-2.0, 6.75),
+    "Breast": (-2.0, 6.05),
     "Heart": (2.0, 6.65),
     "Liver": (-2.0, 5.48),
     "Stomach": (2.0, 5.85),
     "Kidneys": (2.0, 4.95),
     "Intestines": (-2.0, 4.25),
     "Bladder": (2.0, 3.65),
+    "Prostate": (-2.0, 3.20),
 }
 
 def body_figure(verified_studies: int, theme=None):
@@ -118,7 +129,7 @@ def body_figure(verified_studies: int, theme=None):
     fig.add_shape(type="path", path="M 0,7.65 L 0,6.76 L -0.36,6.45 M 0,6.76 L 0.36,6.45",
                   line=dict(color=organ_line, width=3), layer="below")
     # Kidneys are posterior; draw them before the anterior organs.
-    for name in ("Brain", "Kidneys", "Lungs", "Thyroid", "Heart", "Stomach", "Liver", "Intestines", "Bladder"):
+    for name in ("Brain", "Kidneys", "Lungs", "Thyroid", "Heart", "Breast", "Stomach", "Liver", "Intestines", "Bladder", "Prostate"):
         paths = ORGANS[name]
         highlighted = name == "Lungs" and available
         for path in paths:
@@ -132,7 +143,7 @@ def body_figure(verified_studies: int, theme=None):
     status = [
         "Verified local thoracic annotations" if n == "Lungs" and available
         else "No verified local thoracic annotations" if n == "Lungs"
-        else "Region outside current prototype scope" for n in names
+        else "No patient imaging connected; explore model requirements" for n in names
     ]
     colors = [active if n == "Lungs" and available else muted for n in names]
     for n, color in zip(names, colors):

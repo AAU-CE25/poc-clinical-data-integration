@@ -2,6 +2,23 @@
 
 The supported entry point is the Streamlit research dashboard. See [VISUALIZATION.md](VISUALIZATION.md) for design, validation results, benchmarks and limitations.
 
+## Browse models without a dataset
+
+The **Model library** workspace lists the existing survival integration and eleven additional model candidates. It opens by default when the local clinical lakehouse is absent. See [../MODEL_LIBRARY.md](../MODEL_LIBRARY.md) for model selection, input checks, planned requests and remaining runtime work.
+
+From `Visuals`, a catalog-only environment can use:
+
+```powershell
+python -m pip install -r requirements-catalog.txt
+python -m streamlit run vht_app.py
+```
+
+This enables catalog browsing and request preparation. Patient imaging and published-survival access still use the full environment below. New external model inference is not enabled by installing the catalog dependencies.
+
+The optional **Patient browser → I3LUNG** route is independent of the TCGA lakehouse. Put the existing `I3LUNG_DATA.zip` release and, optionally, `i3lung_prediction_sample.zip` in `Visuals/data/i3lung`. Its Predictions page keeps the published survival and disease-control views and adds **Model library** for draft requests. This update does not include those optional datasets.
+
+Launch the canonical `Visuals/vht_app.py` above. The upstream `Visuals/Visuals/` copies are not the supported entry point.
+
 ## Run with existing data
 
 From the repository root in an activated Python environment:

@@ -1,0 +1,1013 @@
+{
+  "schema_version": 1,
+  "catalog_version": "2026-12-06.1",
+  "models": [
+    {
+      "id": "survival_cox",
+      "name": "Clinical Cox survival",
+      "organs": [
+        "Lungs"
+      ],
+      "task": "Survival",
+      "summary": "Published overall-survival curves from the existing TCGA-LUAD clinical model.",
+      "endpoint": "overall_survival",
+      "output_kind": "survival_probability",
+      "horizons": [
+        "365 days",
+        "730 days"
+      ],
+      "population": "TCGA-LUAD research cohort; retrospective estimates from recorded diagnosis.",
+      "input_requirements": [
+        {
+          "id": "age",
+          "label": "Age",
+          "type": "number",
+          "required": true,
+          "description": "Age at the model input/index assessment, not an inferred current age.",
+          "unit": "years",
+          "min": 18,
+          "max": 100
+        },
+        {
+          "id": "sex",
+          "label": "Sex used by the published equation",
+          "type": "enum",
+          "required": true,
+          "description": "Use the input definition of the selected model; do not infer from names or images.",
+          "options": [
+            "female",
+            "male"
+          ]
+        },
+        {
+          "id": "stage",
+          "label": "Cancer stage",
+          "type": "enum",
+          "required": true,
+          "description": "Cancer stage",
+          "options": [
+            "I",
+            "II",
+            "III",
+            "IV"
+          ]
+        },
+        {
+          "id": "smoking_status",
+          "label": "Smoking status",
+          "type": "enum",
+          "required": false,
+          "description": "Missing smoking status is handled by the preserved model pipeline.",
+          "options": [
+            "never",
+            "current",
+            "former_recent",
+            "former_15plus",
+            "former_unknown"
+          ]
+        },
+        {
+          "id": "pack_years",
+          "label": "Pack-years",
+          "type": "number",
+          "required": false,
+          "description": "Missing smoking exposure is handled by the preserved model pipeline.",
+          "unit": "pack-years",
+          "min": 0,
+          "max": 300
+        }
+      ],
+      "readiness": "Published outputs connected",
+      "runtime": "Published JSON/Delta results; separate preserved Python training/export environment.",
+      "access": "Packaged project research artifact; preserve provenance and original model-specific checks.",
+      "source_url": "https://github.com/AAU-CE25/poc-clinical-data-integration",
+      "limitations": [
+        "The dashboard reads published results; editing these proposed inputs does not recalculate them.",
+        "Available LUAD outputs are linked by patient identity, not to the selected XML snapshot or scan.",
+        "The model is not validated for LUSC or another cancer cohort.",
+        "No patient-specific confidence interval is supplied."
+      ],
+      "next_steps": [
+        "Use a supported patient publication to view the existing survival results.",
+        "Keep the current export and held-out/refit distinctions unchanged.",
+        "Implement and evaluate a separate new-input inference adapter before enabling recalculation."
+      ],
+      "integration_kind": "published_results",
+      "runtime_ready": false,
+      "local_validation": "Internal LUAD cross-validation; no external project clinical validation",
+      "artifact_version": null
+    },
+    {
+      "id": "kfre",
+      "name": "KFRE — kidney failure risk",
+      "organs": [
+        "Kidneys"
+      ],
+      "task": "Future risk",
+      "summary": "Four-variable equation for treated kidney failure risk.",
+      "endpoint": "treated_kidney_failure",
+      "output_kind": "risk_probability",
+      "horizons": [
+        "2 years",
+        "5 years"
+      ],
+      "population": "Adults with chronic kidney disease stages G3–G5 who are not already receiving kidney replacement therapy.",
+      "input_requirements": [
+        {
+          "id": "age",
+          "label": "Age",
+          "type": "number",
+          "required": true,
+          "description": "Age at the model input/index assessment, not an inferred current age.",
+          "unit": "years",
+          "min": 18,
+          "max": 120
+        },
+        {
+          "id": "sex",
+          "label": "Sex used by the published equation",
+          "type": "enum",
+          "required": true,
+          "description": "Use the input definition of the selected model; do not infer from names or images.",
+          "options": [
+            "female",
+            "male"
+          ]
+        },
+        {
+          "id": "egfr",
+          "label": "Estimated GFR",
+          "type": "number",
+          "required": true,
+          "description": "Model entry requires an appropriate CKD assessment; a single low value alone does not establish chronic disease.",
+          "unit": "mL/min/1.73m2",
+          "min_exclusive": 0,
+          "max_exclusive": 60
+        },
+        {
+          "id": "uacr",
+          "label": "Urine albumin-to-creatinine ratio",
+          "type": "number",
+          "required": true,
+          "description": "Use the measured urine albumin-to-creatinine ratio, not albumin alone. Convert other units upstream with a documented transformation.",
+          "unit": "mg/g",
+          "min_exclusive": 0
+        },
+        {
+          "id": "calibration_region",
+          "label": "Calibration region",
+          "type": "enum",
+          "required": true,
+          "description": "Select the published regional calibration appropriate to the intended population.",
+          "options": [
+            "North America",
+            "Non-North America"
+          ]
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm adult CKD G3–G5 and no current dialysis or kidney transplant replacement.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "CPU equation adapter to be implemented and numerically verified.",
+      "access": "Published equation; no official reusable code license established in the project review.",
+      "source_url": "https://kidneyfailurerisk.com/",
+      "limitations": [
+        "Outcome is kidney failure treated by dialysis or transplantation, not general kidney health.",
+        "Patient-level risk is not a spatial left/right-kidney prediction.",
+        "Regional calibration and intended population must be preserved."
+      ],
+      "next_steps": [
+        "Implement the exact published equation and calibration variants.",
+        "Verify published reference examples and unit conversion.",
+        "Connect renal observations and evaluate local calibration."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "amap",
+      "name": "aMAP — liver cancer risk score",
+      "organs": [
+        "Liver"
+      ],
+      "task": "Risk score",
+      "summary": "Score and risk stratum for hepatocellular carcinoma surveillance research.",
+      "endpoint": "hepatocellular_carcinoma_risk_score",
+      "output_kind": "score",
+      "horizons": [],
+      "population": "Chronic hepatitis/chronic liver disease populations matching the published model.",
+      "input_requirements": [
+        {
+          "id": "age",
+          "label": "Age",
+          "type": "number",
+          "required": true,
+          "description": "Age at the model input/index assessment, not an inferred current age.",
+          "unit": "years",
+          "min": 18,
+          "max": 120
+        },
+        {
+          "id": "sex",
+          "label": "Sex used by the published equation",
+          "type": "enum",
+          "required": true,
+          "description": "Use the input definition of the selected model; do not infer from names or images.",
+          "options": [
+            "female",
+            "male"
+          ]
+        },
+        {
+          "id": "albumin",
+          "label": "Albumin",
+          "type": "number",
+          "required": true,
+          "description": "Albumin",
+          "unit": "g/L",
+          "min_exclusive": 0
+        },
+        {
+          "id": "bilirubin",
+          "label": "Total bilirubin",
+          "type": "number",
+          "required": true,
+          "description": "Total bilirubin",
+          "unit": "umol/L",
+          "min_exclusive": 0
+        },
+        {
+          "id": "platelets",
+          "label": "Platelet count",
+          "type": "number",
+          "required": true,
+          "description": "Platelet count",
+          "unit": "10^9/L",
+          "min_exclusive": 0
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm the chronic liver disease/hepatitis population and applicable surveillance context.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "CPU equation adapter to be implemented and numerically verified.",
+      "access": "Published equation; no official packaged-code license established in the project review.",
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0168827820304785",
+      "limitations": [
+        "A score from 0 to 100 is not a percentage probability.",
+        "Absolute time-specific risk requires a justified calibration/survival mapping."
+      ],
+      "next_steps": [
+        "Implement the published equation, bounds and score strata.",
+        "Verify laboratory units and numeric references.",
+        "Validate intended-population performance before interpreting clinical risk."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "prevent",
+      "name": "AHA PREVENT",
+      "organs": [
+        "Heart"
+      ],
+      "task": "Future risk",
+      "summary": "Separate total cardiovascular disease, ASCVD and heart-failure risk estimates.",
+      "endpoint": "cardiovascular_disease_risk",
+      "output_kind": "risk_probability",
+      "horizons": [
+        "10 years",
+        "30 years (ages 30–59)"
+      ],
+      "population": "Adults without known cardiovascular disease; ages 30–79 for 10-year and 30–59 for 30-year estimates.",
+      "input_requirements": [
+        {
+          "id": "age",
+          "label": "Age",
+          "type": "number",
+          "required": true,
+          "description": "Age at the model input/index assessment, not an inferred current age.",
+          "unit": "years",
+          "min": 30,
+          "max": 79
+        },
+        {
+          "id": "sex",
+          "label": "Sex used by the published equation",
+          "type": "enum",
+          "required": true,
+          "description": "Use the input definition of the selected model; do not infer from names or images.",
+          "options": [
+            "female",
+            "male"
+          ]
+        },
+        {
+          "id": "systolic_bp",
+          "label": "Systolic blood pressure",
+          "type": "number",
+          "required": true,
+          "description": "Systolic blood pressure",
+          "unit": "mmHg",
+          "min_exclusive": 0
+        },
+        {
+          "id": "total_cholesterol",
+          "label": "Total cholesterol",
+          "type": "number",
+          "required": true,
+          "description": "Total cholesterol",
+          "unit": "mg/dL",
+          "min_exclusive": 0
+        },
+        {
+          "id": "hdl_cholesterol",
+          "label": "HDL cholesterol",
+          "type": "number",
+          "required": true,
+          "description": "HDL cholesterol",
+          "unit": "mg/dL",
+          "min_exclusive": 0
+        },
+        {
+          "id": "bmi",
+          "label": "Body mass index",
+          "type": "number",
+          "required": true,
+          "description": "Body mass index",
+          "unit": "kg/m2",
+          "min_exclusive": 0
+        },
+        {
+          "id": "egfr",
+          "label": "Estimated GFR",
+          "type": "number",
+          "required": true,
+          "description": "Estimated GFR",
+          "unit": "mL/min/1.73m2",
+          "min_exclusive": 0
+        },
+        {
+          "id": "diabetes",
+          "label": "Diabetes",
+          "type": "boolean",
+          "required": true,
+          "description": "Diabetes"
+        },
+        {
+          "id": "current_smoking",
+          "label": "Current smoking",
+          "type": "boolean",
+          "required": true,
+          "description": "Current smoking"
+        },
+        {
+          "id": "antihypertensive_medication",
+          "label": "Antihypertensive medication",
+          "type": "boolean",
+          "required": true,
+          "description": "Antihypertensive medication"
+        },
+        {
+          "id": "statin_use",
+          "label": "Statin use",
+          "type": "boolean",
+          "required": true,
+          "description": "Statin use"
+        },
+        {
+          "id": "risk_horizon",
+          "label": "Risk horizon",
+          "type": "enum",
+          "required": true,
+          "description": "Risk horizon",
+          "options": [
+            "10 years",
+            "30 years"
+          ]
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm absence of known cardiovascular disease and an applicable age/population. These checks do not replace the official code range checks.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "Official R/STATA implementation or independently verified adapter; not configured.",
+      "access": "Official code requires AHA access request and license agreement.",
+      "source_url": "https://professional.heart.org/en/guidelines-and-statements/about-prevent-calculator/",
+      "limitations": [
+        "Base variant only in this catalogue; optional UACR/HbA1c/social-deprivation extensions require explicit variants.",
+        "Thirty-year estimates must not be generated for ages 60–79.",
+        "US development/validation does not establish local population calibration."
+      ],
+      "next_steps": [
+        "Obtain official implementation access and record license/version.",
+        "Implement official input range and variant validation.",
+        "Map clinical observations and test each endpoint/horizon separately."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "sybil",
+      "name": "Sybil — lung cancer risk",
+      "organs": [
+        "Lungs"
+      ],
+      "task": "Future risk",
+      "summary": "Annual incident lung cancer risk from a suitable low-dose chest CT.",
+      "endpoint": "incident_lung_cancer",
+      "output_kind": "risk_probability",
+      "horizons": [
+        "1 year",
+        "2 years",
+        "3 years",
+        "4 years",
+        "5 years",
+        "6 years"
+      ],
+      "population": "Compatible lung screening/LDCT populations; this is not post-diagnosis survival.",
+      "input_requirements": [
+        {
+          "id": "ldct_series",
+          "label": "Low-dose chest CT series",
+          "type": "image",
+          "required": true,
+          "description": "A suitable axial low-dose CT DICOM series with preserved ordering, acquisition metadata and geometry. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm intended screening/risk-estimation context; the existing diagnosed TCGA lung cohort is not automatically eligible.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "Separate model runtime/container; official Ark HTTP service is a candidate adapter.",
+      "access": "Official code and pretrained artifacts documented under MIT; no weights installed here.",
+      "source_url": "https://github.com/reginabarzilaygroup/Sybil",
+      "limitations": [
+        "A generic chest CT or 3D lung surface is not a verified LDCT input.",
+        "Attention overlays are explanatory output, not tumor segmentations.",
+        "Published performance is not measured performance in this project."
+      ],
+      "next_steps": [
+        "Pin the official model/runtime artifact and implement an Ark or native adapter.",
+        "Validate DICOM series selection and upstream preprocessing.",
+        "Run compatible sample cases and evaluate the exact artifact on a suitable cohort."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "mirai",
+      "name": "Mirai — breast cancer risk",
+      "organs": [
+        "Breast"
+      ],
+      "task": "Future risk",
+      "summary": "Breast cancer risk from a four-view mammography examination.",
+      "endpoint": "incident_breast_cancer",
+      "output_kind": "risk_probability",
+      "horizons": [
+        "1 year",
+        "2 years",
+        "3 years",
+        "4 years",
+        "5 years"
+      ],
+      "population": "Patients with compatible screening mammography in the intended model population.",
+      "input_requirements": [
+        {
+          "id": "left_cc",
+          "label": "Left CC mammogram",
+          "type": "image",
+          "required": true,
+          "description": "Left craniocaudal mammography DICOM view. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "right_cc",
+          "label": "Right CC mammogram",
+          "type": "image",
+          "required": true,
+          "description": "Right craniocaudal mammography DICOM view. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "left_mlo",
+          "label": "Left MLO mammogram",
+          "type": "image",
+          "required": true,
+          "description": "Left mediolateral-oblique mammography DICOM view. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "right_mlo",
+          "label": "Right MLO mammogram",
+          "type": "image",
+          "required": true,
+          "description": "Right mediolateral-oblique mammography DICOM view. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm a compatible examination and intended population, with correct laterality and same-exam grouping.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "Separate model runtime/container; official Ark HTTP service is a candidate adapter.",
+      "access": "Official code and model release documented under MIT; no weights installed here.",
+      "source_url": "https://github.com/reginabarzilaygroup/Mirai",
+      "limitations": [
+        "A breast mesh or thoracic CT does not replace mammography inputs.",
+        "Needs a dedicated 2D mammography workflow rather than a 3D probability surface."
+      ],
+      "next_steps": [
+        "Pin official model artifacts and implement its documented inference interface.",
+        "Validate laterality, view type and examination grouping.",
+        "Add mammography visualization and evaluate target-population performance."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "totalsegmentator",
+      "name": "TotalSegmentator",
+      "organs": [
+        "Whole body",
+        "Brain",
+        "Thyroid",
+        "Lungs",
+        "Heart",
+        "Liver",
+        "Stomach",
+        "Kidneys",
+        "Intestines",
+        "Bladder",
+        "Prostate",
+        "Bones",
+        "Vessels"
+      ],
+      "task": "Segmentation",
+      "summary": "Segment supported anatomical structures in a CT or MRI acquisition.",
+      "endpoint": "anatomical_structure_segmentation",
+      "output_kind": "segmentation",
+      "horizons": [],
+      "population": "Compatible CT/MRI covering the desired structures; supported structures depend on the selected task.",
+      "input_requirements": [
+        {
+          "id": "image_volume",
+          "label": "CT or MRI acquisition",
+          "type": "image",
+          "required": true,
+          "description": "Actual CT or MRI data, not a previously rendered mesh; preserve affine, voxel spacing and source study identity. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "task_variant",
+          "label": "Task variant",
+          "type": "enum",
+          "required": true,
+          "description": "Select the matching official task; additional licensed tasks are not enabled.",
+          "options": [
+            "total (CT)",
+            "total_mr (MRI)"
+          ]
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "Isolated Python/CLI container with pinned task and weights; inference not configured.",
+      "access": "Default open tasks documented under Apache-2.0; specialized tasks can have separate license requirements.",
+      "source_url": "https://github.com/wasserth/TotalSegmentator",
+      "limitations": [
+        "Segmentation describes anatomy; it is not disease progression or a prognosis.",
+        "A scan supplies only the anatomy inside its field of view.",
+        "Masks/physical transforms are authoritative; surfaces are derived visualization assets."
+      ],
+      "next_steps": [
+        "Install and pin the selected official task and weights.",
+        "Implement mask ingestion with verified physical coordinates and structure identifiers.",
+        "Generalize the current lung/tumor/nodule asset schema and inspect output quality."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "brock",
+      "name": "Brock / PanCan — nodule malignancy",
+      "organs": [
+        "Lungs"
+      ],
+      "task": "Diagnostic risk",
+      "summary": "Probability that an assessed pulmonary nodule is malignant.",
+      "endpoint": "pulmonary_nodule_malignancy",
+      "output_kind": "risk_probability",
+      "horizons": [],
+      "population": "Pulmonary nodules in populations compatible with the selected Brock/PanCan model.",
+      "input_requirements": [
+        {
+          "id": "age",
+          "label": "Age",
+          "type": "number",
+          "required": true,
+          "description": "Age at the model input/index assessment, not an inferred current age.",
+          "unit": "years",
+          "min": 18,
+          "max": 120
+        },
+        {
+          "id": "sex",
+          "label": "Sex used by the published equation",
+          "type": "enum",
+          "required": true,
+          "description": "Use the input definition of the selected model; do not infer from names or images.",
+          "options": [
+            "female",
+            "male"
+          ]
+        },
+        {
+          "id": "family_history",
+          "label": "Family history of lung cancer",
+          "type": "boolean",
+          "required": true,
+          "description": "Family history of lung cancer"
+        },
+        {
+          "id": "emphysema",
+          "label": "Emphysema",
+          "type": "boolean",
+          "required": true,
+          "description": "Emphysema"
+        },
+        {
+          "id": "nodule_diameter",
+          "label": "Nodule diameter",
+          "type": "number",
+          "required": true,
+          "description": "Nodule diameter",
+          "unit": "mm",
+          "min_exclusive": 0
+        },
+        {
+          "id": "upper_lobe",
+          "label": "Upper-lobe location",
+          "type": "boolean",
+          "required": true,
+          "description": "Upper-lobe location"
+        },
+        {
+          "id": "nodule_type",
+          "label": "Nodule type",
+          "type": "enum",
+          "required": true,
+          "description": "Nodule type",
+          "options": [
+            "solid",
+            "part-solid",
+            "non-solid"
+          ]
+        },
+        {
+          "id": "nodule_count",
+          "label": "Nodule count",
+          "type": "number",
+          "required": true,
+          "description": "Nodule count",
+          "min": 1,
+          "integer": true
+        },
+        {
+          "id": "spiculation",
+          "label": "Spiculation",
+          "type": "boolean",
+          "required": true,
+          "description": "Spiculation"
+        },
+        {
+          "id": "nodule_id",
+          "label": "Nodule identifier",
+          "type": "text",
+          "required": true,
+          "description": "Stable identifier for the specific measured nodule, preserving its source study."
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm intended nodule population and clinically reviewed measurements for the selected equation variant.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "CPU equation adapter; official calculator is not redistributed.",
+      "access": "Official calculator has non-commercial/redistribution conditions; review permissions and exact variant.",
+      "source_url": "https://brocku.ca/lung-cancer-screening-and-risk-prediction/risk-calculators/",
+      "limitations": [
+        "Nodule detection alone does not provide every required predictor.",
+        "A nodule malignancy probability is neither overall survival nor a growth forecast."
+      ],
+      "next_steps": [
+        "Review calculator licensing and choose the exact equation variant.",
+        "Implement and verify a numeric adapter and nodule identity linkage.",
+        "Connect reviewed measurements and evaluate calibration."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "picai",
+      "name": "PI-CAI — prostate MRI detection",
+      "organs": [
+        "Prostate"
+      ],
+      "task": "Detection",
+      "summary": "Baseline candidate for current clinically significant prostate cancer detection.",
+      "endpoint": "clinically_significant_prostate_cancer_detection",
+      "output_kind": "detection_map",
+      "horizons": [],
+      "population": "Patients/scans meeting the chosen PI-CAI baseline acquisition and population criteria.",
+      "input_requirements": [
+        {
+          "id": "t2w",
+          "label": "T2-weighted MRI",
+          "type": "image",
+          "required": true,
+          "description": "Compatible prostate T2-weighted volume used as the detection-map reference grid. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "high_b_dwi",
+          "label": "High-b-value DWI",
+          "type": "image",
+          "required": true,
+          "description": "Compatible high-b-value diffusion-weighted prostate MRI. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "adc",
+          "label": "ADC map",
+          "type": "image",
+          "required": true,
+          "description": "Corresponding apparent diffusion coefficient map, with alignment and source identity checked. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm the exact baseline protocol and intended untreated population; verify criteria against the selected artifact.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "Separate MRI preprocessing/inference container; baseline/checkpoint not installed.",
+      "access": "Official baseline code is Apache-2.0; pin and verify the selected pretrained artifact and its terms.",
+      "source_url": "https://github.com/DIAGNijmegen/picai_nnunet_gc_algorithm",
+      "limitations": [
+        "Detects current disease; does not forecast future cancer progression.",
+        "The downloadable baseline is not the top-performing ensemble from the published comparison.",
+        "Exact baseline evaluation is pending in this project."
+      ],
+      "next_steps": [
+        "Select and document the exact checkpoint and preprocessing.",
+        "Add MRI sequence selection, alignment checks and map visualization.",
+        "Evaluate that artifact using appropriate case/lesion reference labels."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "brainager",
+      "name": "brainageR — brain age",
+      "organs": [
+        "Brain"
+      ],
+      "task": "Biomarker",
+      "summary": "Estimate brain age and, when chronological age is supplied, brain-age gap.",
+      "endpoint": "brain_age_estimation",
+      "output_kind": "age_estimate",
+      "horizons": [],
+      "population": "Structural T1 MRI compatible with the trained model and preprocessing pipeline.",
+      "input_requirements": [
+        {
+          "id": "t1_mri",
+          "label": "T1-weighted structural MRI",
+          "type": "image",
+          "required": true,
+          "description": "T1 structural brain MRI suitable for the documented tissue segmentation/preprocessing pipeline. An asset reference alone does not verify image compatibility."
+        },
+        {
+          "id": "chronological_age",
+          "label": "Chronological age",
+          "type": "number",
+          "required": true,
+          "description": "Required here to report a brain-age gap; not an inferred date-based value.",
+          "unit": "years",
+          "min": 18,
+          "max": 120
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm adult acquisition/population compatibility with the chosen model and preprocessing.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "Separate R/SPM preprocessing and GPR prediction environment; weights/PCA resources not installed.",
+      "access": "Official repository is LGPL-3.0; external preprocessing dependencies retain their own requirements.",
+      "source_url": "https://github.com/james-cole/brainageR",
+      "limitations": [
+        "Brain age and age gap are biomarkers, not dementia probabilities.",
+        "Image/preprocessing quality and age-related prediction bias require evaluation."
+      ],
+      "next_steps": [
+        "Pin the R/model/preprocessing dependencies and auxiliary resources.",
+        "Validate acquisition and preprocessing quality.",
+        "Add age-estimate presentation and assess bias in the target population."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "meld3",
+      "name": "MELD 3.0",
+      "organs": [
+        "Liver"
+      ],
+      "task": "Severity score",
+      "summary": "Specialist liver-transplant waiting-list severity/urgency score.",
+      "endpoint": "liver_transplant_waitlist_severity",
+      "output_kind": "score",
+      "horizons": [
+        "Associated with 90-day waitlist mortality; output is a score"
+      ],
+      "population": "Appropriate liver-transplant waiting-list candidates; not a general liver-health assessment.",
+      "input_requirements": [
+        {
+          "id": "sex",
+          "label": "Sex used by the published equation",
+          "type": "enum",
+          "required": true,
+          "description": "Use the input definition of the selected model; do not infer from names or images.",
+          "options": [
+            "female",
+            "male"
+          ]
+        },
+        {
+          "id": "bilirubin",
+          "label": "Total bilirubin",
+          "type": "number",
+          "required": true,
+          "description": "Total bilirubin",
+          "unit": "mg/dL",
+          "min_exclusive": 0
+        },
+        {
+          "id": "creatinine",
+          "label": "Creatinine",
+          "type": "number",
+          "required": true,
+          "description": "Creatinine",
+          "unit": "mg/dL",
+          "min_exclusive": 0
+        },
+        {
+          "id": "inr",
+          "label": "INR",
+          "type": "number",
+          "required": true,
+          "description": "INR",
+          "min_exclusive": 0
+        },
+        {
+          "id": "sodium",
+          "label": "Sodium",
+          "type": "number",
+          "required": true,
+          "description": "Sodium",
+          "unit": "mmol/L",
+          "min_exclusive": 0
+        },
+        {
+          "id": "albumin",
+          "label": "Albumin",
+          "type": "number",
+          "required": true,
+          "description": "Albumin",
+          "unit": "g/dL",
+          "min_exclusive": 0
+        },
+        {
+          "id": "dialysis_qualifies",
+          "label": "Qualifying dialysis history",
+          "type": "boolean",
+          "required": true,
+          "description": "Apply the published MELD 3.0 dialysis rule; do not substitute a generic history of ever receiving dialysis."
+        },
+        {
+          "id": "eligibility_confirmed",
+          "label": "Intended population confirmed",
+          "type": "boolean",
+          "required": true,
+          "description": "Confirm the specialist waiting-list context and applicability of the published MELD 3.0 equation.",
+          "must_be_true": true
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "CPU equation adapter; published bounds, dialysis handling and rounding not yet implemented.",
+      "access": "Published equation; clinical allocation policies and software terms must be reviewed separately.",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8608337/",
+      "limitations": [
+        "A severity score is not a directly reported individual mortality percentage.",
+        "Do not present this as an allocation decision or as general liver health."
+      ],
+      "next_steps": [
+        "Implement published bounds, interactions, dialysis handling and rounding.",
+        "Check reference cases and define score interpretation separately from probability.",
+        "Validate specialist inputs and workflow."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    },
+    {
+      "id": "monai_lung_nodule",
+      "name": "MONAI — lung nodule detection",
+      "organs": [
+        "Lungs"
+      ],
+      "task": "Detection",
+      "summary": "Locate candidate pulmonary nodules as 3D bounding boxes with detection scores.",
+      "endpoint": "pulmonary_nodule_detection",
+      "output_kind": "detection_boxes",
+      "horizons": [],
+      "population": "Compatible chest CT following the exact MONAI lung_nodule_ct_detection bundle input/preprocessing specification.",
+      "input_requirements": [
+        {
+          "id": "chest_ct",
+          "label": "Chest CT volume",
+          "type": "image",
+          "required": true,
+          "description": "Chest CT suitable for the bundle, with original spacing, orientation, intensity information and complete source identity. An asset reference alone does not verify image compatibility."
+        }
+      ],
+      "readiness": "Catalogued — execution pending",
+      "runtime": "Pinned MONAI Bundle runtime and pretrained weights in an isolated environment; not installed.",
+      "access": "Official bundle documents Apache-2.0; verify bundled artifact metadata before installation.",
+      "source_url": "https://huggingface.co/MONAI/lung_nodule_ct_detection/blob/main/docs/README.md",
+      "limitations": [
+        "A detection score is not the probability that a nodule is malignant.",
+        "Boxes must be transformed correctly back to the source image frame."
+      ],
+      "next_steps": [
+        "Pin the bundle, weights and preprocessing configuration.",
+        "Implement input verification and source-coordinate detection output.",
+        "Evaluate lesion-level performance and add bounding-box visualization."
+      ],
+      "integration_kind": "planned_adapter",
+      "runtime_ready": false,
+      "local_validation": "Not evaluated on project patients",
+      "artifact_version": null
+    }
+  ]
+}
