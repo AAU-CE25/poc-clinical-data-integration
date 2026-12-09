@@ -31,6 +31,26 @@ def native_volume(geometry):
     return sum(lesion_measurements(c)["volume_cm3"] for c in components)
 
 
+def render_separate_examinations(first, second, field, scope):
+    """Display absolute surface measurements and independent examination scenes."""
+    items, rows = [], []
+    try:
+        for index, (study, color) in enumerate(zip((first, second), ("#7da8ba", "#b97078")), 1):
+            vertices, faces = read_surface(study[field])
+            spans = np.ptp(vertices, axis=0)
+            date = str(study_date(study) or "Undated")
+            rows.append({"Examination": date, "R/L span (mm)": round(float(spans[0]), 2),
+                         "A/P span (mm)": round(float(spans[1]), 2), "S/I span (mm)": round(float(spans[2]), 2)})
+            compact, faces = compact_surface(vertices, faces)
+            items.append((f"{index} · {date}", centered(compact), faces, color))
+        st.plotly_chart(mesh_comparison(items), width="stretch",
+                        key=f"replay-exams-{scope}-{first['seg_sop_uid']}-{second['seg_sop_uid']}-{field}")
+        st.dataframe(rows, hide_index=True, width="stretch")
+        st.caption("Independent centered surfaces at a shared millimetre scale. Spans describe the entire annotation surface.")
+    except (OSError, ValueError) as exc:
+        st.info(f"Could not display both surfaces. {exc}")
+
+
 def render_recorded_comparison(patient,bid):
     st.markdown("**Recorded anatomy comparison**")
     st.caption("Compare two dated annotation sets from the selected publication. "

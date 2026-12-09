@@ -25,7 +25,8 @@ def available_roles(study):
 
 def _camera(name):
     x, y, z = CAMERAS[name]
-    return dict(eye=dict(x=x, y=y, z=z),
+    # Move the camera closer along each preset's viewing direction.
+    return dict(eye=dict(x=.82*x, y=.82*y, z=.82*z),
                 up=dict(x=0, y=1, z=0) if name == "Superior" else dict(x=0, y=0, z=1))
 
 

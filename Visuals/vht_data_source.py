@@ -24,6 +24,7 @@ class PatientView:
     simulated: bool
     timeline: dict
     clinical_records: list = field(default_factory=list)
+    imaging_metadata: list = field(default_factory=list)
 
 
 class PatientDataSource(Protocol):
@@ -100,6 +101,7 @@ class LakehouseDataSource:
             snap.asset_checks, len(snap.records["annotations"]), bool(source),
             extract_timeline(snap.records["clinical_facts"]),
             structured_clinical_records(snap),
+            [json.loads(row["source_metadata_json"]) for row in snap.records["annotations"]],
         )
 
     def predictions(self, patient):
