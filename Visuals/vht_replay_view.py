@@ -440,9 +440,36 @@ def _review_context(section, review, history, state, assets, root, list_publicat
     _cox_context(history, assets.parent / "ML/exports/survival_predictions.json", scope)
 
 
+def _luad_dataset(assets):
+    archive = assets.parent / "ML/survival_demo/data/raw" / ARCHIVE_NAME
+    try:
+        stat = archive.stat()
+        return _read_archive(archive, stat.st_size, stat.st_mtime_ns)
+    except (OSError, ValueError, tarfile.TarError) as exc:
+        st.error(f"Frozen LUAD archive unavailable. {exc}")
+        return None
+
+
 def render_patient_evolution(assets, root, list_publications, get_patient):
     st.title("Patient evolution")
-    store = AnalysisStore(Path(os.environ.get("VHT_REPLAY_ROOT", assets.parent / "data/vht-replay")))
+    analysis_root = Path(os.environ.get("VHT_REPLAY_ROOT", assets.parent / "data/vht-replay"))
+    research_view = st.radio("Research view", ["Patient workspace", "Cohort analysis"], horizontal=True,
+                             key="replay-research-view")
+    if research_view == "Cohort analysis":
+        from vht_cohort_view import render_cohort_view
+
+        dataset = _luad_dataset(assets)
+        if dataset is not None:
+            render_cohort_view(analysis_root, dataset, POLICIES, REASONS)
+        return
+
+    handoff = st.session_state.pop("replay-cohort-handoff", None)
+    if handoff:
+        st.session_state["replay-mode"] = REAL
+        st.session_state["replay-visibility"] = RESTRICTED
+        st.session_state["replay-section"] = "Clinical evidence"
+        st.session_state.pop("replay-scope", None)
+    store = AnalysisStore(analysis_root)
     source_col, view_col, layout_col = st.columns([2, 2, 1])
     mode = source_col.radio("Replay source", [REAL, SYNTHETIC], horizontal=True, key="replay-mode")
     review = view_col.radio("Information scope", [RESTRICTED, RETROSPECTIVE], key="replay-visibility") == RETROSPECTIVE
@@ -454,15 +481,14 @@ def render_patient_evolution(assets, root, list_publications, get_patient):
         history = synthetic_history()
         st.warning("Synthetic fixture · simulated arrivals and corrections for invented patient SYNTHETIC-01.")
     else:
-        archive = assets.parent / "ML/survival_demo/data/raw" / ARCHIVE_NAME
-        try:
-            stat = archive.stat()
-            dataset = _read_archive(archive, stat.st_size, stat.st_mtime_ns)
-        except (OSError, ValueError, tarfile.TarError) as exc:
-            st.error(f"Frozen LUAD archive unavailable. {exc}")
+        dataset = _luad_dataset(assets)
+        if dataset is None:
             return
         patients = list(dataset.histories)
-        patient = st.selectbox("LUAD patient", patients, index=patients.index("TCGA-05-5420"), key="replay-patient")
+        if handoff:
+            st.session_state["replay-patient"] = handoff[0]
+        patient = st.selectbox("LUAD patient", patients, index=0 if handoff else patients.index("TCGA-05-5420"),
+                               key="replay-patient")
         history = dataset.histories[patient]
         st.caption("Recorded event order · retrospective source offsets. Historical information availability is unknown.")
     selection = (history.patient_key, history.revision, history.source_digest, history.clock)
@@ -472,6 +498,9 @@ def render_patient_evolution(assets, root, list_publications, get_patient):
         st.session_state["replay-scope"] = selection
         st.session_state["replay-scope-version"] = st.session_state.get("replay-scope-version", 0) + 1
     scope = st.session_state["replay-scope-version"]
+    if handoff:
+        st.session_state["replay-cutoff"] = handoff[1]
+        st.session_state[f"replay-policy-{scope}"] = handoff[2]
     day, arrival, policy_name = _cutoff_controls(history, mode, scope)
     policy = POLICIES[policy_name]
     selector = StateSelector.for_history(history, day, arrival)
