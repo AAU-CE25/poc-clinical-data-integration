@@ -1,5 +1,6 @@
 """Exercise the real app entry point with no local clinical dataset."""
 from pathlib import Path
+import sys
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
@@ -9,28 +10,28 @@ APP = Path(__file__).resolve().parents[1] / "vht_app.py"
 
 def test_code_only_checkout_opens_catalog_without_database_reads(tmp_path, monkeypatch):
     monkeypatch.setenv("VHT_LAKEHOUSE_ROOT", str(tmp_path / "absent"))
-    with patch("vht_data_source.IsolatedLakehouseDataSource.publications",
+    with patch.dict(sys.modules, {"lakehouse_poc.vht_replay": None}), \
+         patch("vht_data_source.IsolatedLakehouseDataSource.publications",
                side_effect=AssertionError("Catalog must not query a missing database")):
         app = AppTest.from_file(str(APP)).run(timeout=20)
         assert not app.exception
-        assert app.radio(key="vht-workspace").value == "Model library"
+        assert app.radio(key="vht-workspace").value == "Research resources"
+        assert app.radio(key="vht-resource").value == "Computational model catalogue"
         selector = next(item for item in app.selectbox if item.label == "Model")
         assert len(selector.options) == 12
         assert app.metric[0].value == "12"
 
 
 def test_i3lung_route_does_not_require_tcga_database_or_imaging_stack(tmp_path, monkeypatch):
-    import sys
-
     monkeypatch.setenv("VHT_LAKEHOUSE_ROOT", str(tmp_path / "absent"))
-    with patch.dict(sys.modules, {"vht_imaging": None}), \
+    with patch.dict(sys.modules, {"vht_imaging": None, "lakehouse_poc.vht_replay": None}), \
          patch("vht_data_source.IsolatedLakehouseDataSource.publications") as publications, \
          patch("vht_i3lung_views.render_i3lung") as render_i3lung:
         app = AppTest.from_file(str(APP)).run(timeout=20)
         assert not app.exception
-        app.radio(key="vht-workspace").set_value("Patient browser").run()
+        app.radio(key="vht-workspace").set_value("Patient workspace").run()
         assert any("full Visuals/requirements.txt" in item.value for item in app.error)
-        next(item for item in app.selectbox if item.label == "Cohort").set_value("I3LUNG").run()
+        app.radio(key="vht-patient-source").set_value("I3LUNG").run()
         assert not app.exception
         assert not app.error
         render_i3lung.assert_called_once_with(APP.parent / "data/i3lung")
@@ -118,6 +119,7 @@ def test_organ_library_keeps_survival_connection_when_filters_change(tmp_path, m
          patch("vht_data_source.IsolatedLakehouseDataSource.patient", return_value=patient), \
          patch("vht_data_source.IsolatedLakehouseDataSource.predictions", return_value=[output]):
         app = AppTest.from_file(str(APP)).run(timeout=20)
+        app.radio(key="vht-patient-source").set_value("TCGA publications").run(timeout=20)
         next(item for item in app.selectbox if item.label == "Patient").set_value(pid).run()
         assert not app.exception
         app.radio(key="patient_view_page").set_value("Imaging").run()

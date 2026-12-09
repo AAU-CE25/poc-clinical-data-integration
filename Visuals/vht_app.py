@@ -1,4 +1,5 @@
 """Standalone research dashboard. Launch with python -m streamlit run vht_app.py."""
+from importlib.util import find_spec
 from pathlib import Path
 import os
 
@@ -13,6 +14,14 @@ from vht_workspace import (render_navigation, availability_panel, anatomical_ove
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("VHT_LAKEHOUSE_ROOT", ASSETS.parent / "database/data/lakehouse_pilot"))
+ARCHIVE = ASSETS.parent / "ML/survival_demo/data/raw/clinical.project-tcga-luad.2026-10-02.tar.gz"
+
+
+def replay_installed():
+    try:
+        return find_spec("lakehouse_poc.vht_replay") is not None
+    except ModuleNotFoundError:
+        return False
 
 st.set_page_config(page_title="Virtual Human Twin | Research Prototype", layout="wide")
 st.markdown("""
@@ -131,41 +140,75 @@ with st.sidebar:
   <h1 style="font-size:1.28rem;font-weight:650;line-height:1.25;margin:0 0 .4rem;padding:0">
     Virtual Human Twin
   </h1>
-  <div style="font-size:.8rem;line-height:1.4;opacity:.72">Clinical data, imaging &amp; predictions</div>
+  <div style="font-size:.8rem;line-height:1.4;opacity:.72">Patient-specific research environment</div>
   <div style="font-size:.73rem;line-height:1.4;opacity:.7;margin-top:.3rem">
     Research prototype · Research use only
   </div>
 </div>
-<h2 style="font-size:1rem;font-weight:650;line-height:1.25;margin:.75rem 0 .15rem;padding:0">
-  Patient browser
-</h2>
 """, unsafe_allow_html=True)
-    # A code-only checkout can browse the catalog before any cohort import.
-    workspaces = ["Patient browser", "Patient evolution", "Model library", "Dynamic VHT demo"]
-    default_workspace = "Patient browser" if (ROOT / "gold/patient_bundles").is_dir() else "Model library"
+    has_replay = replay_installed()
+    has_archive = has_replay and ARCHIVE.is_file()
+    has_publications = (ROOT / "gold/patient_bundles").is_dir()
+    workspaces = ["Patient workspace", "Cohort research", "Research resources"]
+    default_workspace = "Patient workspace" if has_replay or has_publications else "Research resources"
     workspace = st.radio("Workspace", workspaces, index=workspaces.index(default_workspace),
-                         horizontal=True, key="vht-workspace")
+                         key="vht-workspace")
 
-if workspace == "Model library":
-    render_model_library(scope="global")
+previous_workspace = st.session_state.get("vht-active-workspace")
+st.session_state["vht-active-workspace"] = workspace
+if previous_workspace != workspace:
+    st.session_state["cohort-visibility"] = "Cutoff-restricted replay"
+    st.session_state["replay-visibility"] = "Cutoff-restricted replay"
+
+if workspace == "Research resources":
+    resource = st.sidebar.radio("Resource", ["Computational model catalogue", "Illustrative VHT demonstration"],
+                                key="vht-resource")
+    if resource == "Computational model catalogue":
+        render_model_library(scope="global")
+    else:
+        try:
+            from vht_dynamic_demo import render_demo
+        except ImportError as exc:
+            st.error(f"The illustrative demo needs the full Visuals/requirements.txt environment: {exc}")
+        else:
+            render_demo()
     st.stop()
 
-if workspace == "Patient evolution":
+if workspace == "Cohort research":
+    st.title("Cohort research")
+    if has_replay:
+        from vht_replay_view import render_cohort_research
+
+        render_cohort_research(ASSETS)
+    else:
+        st.info("Cohort research requires the frozen LUAD source and the replay package.")
+    st.stop()
+
+sources = ["Patient replay", "TCGA publications", "I3LUNG"]
+default_source = "Patient replay" if has_archive or (has_replay and not has_publications) else "TCGA publications"
+provider = st.sidebar.radio("Representation source", sources, index=sources.index(default_source),
+                            key="vht-patient-source")
+if provider == "Patient replay":
+    if not has_replay:
+        st.info("Patient replay requires the replay package.")
+        st.stop()
     from vht_replay_view import render_patient_evolution
 
-    render_patient_evolution(ASSETS, ROOT, publication_index, patient_view)
+    render_patient_evolution(ASSETS, ROOT, publication_index, patient_view, archive_available=has_archive)
     st.stop()
 
 # Keep the independent I3LUNG release accessible without the TCGA lakehouse
 # or its imaging dependencies.
-if workspace == "Patient browser":
-    cohort = st.sidebar.selectbox("Cohort", ["All TCGA", "TCGA-LUAD", "TCGA-LUSC", "I3LUNG"])
-    if cohort == "I3LUNG":
-        from vht_i3lung_views import render_i3lung
-        render_i3lung(ASSETS / "data" / "i3lung")
-        st.stop()
+if provider == "I3LUNG":
+    from vht_i3lung_views import render_i3lung
 
-# These dependencies are only needed by the TCGA and dynamic imaging views.
+    render_i3lung(ASSETS / "data" / "i3lung")
+    st.stop()
+
+st.title("TCGA publications")
+st.caption("Retrospective publication exploration · clinical offsets, acquisition dates and publication versions use their own time references.")
+cohort = st.sidebar.selectbox("Cohort", ["All TCGA", "TCGA-LUAD", "TCGA-LUSC"])
+# These dependencies are only needed by the TCGA publication views.
 try:
     from vht_imaging import read_surface
     from vht_anatomy_viewer import clear_viewer_cache
@@ -173,13 +216,7 @@ try:
     from vht_progression_views import (render_recorded_comparison, render_lesion_progression,
                                        render_metastatic_demo)
 except ImportError as exc:
-    st.error(f"The TCGA and dynamic workspaces need the full Visuals/requirements.txt environment: {exc}")
-    st.info("Model library and the I3LUNG cohort remain available from the sidebar.")
-    st.stop()
-
-if workspace == "Dynamic VHT demo":
-    from vht_dynamic_demo import render_demo
-    render_demo()
+    st.error(f"TCGA publication exploration needs the full Visuals/requirements.txt environment: {exc}")
     st.stop()
 
 with st.sidebar:

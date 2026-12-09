@@ -14,8 +14,11 @@ APP = Path(__file__).resolve().parents[1] / "vht_app.py"
 
 
 def open_replay():
-    app = AppTest.from_file(str(APP)).run(timeout=20)
-    app.radio(key="vht-workspace").set_value("Patient evolution").run(timeout=20)
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    if app.radio(key="vht-workspace").value != "Patient workspace":
+        app.radio(key="vht-workspace").set_value("Patient workspace").run()
+    if app.radio(key="vht-patient-source").value != "Patient replay":
+        app.radio(key="vht-patient-source").set_value("Patient replay").run()
     assert not app.exception and not app.error
     return app
 

@@ -4,7 +4,7 @@ The supported entry point is the Streamlit research dashboard. See [VISUALIZATIO
 
 ## Browse models without a dataset
 
-The **Model library** workspace lists the existing survival integration and eleven additional model candidates. It opens by default when the local clinical lakehouse is absent. See [../MODEL_LIBRARY.md](../MODEL_LIBRARY.md) for model selection, input checks, planned requests and remaining runtime work.
+**Research resources → Computational model catalogue** lists the existing survival integration and eleven additional model candidates. It opens by default in a catalogue-only installation. See [../MODEL_LIBRARY.md](../MODEL_LIBRARY.md) for model selection, input checks, planned requests and remaining runtime work.
 
 From `Visuals`, a catalog-only environment can use:
 
@@ -15,7 +15,7 @@ python -m streamlit run vht_app.py
 
 This enables catalog browsing and request preparation. Patient imaging and published-survival access still use the full environment below. New external model inference is not enabled by installing the catalog dependencies.
 
-The optional **Patient browser → I3LUNG** route is independent of the TCGA lakehouse. Put the existing `I3LUNG_DATA.zip` release and, optionally, `i3lung_prediction_sample.zip` in `Visuals/data/i3lung`. Its Predictions page keeps the published survival and disease-control views and adds **Model library** for draft requests. This update does not include those optional datasets.
+The optional **Patient workspace → I3LUNG** route is independent of the TCGA lakehouse. Put the existing `I3LUNG_DATA.zip` release and, optionally, `i3lung_prediction_sample.zip` in `Visuals/data/i3lung`. Its Predictions page keeps the published survival and disease-control views and adds **Model library** for draft requests. This update does not include those optional datasets.
 
 Launch the canonical `Visuals/vht_app.py` above. The upstream `Visuals/Visuals/` copies are not the supported entry point.
 
@@ -32,6 +32,10 @@ python -m streamlit run vht_app.py
 Install dependencies from `Visuals` using `python -m pip install -r requirements.txt` for a new environment. Python 3.14.3, Streamlit 1.68.0 and Plotly 6.9.0 were used for the desktop evaluation. The editable database package must be present in the adjacent `database` folder. Use the same environment for notebooks and the application.
 
 Set `VHT_LAKEHOUSE_ROOT` to an existing alternative lakehouse if needed; the default is `../database/data/lakehouse_pilot`. The app reads existing published data; it does not download data, train a model or publish bundles.
+
+- **Patient workspace** opens cutoff-restricted replay when the replay package and frozen LUAD archive are present. A publication-only installation opens **TCGA publications**. The **Patient replay** source also offers the synthetic fixture.
+- **Cohort research** opens the frozen LUAD generation and execution workflow. Drill-down opens cutoff-restricted patient replay. Re-enter retrospective cohort review explicitly to see its saved generations and filters.
+- **Research resources** offers the catalogue and the fictional spatial examples in the **Illustrative VHT demonstration**.
 
 ## Prepare inputs on a fresh checkout
 

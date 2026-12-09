@@ -450,28 +450,32 @@ def _luad_dataset(assets):
         return None
 
 
-def render_patient_evolution(assets, root, list_publications, get_patient):
+def _analysis_root(assets):
+    return Path(os.environ.get("VHT_REPLAY_ROOT", assets.parent / "data/vht-replay"))
+
+
+def render_cohort_research(assets):
+    from vht_cohort_view import render_cohort_view
+
+    dataset = _luad_dataset(assets)
+    if dataset is not None:
+        render_cohort_view(_analysis_root(assets), dataset, POLICIES, REASONS)
+
+
+def render_patient_evolution(assets, root, list_publications, get_patient, *, archive_available=True):
     st.title("Patient evolution")
-    analysis_root = Path(os.environ.get("VHT_REPLAY_ROOT", assets.parent / "data/vht-replay"))
-    research_view = st.radio("Research view", ["Patient workspace", "Cohort analysis"], horizontal=True,
-                             key="replay-research-view")
-    if research_view == "Cohort analysis":
-        from vht_cohort_view import render_cohort_view
-
-        dataset = _luad_dataset(assets)
-        if dataset is not None:
-            render_cohort_view(analysis_root, dataset, POLICIES, REASONS)
-        return
-
     handoff = st.session_state.pop("replay-cohort-handoff", None)
     if handoff:
         st.session_state["replay-mode"] = REAL
         st.session_state["replay-visibility"] = RESTRICTED
         st.session_state["replay-section"] = "Clinical evidence"
         st.session_state.pop("replay-scope", None)
-    store = AnalysisStore(analysis_root)
+    store = AnalysisStore(_analysis_root(assets))
     source_col, view_col, layout_col = st.columns([2, 2, 1])
-    mode = source_col.radio("Replay source", [REAL, SYNTHETIC], horizontal=True, key="replay-mode")
+    mode = source_col.radio("Replay source", [REAL, SYNTHETIC], index=0 if archive_available else 1,
+                            horizontal=True, key="replay-mode")
+    if st.session_state.get("replay-return-to-cohort"):
+        st.button("Return to cohort research", on_click=_return_to_cohort)
     review = view_col.radio("Information scope", [RESTRICTED, RETROSPECTIVE], key="replay-visibility") == RETROSPECTIVE
     presentation = layout_col.radio("Presentation", [COORDINATED, "Tabular"], key="replay-presentation")
     if review:
@@ -556,3 +560,8 @@ def render_patient_evolution(assets, root, list_publications, get_patient):
                      "decision": asdict(decision)})
     else:
         _review_context(section, review, history, state, assets, root, list_publications, get_patient, scope)
+
+
+def _return_to_cohort():
+    st.session_state.pop("replay-return-to-cohort", None)
+    st.session_state["vht-workspace"] = "Cohort research"

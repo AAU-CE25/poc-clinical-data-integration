@@ -216,7 +216,9 @@ def _retrospective_coverage(counts):
 
 def _open_patient(patient_id, day, policy_caption):
     st.session_state["replay-cohort-handoff"] = (patient_id, day, policy_caption)
-    st.session_state["replay-research-view"] = "Patient workspace"
+    st.session_state["replay-return-to-cohort"] = True
+    st.session_state["vht-workspace"] = "Patient workspace"
+    st.session_state["vht-patient-source"] = "Patient replay"
 
 
 def _patient_table(rows, pairs, selected_policy, display, scope, reason_labels, dataset, manifest, *, review):
@@ -319,11 +321,10 @@ def _render_generation(generation, dataset, ui, policies, reason_labels, review)
 
 
 def render_cohort_view(analysis_root, dataset, policies, reason_labels):
-    st.subheader("Cohort analysis")
+    st.caption("Frozen TCGA-LUAD · recorded event order")
     ui = st.session_state.setdefault("replay-cohort-ui", {})
-    review = st.radio("Information scope", SCOPE_LABELS, index=int(ui.get("review", False)), horizontal=True,
+    review = st.radio("Information scope", SCOPE_LABELS, horizontal=True,
                       key="cohort-visibility") == SCOPE_LABELS[1]
-    ui["review"] = review
     if review:
         st.caption("Retrospective review allows comparisons with later records. Opening a patient starts cutoff-restricted replay.")
     store = Coordinator(analysis_root)

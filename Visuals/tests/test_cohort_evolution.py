@@ -14,7 +14,7 @@ def open_cohort(tmp_path, monkeypatch):
     monkeypatch.setenv("VHT_REPLAY_ROOT", str(tmp_path / "analysis"))
     monkeypatch.setenv("VHT_LAKEHOUSE_ROOT", str(tmp_path / "source-only"))
     app = open_replay()
-    app.radio(key="replay-research-view").set_value("Cohort analysis").run(timeout=25)
+    app.radio(key="vht-workspace").set_value("Cohort research").run(timeout=25)
     assert not app.exception and not app.error
     return app
 
@@ -43,9 +43,9 @@ def test_cohort_projection_drill_down_and_return_preserve_context(tmp_path, monk
     button(app, "Refresh cohort status").click().run(timeout=25)
     button(app, "Run cohort replay").click().run(timeout=25)
     assert not calls and len(Coordinator(tmp_path / "analysis").list_jobs(LUAD)) == 1
-    app.radio(key="replay-research-view").set_value("Patient workspace").run()
+    app.radio(key="vht-workspace").set_value("Patient workspace").run()
     assert app.selectbox(key="replay-patient").value and not calls
-    app.radio(key="replay-research-view").set_value("Cohort analysis").run()
+    app.radio(key="vht-workspace").set_value("Cohort research").run()
     _process_and_refresh(app, tmp_path)
     assert len(calls) == 1 and calls[0].operation == Operation.PROJECT
     generation = control(app.selectbox, "Completed cohort generation").value
@@ -62,14 +62,14 @@ def test_cohort_projection_drill_down_and_return_preserve_context(tmp_path, monk
     assert rows["Patient"].tolist() == ["TCGA-05-5420"]
     assert rows["Observation age (days)"].tolist() == [334]
     button(app, "Open patient at selected cutoff and policy").click().run()
-    assert app.radio(key="replay-research-view").value == "Patient workspace"
+    assert app.radio(key="vht-workspace").value == "Patient workspace"
     assert app.selectbox(key="replay-patient").value == "TCGA-05-5420"
     assert control(app.slider, "Clinical timeline").value == control(app.number_input, "Clinical cutoff day").value == 365
     assert control(app.selectbox, "Evidence policy").value == "Maximum age 180 days"
     assert "exceeds the policy age limit" in markdown(app)
     assert "With Tumor" not in markdown(app)
     assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
-    app.radio(key="replay-research-view").set_value("Cohort analysis").run()
+    button(app, "Return to cohort research").click().run()
     assert control(app.selectbox, "Completed cohort generation").value == generation
     assert control(app.selectbox, "Result cutoff").value == 365
     assert control(app.selectbox, "Result policy").value == policy.key
@@ -105,7 +105,13 @@ def test_cohort_review_targets_stay_separate_and_return_to_review(tmp_path, monk
     assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
     assert control(app.number_input, "Clinical cutoff day").value == 31
     assert "With Tumor" not in markdown(app)
-    app.radio(key="replay-research-view").set_value("Cohort analysis").run()
+    app.radio(key="vht-workspace").set_value("Cohort research").run()
+    assert app.radio(key="cohort-visibility").value == "Cutoff-restricted replay"
+    assert control(app.selectbox, "Completed cohort generation").value == restricted_generation
+    assert reviewed not in control(app.selectbox, "Completed cohort generation").options
+    assert "With Tumor on day 457" not in markdown(app)
+    assert all(metric.label != "Usable subsequent target" for metric in app.metric)
+    app.radio(key="cohort-visibility").set_value("Retrospective review").run()
     assert app.radio(key="cohort-visibility").value == "Retrospective review"
     assert control(app.selectbox, "Completed cohort generation").value == reviewed
     assert control(app.text_input, "Find patient").value == "TCGA-05-5420"
