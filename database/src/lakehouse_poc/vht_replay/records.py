@@ -28,6 +28,10 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def _source_manifest_key(source_digest):
+    return digest({"archive_sha256": source_digest, "mapping_version": MAPPING_VERSION})
+
+
 @contextmanager
 def _writer_lock(root, timeout):
     """Use the lakehouse's exclusive-create lock pattern in the analysis scope."""
@@ -88,6 +92,11 @@ class AnalysisStore:
             if digest(proposed) != digest(existing):
                 raise RecordError("Immutable record has a different payload for the same identity.")
             return existing
+        return self._write(kind, key, payload)
+
+    def _write(self, kind, key, payload):
+        """Atomically replace a record under the caller's writer lock."""
+        path = self._path(kind, key)
         path.parent.mkdir(parents=True, exist_ok=True)
         envelope = {"schema_version": SCHEMA_VERSION, "kind": kind, "key": key,
                     "digest": digest(payload), "payload": payload}
@@ -100,7 +109,15 @@ class AnalysisStore:
                 handle.write(encoded)
                 handle.flush()
                 os.fsync(handle.fileno())
-            os.replace(temporary, path)
+            # A concurrent Windows reader can briefly hold the destination open.
+            for attempt in range(5):
+                try:
+                    os.replace(temporary, path)
+                    break
+                except PermissionError:
+                    if os.name != "nt" or attempt == 4:
+                        raise
+                    time.sleep(0.01)
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
@@ -120,7 +137,7 @@ class AnalysisStore:
             if (dataset.archive_sha256 != history.source_digest
                     or dataset.histories.get(history.patient_key.patient_id) != history):
                 raise RecordError("History differs from the selected LUAD import.")
-        manifest_key = digest({"archive_sha256": history.source_digest, "mapping_version": MAPPING_VERSION})
+        manifest_key = _source_manifest_key(history.source_digest)
         try:
             manifest = self._read("manifests", manifest_key)
         except FileNotFoundError as exc:
@@ -132,6 +149,9 @@ class AnalysisStore:
             if not matches:
                 raise RecordError("History differs from its stored source evidence.")
             return
+        self._commit_luad(dataset)
+
+    def _commit_luad(self, dataset):
         evidence = {
             "schema_version": SCHEMA_VERSION, "archive_sha256": dataset.archive_sha256,
             "histories": {pid: asdict(value) for pid, value in dataset.histories.items()},
@@ -139,7 +159,8 @@ class AnalysisStore:
         }
         evidence_id = digest(evidence)
         self._commit("evidence", evidence_id, evidence)
-        self._commit("manifests", manifest_key, {**dataset.manifest(), "evidence_digest": evidence_id})
+        self._commit("manifests", _source_manifest_key(dataset.archive_sha256),
+                     {**dataset.manifest(), "evidence_digest": evidence_id})
 
     def issue(self, request, selector, history, policy, *, dataset=None):
         try:

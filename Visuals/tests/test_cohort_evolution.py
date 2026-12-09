@@ -1,6 +1,11 @@
 """Exercise the normal Streamlit cohort route using the frozen LUAD source."""
 
+import subprocess
+import sys
+
 from lakehouse_poc.vht_replay.cohort import CohortStore, CutoffRule, Operation
+from lakehouse_poc.vht_replay import coordinator
+from lakehouse_poc.vht_replay.coordinator import Coordinator, ExecutionMode
 from lakehouse_poc.vht_replay.observations import LUAD
 from tests.test_patient_evolution import button, control, markdown, open_replay
 
@@ -14,19 +19,34 @@ def open_cohort(tmp_path, monkeypatch):
     return app
 
 
+def _process_and_refresh(app, tmp_path):
+    status = Coordinator(tmp_path / "analysis").run_next()
+    assert status["status"] == "complete", status.get("error")
+    button(app, "Refresh cohort status").click().run(timeout=25)
+    return status
+
+
 def test_cohort_projection_drill_down_and_return_preserve_context(tmp_path, monkeypatch):
     calls = []
-    original = CohortStore.run
+    original = coordinator._dispatch
 
-    def observe(self, spec, inputs, **kwargs):
+    def observe(spec, *args):
         calls.append(spec)
-        return original(self, spec, inputs, **kwargs)
+        return original(spec, *args)
 
-    monkeypatch.setattr(CohortStore, "run", observe)
+    monkeypatch.setattr(coordinator, "_dispatch", observe)
     app = open_cohort(tmp_path, monkeypatch)
     assert not calls
     assert app.text_input(key="cohort-days").value == "180, 365"
     button(app, "Run cohort replay").click().run(timeout=25)
+    assert not calls and not app.metric
+    button(app, "Refresh cohort status").click().run(timeout=25)
+    button(app, "Run cohort replay").click().run(timeout=25)
+    assert not calls and len(Coordinator(tmp_path / "analysis").list_jobs(LUAD)) == 1
+    app.radio(key="replay-research-view").set_value("Patient workspace").run()
+    assert app.selectbox(key="replay-patient").value and not calls
+    app.radio(key="replay-research-view").set_value("Cohort analysis").run()
+    _process_and_refresh(app, tmp_path)
     assert len(calls) == 1 and calls[0].operation == Operation.PROJECT
     generation = control(app.selectbox, "Completed cohort generation").value
     assert control(app.metric, "Roster patients").value == "585"
@@ -65,11 +85,15 @@ def test_cohort_projection_drill_down_and_return_preserve_context(tmp_path, monk
 def test_cohort_review_targets_stay_separate_and_return_to_review(tmp_path, monkeypatch):
     app = open_cohort(tmp_path, monkeypatch)
     button(app, "Run cohort replay").click().run(timeout=25)
+    _process_and_refresh(app, tmp_path)
     restricted_generation = control(app.selectbox, "Completed cohort generation").value
     assert not any("evaluate" in option.lower() for option in control(app.selectbox, "Cohort computation").options)
     app.radio(key="cohort-visibility").set_value("Retrospective review").run()
     app.checkbox(key="cohort-first-usable").check().run()
     button(app, "Run cohort replay").click().run(timeout=25)
+    assert control(app.selectbox, "Completed cohort generation").value == restricted_generation
+    assert all(metric.label != "Usable subsequent target" for metric in app.metric)
+    _process_and_refresh(app, tmp_path)
     reviewed = control(app.selectbox, "Completed cohort generation").value
     assert reviewed != restricted_generation
     assert control(app.metric, "Issued forecasts").value == "458"
@@ -88,9 +112,55 @@ def test_cohort_review_targets_stay_separate_and_return_to_review(tmp_path, monk
     app.radio(key="cohort-visibility").set_value("Cutoff-restricted replay").run()
     assert control(app.selectbox, "Completed cohort generation").value == restricted_generation
     assert all("evaluate" not in option.lower() for option in control(app.selectbox, "Completed cohort generation").options)
+    assert all("evaluate" not in option.lower() for option in control(app.selectbox, "Cohort request").options)
     assert "With Tumor on day 457" not in markdown(app)
     assert all(metric.label != "Usable subsequent target" for metric in app.metric)
     store = CohortStore(tmp_path / "analysis")
     assert len(store.list_generations(LUAD)) == 2
     assert store.get_generation(reviewed)["specification"]["cutoff_rule"] == CutoffRule.FIRST_USABLE
     assert not app.exception and not app.error
+
+
+def test_cohort_incomplete_retry_and_mode_selection(tmp_path, monkeypatch):
+    app = open_cohort(tmp_path, monkeypatch)
+    control(app.selectbox, "Execution mode").set_value(ExecutionMode.PROCESSES).run()
+    button(app, "Run cohort replay").click().run(timeout=25)
+    key = control(app.selectbox, "Cohort request").value
+    store = Coordinator(tmp_path / "analysis")
+    assert store.status(key)["config"]["mode"] == ExecutionMode.PROCESSES
+    with monkeypatch.context() as patch:
+        patch.setattr(coordinator, "_dispatch", lambda *args: ([], "Controlled interruption"))
+        assert store.run_next()["status"] == "incomplete"
+    button(app, "Refresh cohort status").click().run()
+    assert any("Incomplete" in warning.value for warning in app.warning)
+    assert all(select.label != "Completed cohort generation" for select in app.selectbox)
+    button(app, "Retry incomplete generation").click().run(timeout=25)
+    assert store.status(key)["status"] == "pending"
+    subprocess.run([sys.executable, "-B", "-m", "lakehouse_poc.vht_replay.coordinator", "--root", str(store.root), "--once"],
+                   check=True, timeout=30)
+    assert store.status(key)["status"] == "complete", store.status(key).get("error")
+    button(app, "Refresh cohort status").click().run(timeout=25)
+    assert control(app.selectbox, "Completed cohort generation").value == key
+    assert not app.exception and not app.error
+
+
+def test_cohort_http_readiness_is_explicit(tmp_path, monkeypatch):
+    from lakehouse_poc.vht_replay.worker import compatibility
+    import vht_cohort_view
+
+    calls = []
+
+    def readiness(url, timeout):
+        calls.append((url, timeout))
+        return {**compatibility(), "host_alias": "host-a", "worker_alias": "test-worker",
+                "python_version": "3.14.3", "ready": True}
+
+    monkeypatch.setenv("VHT_REPLAY_SAME_HOST_WORKERS", "http://127.0.0.1:8765")
+    monkeypatch.setattr(vht_cohort_view, "check_worker", readiness)
+    app = open_cohort(tmp_path, monkeypatch)
+    control(app.selectbox, "Execution mode").set_value(ExecutionMode.SAME_HOST_HTTP).run()
+    assert not calls
+    button(app, "Check worker readiness").click().run()
+    assert calls == [("http://127.0.0.1:8765", 1)]
+    assert any("test-worker" in caption.value and "Ready" in caption.value for caption in app.caption)
+    assert not Coordinator(tmp_path / "analysis").list_jobs(LUAD)

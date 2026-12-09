@@ -3,6 +3,7 @@
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
+from time import perf_counter
 
 from .execution import (
     COMPARISON_RULE_VERSION, INPUT_SCHEMA_VERSION, MODEL_ID, MODEL_VERSION,
@@ -295,40 +296,60 @@ class CohortStore(AnalysisStore):
             return self.get_generation(generation_id)
         except FileNotFoundError:
             pass
+        processed, reused, replay = self.plan_replay(spec, inputs, manifest, base_generation_id)
+        batch = replay_batch(spec, processed)
+        results = assemble_results(spec, manifest, [*batch["patient_results"], *reused])
+        if (batch["specification_digest"] != digest(specification) or batch["output_digest"] != digest(batch["patient_results"])
+                or batch["batch_input_digest"] != digest(_patient_revisions(processed))):
+            raise RecordError("Batch scope or canonical output digest mismatch.")
+        return self._publish(spec, inputs, manifest, results, replay)
+
+    def plan_replay(self, spec, inputs, manifest, base_generation_id):
         base = self.get_generation(base_generation_id) if base_generation_id else None
         if base and base["specification"]["cohort_filter"] != spec.cohort_filter:
             raise ValueError("Selective replay base belongs to a different cohort.")
-        compatible = base is not None and digest(base["specification"]) == digest(specification)
+        compatible = base is not None and digest(base["specification"]) == digest(spec.payload())
         previous = {_patient_id(p): p for p in base["results"]["patients"]} if base else {}
         current = {_patient_id(p): p["patient_revision"] for p in manifest["patients"]}
         unchanged = {pid for pid in previous.keys() & current.keys() if previous[pid]["patient_revision"] == current[pid]}
         reuse = unchanged if compatible else set()
         processed = [history for history in inputs.histories if history.patient_key.patient_id not in reuse]
-        batch = replay_batch(spec, processed)
-        patients = [*batch["patient_results"], *(previous[pid] for pid in sorted(reuse))]
-        results = assemble_results(spec, manifest, patients)
-        if (batch["specification_digest"] != digest(specification) or batch["output_digest"] != digest(batch["patient_results"])
-                or batch["batch_input_digest"] != digest(_patient_revisions(processed))):
-            raise RecordError("Batch scope or canonical output digest mismatch.")
+        replay = {"base_generation_id": base_generation_id, "invalidated": base is not None and not compatible,
+                  "processed": len(processed), "reused": len(reuse), "added": len(current.keys() - previous.keys()),
+                  "changed": len(previous.keys() & current.keys()) - len(unchanged),
+                  "removed": len(previous.keys() - current.keys())}
+        return processed, [previous[pid] for pid in sorted(reuse)], replay
+
+    def _stage_inputs(self, inputs, manifest):
+        if inputs.luad_import is not None:
+            if inputs.histories:
+                self._commit_source(inputs.histories[0], inputs.luad_import)
+            else:
+                self._commit_luad(inputs.luad_import)
+        else:
+            for history in inputs.histories:
+                self._commit_source(history, None)
+        self._commit("cohort_inputs", digest(manifest), manifest)
+
+    def _publish(self, spec, inputs, manifest, results, replay, *, execution=None, started=None):
+        """Publish the complete output of assemble_results, with the manifest last."""
+        persistence_start = perf_counter()
+        specification, manifest_digest = spec.payload(), digest(manifest)
+        generation_id = generation_identity(manifest_digest, specification)
         result_digest = digest(results)
-        generation = {"schema_version": SCHEMA_VERSION, "generation_id": generation_id, "manifest_digest": manifest_digest,
-                      "specification": specification, "results_digest": result_digest, "created_at": _now(),
-                      "replay": {"base_generation_id": base_generation_id, "invalidated": base is not None and not compatible,
-                                 "processed": len(processed), "reused": len(reuse), "added": len(current.keys() - previous.keys()),
-                                 "changed": len(previous.keys() & current.keys()) - len(unchanged),
-                                 "removed": len(previous.keys() - current.keys())}}
         with _writer_lock(self.root, self.lock_timeout):
             # A concurrent publisher may have completed the same logical request.
             try:
                 return self.get_generation(generation_id)
             except FileNotFoundError:
                 pass
-            if inputs.luad_import and inputs.histories:
-                self._commit_source(inputs.histories[0], inputs.luad_import)
-            elif inputs.cohort_id == FIXTURE_COHORT:
-                for history in inputs.histories:
-                    self._commit_source(history, None)
-            self._commit("cohort_inputs", manifest_digest, manifest)
+            self._stage_inputs(inputs, manifest)
             self._commit("cohort_results", result_digest, results)
+            generation = {"schema_version": SCHEMA_VERSION, "generation_id": generation_id, "manifest_digest": manifest_digest,
+                          "specification": specification, "results_digest": result_digest, "created_at": _now(), "replay": replay}
+            if execution is not None:
+                generation["execution"] = {**execution, "output_digest": result_digest,
+                                           "persistence_seconds": perf_counter() - persistence_start,
+                                           "coordinator_seconds": perf_counter() - started}
             self._commit("cohort_generations", generation_id, generation)
         return self.get_generation(generation_id)

@@ -1,11 +1,13 @@
 """Cohort analysis and patient drill-down for the Patient Evolution workspace."""
 
 from collections import Counter
+import os
 
 import plotly.graph_objects as go
 import streamlit as st
 
-from lakehouse_poc.vht_replay.cohort import CohortInput, CohortStore, CutoffRule, Operation, ReplaySpec, eligibility_pairs
+from lakehouse_poc.vht_replay.cohort import CohortInput, CutoffRule, Operation, ReplaySpec, eligibility_pairs
+from lakehouse_poc.vht_replay.coordinator import Coordinator, ExecutionConfig, ExecutionMode, HTTP_MODES, check_worker
 from lakehouse_poc.vht_replay.identity import digest
 from lakehouse_poc.vht_replay.observations import LUAD
 
@@ -16,6 +18,10 @@ EVIDENCE = {"tumor_free": "Tumor Free", "with_tumor": "With Tumor", "conflict": 
             "no_usable_label": "No usable label"}
 PAIR_LABELS = {(True, True): "Eligible under both", (True, False): "Eligible only under first policy",
                (False, True): "Eligible only under second policy", (False, False): "Ineligible under both"}
+EXECUTION_LABELS = {ExecutionMode.SEQUENTIAL: "Sequential", ExecutionMode.PROCESSES: "Local process pool",
+                    ExecutionMode.SAME_HOST_HTTP: "Same-host HTTP workers", ExecutionMode.TWO_HOST_HTTP: "Two-host HTTP workers"}
+WORKER_SETTINGS = {ExecutionMode.SAME_HOST_HTTP: "VHT_REPLAY_SAME_HOST_WORKERS",
+                   ExecutionMode.TWO_HOST_HTTP: "VHT_REPLAY_TWO_HOST_WORKERS"}
 
 
 def _policy_label(policy, known):
@@ -25,11 +31,32 @@ def _policy_label(policy, known):
     return f"{policy['policy_id']} v{policy['policy_version']}"
 
 
-def _generation_label(record):
+def _generation_label(record, policies):
     spec = record["specification"]
     days = "First usable day" if spec["cutoff_rule"] == CutoffRule.FIRST_USABLE else "Days " + ", ".join(map(str, spec["cutoffs"]))
     operation = next(label for label, name in OPERATIONS.items() if name == spec["operation"])
-    return f"{days} · {operation} · {record['generation_id'][:10]}"
+    policy_text = " / ".join(_policy_label(policy, policies) for policy in spec["policies"])
+    return f"{days} · {operation} · {policy_text} · {record['generation_id'][:10]}"
+
+
+def _execution_controls(ui):
+    endpoints = {mode: tuple(url.strip() for url in os.environ.get(setting, "").split(",") if url.strip())
+                 for mode, setting in WORKER_SETTINGS.items()}
+    modes = [ExecutionMode.SEQUENTIAL, ExecutionMode.PROCESSES, *(mode for mode, urls in endpoints.items() if urls)]
+    mode = st.selectbox("Execution mode", modes, format_func=EXECUTION_LABELS.get, key="cohort-execution-mode")
+    config = ExecutionConfig(mode, endpoints.get(mode, ()), host_alias=os.environ.get("VHT_REPLAY_HOST_ALIAS", "host-a"))
+    if mode in HTTP_MODES:
+        if st.button("Check worker readiness"):
+            ui["worker-health"] = (config.workers, [check_worker(url, 1) for url in config.workers])
+        endpoints_checked, health = ui.get("worker-health", ((), []))
+        if config.workers == endpoints_checked:
+            for slot, item in enumerate(health, 1):
+                if item["ready"]:
+                    st.caption(f"{item['host_alias']} / {item['worker_alias']} · Ready · Python {item['python_version']} "
+                               f"· Build {item['build_digest'][:12]}")
+                else:
+                    st.warning(f"Worker {slot} · {item['error']}")
+    return config
 
 
 def _run_controls(store, dataset, ui, policy_options, review):
@@ -55,19 +82,66 @@ def _run_controls(store, dataset, ui, policy_options, review):
     names = settings[1].multiselect("Evidence policies", list(policy_options), ui.get("policy_names", list(policy_options)),
                                     key="cohort-policies")
     ui["policy_names"] = names
+    config = _execution_controls(ui)
     if not st.button("Run cohort replay", type="primary"):
         return None
     cutoffs = tuple(int(day.strip()) for day in days.split(",")) if not first_usable else ()
     spec = ReplaySpec(LUAD, cutoffs, tuple(policy_options[name] for name in names), operation,
                       CutoffRule.FIRST_USABLE if first_usable else CutoffRule.FIXED)
-    with st.spinner("Replaying the frozen LUAD cohort…"):
-        return store.run(spec, CohortInput.from_luad(dataset), base_generation_id=ui.get(f"generation-{review}"))
+    return store.submit(spec, CohortInput.from_luad(dataset), config, base_generation_id=ui.get(f"generation-{review}"))
 
 
-def _choose_generation(store, ui, review, submitted):
+def _allowed(record, review):
+    specification = record["specification"]
+    return review or (specification["operation"] != Operation.EVALUATE and specification["cutoff_rule"] == CutoffRule.FIXED)
+
+
+def _job_status(store, ui, review, submitted, policies):
+    slot = f"job-{review}"
+    follow = f"follow-{review}"
+    if submitted:
+        ui[slot] = submitted["generation_id"]
+        ui[follow] = submitted["generation_id"]
+        ui["job_selection_version"] = ui.get("job_selection_version", 0) + 1
+    st.button("Refresh cohort status", key="cohort-refresh")
+    jobs = {job["generation_id"]: job for job in store.list_jobs(LUAD) if _allowed(job, review)}
+    if submitted and _allowed(submitted, review):
+        jobs.setdefault(submitted["generation_id"], submitted)
+    if not jobs:
+        return None
+    ids = list(jobs)
+    preferred = ui.get(slot)
+    selected = st.selectbox("Cohort request", ids, index=ids.index(preferred) if preferred in jobs else 0,
+                            key=f"cohort-job-{review}-{digest(ids)[:12]}-{ui.get('job_selection_version', 0)}",
+                            format_func=lambda key: _generation_label(jobs[key], policies))
+    ui[slot] = selected
+    if ui.get(follow) != selected:
+        ui.pop(follow, None)
+    status = jobs[selected]
+    if status["status"] == "pending":
+        total = status["patient_count"]
+        reused, validated = status["reused_patients"], status["validated_patients"]
+        st.progress((reused + validated) / max(total, 1),
+                    text=f"Pending · {validated} validated · {reused} reused · {total} patients")
+        st.caption("Refresh to check progress from the cohort coordinator.")
+    elif status["status"] == "incomplete":
+        st.warning(f"Incomplete · {status['validated_patients']} validated of {status['patient_count']} patients. {status['error']}")
+        if st.button("Retry incomplete generation", key=f"cohort-retry-{selected}"):
+            store.retry(selected)
+            ui[follow] = selected
+            st.rerun()
+        with st.expander("Incomplete attempt statistics"):
+            st.json(status["execution"])
+    else:
+        st.caption("Complete")
+    if jobs.get(ui.get(follow), {}).get("status") == "complete":
+        return store.get_generation(ui.pop(follow))
+    return None
+
+
+def _choose_generation(store, ui, review, submitted, policies):
     records = {record["generation_id"]: record for record in store.list_generations(LUAD)
-               if review or (record["specification"]["operation"] != Operation.EVALUATE
-                             and record["specification"]["cutoff_rule"] == CutoffRule.FIXED)}
+               if _allowed(record, review)}
     if not records:
         st.info("Run a replay to create a generation for this information scope.")
         return None
@@ -78,7 +152,7 @@ def _choose_generation(store, ui, review, submitted):
     options = list(records)
     preferred = ui.get(slot)
     widget_key = f"cohort-generation-{review}-{digest(options)[:12]}-{ui.get('selection_version', 0)}"
-    chosen = st.selectbox("Completed cohort generation", options, format_func=lambda key: _generation_label(records[key]),
+    chosen = st.selectbox("Completed cohort generation", options, format_func=lambda key: _generation_label(records[key], policies),
                           index=options.index(preferred) if preferred in records else 0, key=widget_key)
     ui[slot] = chosen
     return submitted if submitted and chosen == submitted["generation_id"] else store.get_generation(chosen)
@@ -201,6 +275,7 @@ def _patient_table(rows, pairs, selected_policy, display, scope, reason_labels, 
 
 
 def _render_generation(generation, dataset, ui, policies, reason_labels, review):
+    st.caption(f"Showing completed generation · {_generation_label(generation, policies)}")
     scope = generation["generation_id"]
     views = ui.setdefault("displays", {})
     display = views.setdefault(scope, {})
@@ -239,7 +314,8 @@ def _render_generation(generation, dataset, ui, policies, reason_labels, review)
     with st.expander("Generation provenance and execution statistics"):
         st.json({"generation_id": scope, "manifest_digest": generation["manifest_digest"],
                  "results_digest": generation["results_digest"], "specification": specification,
-                 "generation_build": generation["replay"], "created_at": generation["created_at"]})
+                 "generation_build": generation["replay"], "created_at": generation["created_at"],
+                 "execution": generation.get("execution")})
 
 
 def render_cohort_view(analysis_root, dataset, policies, reason_labels):
@@ -250,14 +326,15 @@ def render_cohort_view(analysis_root, dataset, policies, reason_labels):
     ui["review"] = review
     if review:
         st.caption("Retrospective review allows comparisons with later records. Opening a patient starts cutoff-restricted replay.")
-    store = CohortStore(analysis_root)
+    store = Coordinator(analysis_root)
     submitted = None
     try:
         submitted = _run_controls(store, dataset, ui, policies, review)
     except (OSError, ValueError) as exc:
-        st.error(f"Cohort replay could not be completed. {exc}")
+        st.error(f"Cohort request could not be submitted. {exc}")
     try:
-        generation = _choose_generation(store, ui, review, submitted)
+        completed = _job_status(store, ui, review, submitted, policies)
+        generation = _choose_generation(store, ui, review, completed, policies)
         if generation is not None:
             _render_generation(generation, dataset, ui, policies, reason_labels, review)
     except (OSError, ValueError) as exc:
