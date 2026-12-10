@@ -15,7 +15,7 @@ python -m streamlit run vht_app.py
 
 This enables catalog browsing and request preparation. Patient imaging and published-survival access still use the full environment below. New external model inference is not enabled by installing the catalog dependencies.
 
-The optional **Patient workspace → I3LUNG** route is independent of the TCGA lakehouse. Put the existing `I3LUNG_DATA.zip` release and, optionally, `i3lung_prediction_sample.zip` in `Visuals/data/i3lung`. Its Predictions page keeps the published survival and disease-control views and adds **Model library** for draft requests. This update does not include those optional datasets.
+The optional **Patient workspace → I3LUNG** route is independent of the TCGA lakehouse. Put the existing `I3LUNG_DATA.zip` release and, optionally, `i3lung_prediction_sample.zip` in `Visuals/data/i3lung`. **Models and outputs** contains the published survival and disease-control views and the **Model library** for draft requests.
 
 Launch the canonical `Visuals/vht_app.py` above. The upstream `Visuals/Visuals/` copies are not the supported entry point.
 
@@ -33,7 +33,8 @@ Install dependencies from `Visuals` using `python -m pip install -r requirements
 
 Set `VHT_LAKEHOUSE_ROOT` to an existing alternative lakehouse if needed; the default is `../database/data/lakehouse_pilot`. The app reads existing published data; it does not download data, train a model or publish bundles.
 
-- **Patient workspace** opens cutoff-restricted replay when the replay package and frozen LUAD archive are present. A publication-only installation opens **TCGA publications**. The **Patient replay** source also offers the synthetic fixture.
+- **Patient workspace** opens cutoff-restricted replay when the replay package and frozen LUAD archive are present. Explicitly choose a LUAD patient, a TCGA publication case, or an I3LUNG subject. **Patient replay** also offers the synthetic fixture. The patient sections open one view at a time, starting with **Overview** for a fresh real patient. In replay, **Evolution** links the timeline, its observation table, and the state comparison. The table shows each property, the pinned reference as the baseline, and the active state in that order. **Clinical evidence** shows the source fields and provenance. **Models and outputs** issues or compares forecasts. **History and provenance** reopens saved forecasts and evaluations for inspection.
+- In replay, **Anatomy and imaging** and **History and provenance** give access to retrospective context after explicit review entry. Choose an exact same-patient GDC publication to inspect its full views. **Return to cutoff-restricted replay** restores the validated patient, cutoff, policy and any compatible selected run from before review. A real GDC LUAD publication can also open a fresh restricted replay for the same patient when the frozen source contains that case.
 - **Cohort research** opens the frozen LUAD generation and execution workflow. Drill-down opens cutoff-restricted patient replay. Re-enter retrospective cohort review explicitly to see its saved generations and filters.
 - **Research resources** offers the catalogue and the fictional spatial examples in the **Illustrative VHT demonstration**.
 

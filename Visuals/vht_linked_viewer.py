@@ -3,6 +3,7 @@ import json
 import base64
 import io
 from contextlib import nullcontext
+from pathlib import Path
 import uuid
 from types import SimpleNamespace
 import numpy as np
@@ -484,7 +485,7 @@ def local_series_inventory(source_root, patient_id, study_uid):
 
 
 def render_imaging_inventory(study, studies, source_root):
-    with st.expander("Imaging overview", expanded=True):
+    with st.expander("Local imaging inventory"):
         try:
             rows = local_series_inventory(str(source_root), str(study["patient_id"]), str(study["study_uid"]))
             pairs = find_fusion_pairs(study, studies, source_root)
@@ -515,7 +516,7 @@ def render_imaging_inventory(study, studies, source_root):
 
 
 def render_lesion_overview(lesions, complete=True):
-    with st.expander("Lesion comparison · selected imaging source", expanded=True):
+    with st.expander("Lesion inventory"):
         if not complete:
             st.warning("The annotation catalog could not be fully prepared; counts and measurements may be incomplete.")
         if not lesions:
@@ -545,6 +546,66 @@ def render_lesion_overview(lesions, complete=True):
                    "These extents are voxel bounds, not clinical tumor diameters.")
 
 
+def _file_revisions(paths):
+    revisions = []
+    for path in paths:
+        stat = Path(path).stat()
+        revisions.append((str(path), stat.st_size, stat.st_mtime_ns))
+    return tuple(revisions)
+
+
+def _fusion_revision(candidate):
+    seg = candidate["study"].get("source_seg")
+    revisions = _file_revisions((*candidate["paths"], seg) if seg else candidate["paths"])
+    return dict(candidate, linked_revision=revisions)
+
+
+def _linked_position(identity, index_options, target_for):
+    active_identity, position = st.session_state.get("vht-linked-position", (None, None))
+    if active_identity != identity:
+        position = {
+            "indices": next((target for target in target_for if target is not None), None),
+            "lesion": 0,
+            "orientation": "Axial",
+        }
+        if position["indices"] is None:
+            position["indices"] = tuple(options[len(options) // 2] for options in index_options)
+        st.session_state["vht-linked-position"] = identity, position
+        st.session_state["vht-linked-version"] = st.session_state.get("vht-linked-version", 0) + 1
+    return position
+
+
+def _linked_lesion(lesions, position, key, target_for, study, registration, transform):
+    if not lesions:
+        return None, None, False, None
+    names = ["None"] + [f"{item['name']} ({'PET' if item['modality'] == 'PT' else item['modality']})"
+                        f" · {item['number']}" for item in lesions]
+    widget_key = f"{key}-lesion"
+    if widget_key not in st.session_state:
+        st.session_state[widget_key] = position["lesion"]
+    choice = st.selectbox("Lesion", range(len(names)), format_func=lambda i: names[i], key=widget_key)
+    changed = choice != position["lesion"]
+    position["lesion"] = choice
+    if not choice:
+        return None, None, False, None
+    active = lesions[choice - 1]
+    highlight = st.checkbox("Show lesion highlight", value=True, key=f"{key}-highlight")
+    marker = None
+    if highlight:
+        try:
+            marker = lesion_bounds(active, study, registration, transform)
+        except ValueError as exc:
+            st.caption(str(exc))
+    jump = st.button("Jump to lesion", key=f"{key}-jump")
+    if changed or jump:
+        target = target_for(active)
+        if target is None:
+            st.info("No sampled lesion voxel in this imaging coverage.")
+        else:
+            position["indices"] = target
+    return active, names[choice], highlight, marker
+
+
 def render_linked_viewer(study, studies, source_root, scope):
     source_index = index_source_scans(str(source_root))
     options = []
@@ -572,16 +633,20 @@ def render_linked_viewer(study, studies, source_root, scope):
     key = f"{scope}-{kind}-{identifier}"
     try:
         if kind == "fusion":
-            ct, pet = pairs[identifier]
+            ct, pet = (_fusion_revision(candidate) for candidate in pairs[identifier])
             data = load_fusion_pair(ct, pet)
+            revision = (ct, pet)
             headers = data["ct_headers"]
             indices = list(map(int,data["overlap"]))
             labels = list(data["annotation_sources"])
             modality = "CT"
             registration, transform = data["registration"], data["transform"]
         else:
-            data = load_scan_study(study["source_seg"], tuple(source_index[identifier]),
-                                   str(study["patient_id"]),str(study["study_uid"]),identifier)
+            paths = tuple(source_index[identifier])
+            revision = _file_revisions((*paths, study["source_seg"]))
+            data = load_scan_study(study["source_seg"], paths,
+                                   str(study["patient_id"]), str(study["study_uid"]), identifier, revision)
+            headers = source_headers(tuple(data["paths"]), revision)
             indices = list(range(len(data["paths"])))
             labels = list(data["labels"].values())
             modality = data["modality"]
@@ -597,19 +662,33 @@ def render_linked_viewer(study, studies, source_root, scope):
                 lesions.extend(lesion_catalog(data["ct_data"], headers, "Nodules"))
             if data["annotation_sources"].get("Tumor") == "PET":
                 pet_source = load_candidate(pet)
-                lesions.extend(lesion_catalog(pet_source, source_headers(tuple(pet_source["paths"])), "Tumor"))
+                pet_headers = source_headers(tuple(pet_source["paths"]), pet["linked_revision"])
+                lesions.extend(lesion_catalog(pet_source, pet_headers, "Tumor"))
         else:
-            lesions = lesion_catalog(data, source_headers(tuple(data["paths"])))
+            lesions = lesion_catalog(data, headers)
     except Exception as exc:
         catalog_complete = False
         st.caption(f"Lesion navigation unavailable: {exc}")
+    try:
+        axes = native_axes(headers)
+    except (ValueError, AssertionError):
+        axes = None
+    index_options = (indices, range(headers[indices[0]].Rows), range(headers[indices[0]].Columns))
+
+    def target_for(lesion):
+        return mpr_jump(lesion, axes, indices, transform, kind == "fusion") if axes is not None else None
+
+    identity = (key, study["patient_id"], study["study_uid"], study["seg_sop_uid"],
+                study["frame_of_reference_uid"], tuple(sorted(study.get("sha256", {}).items())),
+                revision, catalog_complete)
+    position = _linked_position(identity, index_options, (target_for(item) for item in lesions))
+    widget_key = f"{key}-{st.session_state['vht-linked-version']}"
     if registration:
         st.warning("Experimentally registered fusion; qualitative assessment only.")
     st.caption("Slice plane in the selected segmentation's coordinate frame. Original surface geometry is preserved.")
     channel = "vht-linked-" + uuid.uuid4().hex
     layout = st.radio("Imaging layout", ["Single slice", "Four-panel MPR"],
                       horizontal=True, key=f"linked-layout-{key}")
-    render_lesion_overview(lesions, catalog_complete)
     if layout == "Four-panel MPR":
         workspace = st.radio("MPR workspace", ["Compact", "Expanded", "Detached"],
                              horizontal=True, key=f"mpr-workspace-{key}")
@@ -650,12 +729,12 @@ def render_linked_viewer(study, studies, source_root, scope):
                     sagittal_slot = st.empty()
             slots = (axial_slot, coronal_slot, sagittal_slot)
         with controls:
-            render_mpr_panel(study, kind, data, indices, labels, modality, key,
+            render_mpr_panel(study, kind, data, indices, labels, modality, widget_key,
                              registration, transform, channel,
                              ct if kind=="fusion" else None,
                              pet if kind=="fusion" else None,
-                             headers if kind=="fusion" else None,
-                             lesions, slots, compact=compact, detached=detached)
+                             headers, lesions, slots, position, target_for, compact=compact, detached=detached)
+        render_lesion_overview(lesions, catalog_complete)
         return
     left, right = st.columns([1, 1.65])
     with left:
@@ -668,15 +747,16 @@ def render_linked_viewer(study, studies, source_root, scope):
                 st.error(f"Cannot render linked surface: {exc}")
                 return
     with right:
-        render_slice_panel(study, kind, data, indices, labels, modality, key,
+        render_slice_panel(study, kind, data, indices, labels, modality, widget_key,
                            registration, transform, channel,
                            ct if kind=="fusion" else None,
                            pet if kind=="fusion" else None,
-                           headers if kind=="fusion" else None, label, lesions)
+                           headers, label, lesions, position, target_for)
+    render_lesion_overview(lesions, catalog_complete)
 
 
 @st.cache_resource(show_spinner=False, max_entries=4)
-def source_headers(paths):
+def source_headers(paths, revision=None):
     return [pydicom.dcmread(path, stop_before_pixels=True) for path in paths]
 
 
@@ -970,7 +1050,7 @@ def lesion_measurements(lesion):
 
 
 def render_lesion_measurements(lesion):
-    with st.expander("Selected lesion measurements", expanded=True):
+    with st.expander("Selected lesion measurements"):
         try:
             values = lesion_measurements(lesion)
         except ValueError as exc:
@@ -1011,12 +1091,18 @@ def draw_lesion_highlight(rgb, mask):
 
 
 @st.fragment
-def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,transform,channel,ct,pet,headers,label,lesions):
+def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,transform,channel,ct,pet,headers,label,
+                       lesions,position,target_for):
     image_col, controls_col = st.columns([1.3, 1])
     with controls_col:
         st.markdown("**2D controls**")
-        orientation = st.selectbox("Orientation", ["Axial", "Coronal", "Sagittal"],
-                                   key=f"linked-orientation-{key}")
+        orientations = list(MPR_COLORS)
+        orientation_key = f"linked-orientation-{key}"
+        if orientation_key not in st.session_state:
+            st.session_state[orientation_key] = position["orientation"]
+        orientation = st.selectbox("Orientation", orientations, key=orientation_key)
+        position["orientation"] = orientation
+        axis = orientations.index(orientation)
         slice_options = indices
         idx = indices[len(indices)//2]
         try:
@@ -1031,43 +1117,19 @@ def render_slice_panel(study,kind,data,indices,labels,modality,key,registration,
             send_plane(channel, None, idx, orientation)
             st.error(f"Multiplanar view unavailable: {exc}")
             return
-        active = None
-        lesion_name = None
-        marker = None
-        highlight = False
+        before = position["indices"]
+        active, lesion_name, highlight, marker = _linked_lesion(
+            lesions, position, f"linked-{key}", target_for, study, registration, transform)
         slider_key = f"linked-index-{key}-{orientation}"
-        if lesions:
-            names = ["None"] + [f"{l['name']} ({'PET' if l['modality']=='PT' else l['modality']}) · {l['number']}" for l in lesions]
-            choice = st.selectbox("Lesion", range(len(names)), format_func=lambda i: names[i],
-                                  key=f"linked-lesion-{key}")
-            if choice:
-                active = lesions[choice-1]
-                lesion_name = names[choice]
-                highlight = st.checkbox("Show lesion highlight", value=True,
-                                        key=f"linked-highlight-{key}")
-                if highlight:
-                    try:
-                        marker = lesion_bounds(active, study, registration, transform)
-                    except ValueError as exc:
-                        st.caption(str(exc))
-                if st.button("Jump to lesion", key=f"linked-jump-{key}"):
-                    try:
-                        target_headers = headers if headers is not None else source_headers(tuple(data["paths"]))
-                        target = jump_target(active, target_headers, indices, orientation, transform, kind=="fusion")
-                        if target is None:
-                            st.info("No visible cross-section in this imaging coverage.")
-                        else:
-                            st.session_state[slider_key] = target
-                    except Exception as exc:
-                        st.warning(f"Cannot locate lesion: {exc}")
-        else:
-            st.caption("No lesion annotations available in this source.")
+        cursor = list(position["indices"])
         if len(slice_options) == 1:
             idx = slice_options[0]
         else:
-            if st.session_state.get(slider_key) not in slice_options:
-                st.session_state[slider_key] = slice_options[len(slice_options)//2]
+            if position["indices"] != before or st.session_state.get(slider_key) not in slice_options:
+                st.session_state[slider_key] = cursor[axis]
             idx = st.select_slider("Linked slice", options=slice_options, key=slider_key)
+        cursor[axis] = idx
+        position["indices"] = tuple(cursor)
         def annotation_label(name):
             if kind != "fusion":
                 return name
@@ -1239,7 +1301,7 @@ def mpr_render_slice(study,kind,data,indices,labels,modality,registration,transf
 
 @st.fragment
 def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,transform,
-                     channel,ct,pet,headers,lesions,slots,compact=True,detached=False):
+                     channel,ct,pet,headers,lesions,slots,position,target_for,compact=True,detached=False):
     key = f"{key}-mpr"
     try:
         if headers is None:
@@ -1254,13 +1316,9 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
     z,y,x = axes
     keys = [f"{key}-{name}" for name in MPR_COLORS]
     options = [indices,list(range(len(y))),list(range(len(x)))]
-    for k,opt in zip(keys,options):
+    for k, opt, value in zip(keys, options, position["indices"]):
         if st.session_state.get(k) not in opt:
-            st.session_state[k]=opt[len(opt)//2]
-    active = None
-    marker = None
-    highlight = False
-    lesion_name = None
+            st.session_state[k] = value
     with st.container():
         st.markdown("**Linked MPR controls**")
         individual = st.checkbox("Show individual controls",value=False,key=f"{key}-individual")
@@ -1300,24 +1358,12 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
                 if widget_key not in st.session_state:
                     st.session_state[widget_key] = value
         with first:
-            names = ["None"]+[f"{l['name']} ({'PET' if l['modality']=='PT' else l['modality']}) · {l['number']}" for l in lesions]
-            choice = st.selectbox("Lesion",range(len(names)),format_func=lambda i:names[i],key=f"{key}-lesion")
-            if choice:
-                active = lesions[choice-1]
-                lesion_name = names[choice]
-                highlight = st.checkbox("Show lesion highlight",True,key=f"{key}-highlight")
-                if highlight:
-                    try:
-                        marker = lesion_bounds(active,study,registration,transform)
-                    except ValueError as exc:
-                        st.caption(str(exc))
-                if st.button("Jump to lesion",key=f"{key}-jump"):
-                    target = mpr_jump(active,axes,indices,transform,kind=="fusion")
-                    if target is None:
-                        st.info("No sampled lesion voxel in this imaging coverage.")
-                    else:
-                        for k,v in zip(keys,target):
-                            st.session_state[k]=v
+            before = position["indices"]
+            active, lesion_name, highlight, marker = _linked_lesion(
+                lesions, position, key, target_for, study, registration, transform)
+            if position["indices"] != before:
+                for k, value in zip(keys, position["indices"]):
+                    st.session_state[k] = value
             if not individual:
                 shared["crosshairs"] = st.checkbox("Show slice planes and crosshairs", key=f"{key}-crosshairs",
                     help="Show the planes in 3D and their reference lines in all 2D views.")
@@ -1400,6 +1446,7 @@ def render_mpr_panel(study,kind,data,indices,labels,modality,key,registration,tr
                     selected_indices.append(st.select_slider(f"{name} slice",options=opt,key=k,label_visibility="collapsed") if len(opt)>1 else opt[0])
         if active is not None:
             render_lesion_measurements(active)
+    position["indices"] = tuple(selected_indices)
     iz,iy,ix = selected_indices
     xyz=np.array([x[ix],y[iy],z[iz]])
     # Render one stable text element before the potentially expensive image updates.

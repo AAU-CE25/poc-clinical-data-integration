@@ -1,11 +1,13 @@
-"""Patient browser pages for the retrospective I3LUNG release."""
+"""Patient workspace sections for the retrospective I3LUNG release."""
 from math import isfinite
 from types import SimpleNamespace
 from zipfile import BadZipFile, ZipFile
 import plotly.graph_objects as go
 import streamlit as st
 from vht_i3lung import ENDPOINTS, VARIANTS, load_cohort, records
-from vht_workspace import render_prediction_selector, render_navigation, clinical_summary_panel, availability_panel
+from vht_patient_workspace import RETROSPECTIVE, render_patient_header
+from vht_workspace import (PATIENT_PAGE_LABELS, PATIENT_PAGES, render_prediction_selector, render_navigation,
+                           clinical_summary_panel, availability_panel, prediction_options)
 
 
 @st.cache_resource(max_entries=2, show_spinner="Reading I3LUNG cohort…")
@@ -76,15 +78,24 @@ def render_i3lung(directory):
         st.info("No matching subjects. Clear the prediction filter to browse the cohort.")
         return
     st.sidebar.caption(f"{len(ids):,} of {len(clinical):,} subjects")
-    subject = st.sidebar.selectbox("Subject", ids, index=ids.index("105") if "105" in ids else 0,
+    if st.session_state.get("i3-subject") not in ids and "i3-subject" in st.session_state:
+        st.session_state["i3-subject"] = None
+    subject = st.sidebar.selectbox("Subject", ids, index=None, placeholder="Search or choose a subject",
                                    key="i3-subject", format_func=lambda s: f"I3LUNG · {s}")
+    if subject is None:
+        st.title("I3LUNG")
+        st.info("Choose an I3LUNG subject to inspect the published release.")
+        return
     cb, out = clinical[subject], outcomes.get(subject, {})
-    page = render_navigation("i3-page")
-    st.caption(f"I3LUNG · Subject {subject} · Center {cb['CENTER']} · {cb['SET']}")
+    render_patient_header(f"Subject {subject}", "I3LUNG", "Published release", RETROSPECTIVE)
+    st.caption(f"Center {cb['CENTER']} · {cb['SET']} · durations and endpoints use the release's time references.")
+    page = render_navigation("i3-page", PATIENT_PAGE_LABELS, sections=PATIENT_PAGES)
     if page == "Predictions":
-        st.subheader("Prediction visualization")
-        mode = render_prediction_selector(f"i3-prediction-{subject}",
-                                          extra_options=("Published disease control", "Model library"))
+        st.subheader("Models and outputs")
+        survival, *illustrations = prediction_options()
+        mode = render_prediction_selector(f"i3-prediction-{subject}", options=(
+            survival, "Published disease control", *illustrations, "Model library",
+        ))
         if mode in ("Published survival", "Published disease control"):
             st.subheader("Survival at fixed horizons" if mode == "Published survival" else "Disease control")
             st.caption("I3LUNG · MLEF · published model outputs")
@@ -108,7 +119,6 @@ def render_i3lung(directory):
                        "Illustrative metastatic progression": "Recorded sites at immunotherapy start are available in Overview. No future site-risk estimates."}
             st.info("Unavailable for this release. " + reasons[mode])
     elif page == "Overview":
-        st.subheader("Patient overview")
         _overview(subject, cb, out, genomics, features, scores)
     elif page == "Clinical records":
         tables = {"Clinical and blood": cb, "Outcomes": out, "Genomics": genomics.get(subject)}

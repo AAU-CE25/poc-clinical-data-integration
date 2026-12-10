@@ -226,8 +226,7 @@ def load_candidate(candidate):
 
     if study.get("source_seg"):
         return load_scan_study(
-            study["source_seg"],
-            *args
+            study["source_seg"], *args, candidate.get("linked_revision")
         )
 
     return load_unannotated_scan(*args)

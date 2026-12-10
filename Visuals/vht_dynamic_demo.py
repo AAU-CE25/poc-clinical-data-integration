@@ -419,7 +419,7 @@ def render_reference_imaging():
     """Use exactly the normal patient's 3D, source scan, fusion and linked viewers."""
     import streamlit as st
     from vht_workspace import render_imaging_inspection
-    st.info("Reference examination from TCGA-50-6590. Real CT/PET scans and original annotations are unchanged at every synthetic twin version. Synthetic progression is shown separately under Recorded comparison.")
+    st.info("Reference examination from TCGA-50-6590. Real CT/PET scans and original annotations are unchanged at every synthetic twin version. Open Fictional lesion comparison for the evolving example.")
     try:
         study=load_reference_study(str(ASSETS))
     except (OSError,ValueError,KeyError) as exc:
@@ -459,14 +459,14 @@ def render_demo():
     st.warning("Synthetic replay: all observations, treatment events and model outputs are invented. No clinical prediction model is executed.")
     try:
         template=load_anatomy_template(str(ASSETS))
-        st.caption(f"Anatomical template: {TEMPLATE_PATIENT} · matched real lung and tumor surfaces. Lesion sizes and uneven surface changes are illustrative; the additional nodule is a separate fictional focus. Lung geometry remains fixed.")
+        st.caption(f"Anatomical template: {TEMPLATE_PATIENT} · real lung and tumor annotation surfaces from one reference examination. The evolving volumes below belong to the fictional case. Its lung geometry stays fixed.")
     except (OSError,ValueError,KeyError) as exc:
         template=None
         st.info(f"Reference anatomy unavailable; displaying schematic fallback. {exc}")
     version_label="Current" if version==arrived else "Historical"
     if version!=arrived:
         st.info(f"Viewing historical version v{version+1}. Latest received version is v{arrived+1}.")
-    st.caption(f"{version_label} twin · v{version+1} · day {current.day} · primary tumor {current.volume:.2f} cm³ · {current.treatment}")
+    st.caption(f"{version_label} twin · v{version+1} · day {current.day} · fictional primary tumor {current.volume:.2f} cm³ · {current.treatment}")
     if tabs=="Overview":
         st.subheader("Patient overview")
         availability_panel([("Clinical records",f"{len(observations)} source records"),
@@ -486,7 +486,7 @@ def render_demo():
             st.info(f"{region} is outside the current lung-cancer prototype scope.")
             return
         st.caption("1 reference annotation set · synthetic longitudinal lesion observations available.")
-        imaging_view=st.radio("Imaging view",["Inspect imaging","Recorded comparison"],horizontal=True,key="demo-imaging-view")
+        imaging_view=st.radio("Imaging view",["Inspect imaging","Fictional lesion comparison"],horizontal=True,key="demo-imaging-view")
         if imaging_view=="Inspect imaging":
             render_reference_imaging()
             return
@@ -500,7 +500,7 @@ def render_demo():
                                    format_func=lambda i:f"Day {observations[i].day}",key=f"demo-reference-{version}")
             prior=observations[reference]
             delta=(current.volume/prior.volume-1)*100
-            st.markdown(f"**Volume change: {delta:+.1f}%** · {prior.volume:.2f} → {current.volume:.2f} cm³")
+            st.markdown(f"**Fictional volume change: {delta:+.1f}%** · {prior.volume:.2f} → {current.volume:.2f} cm³")
             items=[(f"Reference · day {prior.day}",prior,None,"#8eacc4"),
                    (f"{version_label} · day {current.day}",current,None,"#e6a14a")]
             if display=="Isolated lesion":

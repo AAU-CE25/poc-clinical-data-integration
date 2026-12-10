@@ -14,7 +14,7 @@ For all roster patients apply the unlimited and 180-day policies at days 180 and
 
 ### E3 · Interaction tasks and scoring
 
-Use the same inputs and actions in the coordinated and tabular modes. Counterbalance order and cases. Score each item correct when all listed facts are identified. Record errors, descriptive completion time and confidence, and retain anonymous responses. If recruiting peers is infeasible, arrange two independent structured walkthroughs and capture reachable tasks, ambiguity and defects.
+Use the same inputs and actions in both modes. Tabular provides the evidence table and research controls. Coordinated adds the interactive clinical timeline to that same presentation. E3 evaluates visually augmented tabular presentation against tabular presentation. Counterbalance order and cases. Score each item correct when all listed facts are identified. Record errors, descriptive completion time and confidence, and retain anonymous responses. If recruiting peers is infeasible, arrange two independent structured walkthroughs and capture reachable tasks, ambiguity and defects.
 
 | Prompt | Answer key |
 | --- | --- |
@@ -22,6 +22,17 @@ Use the same inputs and actions in the coordinated and tabular modes. Counterbal
 | Explain the decision on real day 365 under max age 180 and compare the old run through that day. | Name the 334-day old observation, stale decision, and the absence of a usable later visible target. |
 | Retrieve the original synthetic run after correcting its target. | Show the original output and input, and distinguish the corrected evaluation from the prior evaluation. |
 | Identify what a same-patient study establishes. | Identify the selected study and its own acquisition date when recorded. Clinical-day alignment requires separate evidence. Use the study supplied by T4 once its metadata and task key have been reviewed. |
+
+Start the app through `Visuals/vht_app.py` with the same frozen archive, patient revision and prepared run IDs in each arm. Open **Patient workspace → Patient replay**, choose the **Replay collection**, explicitly pick the required real patient when applicable, and set **Presentation** to the assigned mode. Use the following starting states for both presentations.
+
+| Prompt | Starting state |
+| --- | --- |
+| Real evidence and endpoint | **Evolution**, TCGA-05-5420, clinical day 31, No age limit, cutoff-restricted replay. Inspect the supporting row in Evolution, or open **Clinical evidence** for the full source fields. Open **Models and outputs** to read the endpoint and inspect the same prepared day-31 run in both arms. |
+| Real stale decision and comparison | Same patient and day-31 run as the first prompt. Start at day 365, Maximum age 180 days, cutoff-restricted replay. Read the state and eligibility in **Evolution**, then open **Models and outputs**, select the prepared day-31 run, and use **Compare with later evidence** at the active cutoff. |
+| Synthetic correction | Synthetic fixture, SYNTHETIC-01, clinical day 20, arrival 4, No age limit, cutoff-restricted replay. Prepare the day-10 arrival-1 run and the comparisons at day 20 arrivals 3 and 4 before the task. In **History and provenance**, use **Issued run** and **Comparison scope** to reopen the original input and both saved evaluations. **Models and outputs** provides any explicit execution actions. |
+| Same-patient study | Open **Anatomy and imaging** from replay and explicitly enter retrospective review for the T4 case. Use the bundled manifest and the same reviewer-confirmed study and assets in both arms. Set the same clinical day and policy for both. Start from a freshly opened examination with the same viewer layout and source series in both arms. The provisional software walkthrough uses TCGA-50-5072 at day 0 with No age limit and its CT acquisition of 2000-02-11. Independent confirmation of the study, its task key and available assets is pending. |
+
+Keep the replay source active for the scored tasks. The publication route supplies supplementary source context outside the scored evidence. Record the study, series and SEG identifiers and the study asset verification with the task setup.
 
 ### E4 · Processing and communication
 

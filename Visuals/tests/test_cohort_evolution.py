@@ -44,7 +44,7 @@ def test_cohort_projection_drill_down_and_return_preserve_context(tmp_path, monk
     button(app, "Run cohort replay").click().run(timeout=25)
     assert not calls and len(Coordinator(tmp_path / "analysis").list_jobs(LUAD)) == 1
     app.radio(key="vht-workspace").set_value("Patient workspace").run()
-    assert app.selectbox(key="replay-patient").value and not calls
+    assert app.selectbox(key="replay-patient").value is None and not calls
     app.radio(key="vht-workspace").set_value("Cohort research").run()
     _process_and_refresh(app, tmp_path)
     assert len(calls) == 1 and calls[0].operation == Operation.PROJECT
@@ -83,7 +83,12 @@ def test_cohort_projection_drill_down_and_return_preserve_context(tmp_path, monk
 
 
 def test_cohort_review_targets_stay_separate_and_return_to_review(tmp_path, monkeypatch):
-    app = open_cohort(tmp_path, monkeypatch)
+    monkeypatch.setenv("VHT_REPLAY_ROOT", str(tmp_path / "analysis"))
+    monkeypatch.setenv("VHT_LAKEHOUSE_ROOT", str(tmp_path / "source-only"))
+    app = open_replay()
+    app.radio(key="replay-mode").set_value("Synthetic fixture").run()
+    assert control(app.slider, "Simulated arrival cutoff").value == 1
+    app.radio(key="vht-workspace").set_value("Cohort research").run()
     button(app, "Run cohort replay").click().run(timeout=25)
     _process_and_refresh(app, tmp_path)
     restricted_generation = control(app.selectbox, "Completed cohort generation").value
@@ -105,7 +110,7 @@ def test_cohort_review_targets_stay_separate_and_return_to_review(tmp_path, monk
     assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
     assert control(app.number_input, "Clinical cutoff day").value == 31
     assert "With Tumor" not in markdown(app)
-    app.radio(key="vht-workspace").set_value("Cohort research").run()
+    button(app, "Return to cohort research").click().run()
     assert app.radio(key="cohort-visibility").value == "Cutoff-restricted replay"
     assert control(app.selectbox, "Completed cohort generation").value == restricted_generation
     assert reviewed not in control(app.selectbox, "Completed cohort generation").options
@@ -115,6 +120,24 @@ def test_cohort_review_targets_stay_separate_and_return_to_review(tmp_path, monk
     assert app.radio(key="cohort-visibility").value == "Retrospective review"
     assert control(app.selectbox, "Completed cohort generation").value == reviewed
     assert control(app.text_input, "Find patient").value == "TCGA-05-5420"
+    app.radio(key="vht-workspace").set_value("Patient workspace").run()
+    assert app.selectbox(key="replay-patient").value is None
+    assert not app.number_input
+    # AppTest selects the result of the browser's searchable patient selector.
+    app.selectbox(key="replay-patient").set_value("TCGA-05-5420").run()
+    assert app.radio(key="replay-section").value == "Overview"
+    exact = control(app.number_input, "Clinical cutoff day")
+    assert exact.value == 31
+    exact.set_value(None).run()
+    assert not app.exception
+    assert control(app.number_input, "Clinical cutoff day").value == 31
+    for invalid in (None, -1, "365"):
+        app.session_state["replay-cutoff"] = invalid
+        app.run()
+        assert control(app.number_input, "Clinical cutoff day").value == 31
+    app.selectbox(key="replay-patient").set_value(None).run()
+    assert not app.number_input and not app.exception
+    app.radio(key="vht-workspace").set_value("Cohort research").run()
     app.radio(key="cohort-visibility").set_value("Cutoff-restricted replay").run()
     assert control(app.selectbox, "Completed cohort generation").value == restricted_generation
     assert all("evaluate" not in option.lower() for option in control(app.selectbox, "Completed cohort generation").options)

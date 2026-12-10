@@ -120,6 +120,7 @@ def test_organ_library_keeps_survival_connection_when_filters_change(tmp_path, m
          patch("vht_data_source.IsolatedLakehouseDataSource.predictions", return_value=[output]):
         app = AppTest.from_file(str(APP)).run(timeout=20)
         app.radio(key="vht-patient-source").set_value("TCGA publications").run(timeout=20)
+        next(item for item in app.button if item.label == "Open retrospective TCGA publications").click().run()
         next(item for item in app.selectbox if item.label == "Patient").set_value(pid).run()
         assert not app.exception
         app.radio(key="patient_view_page").set_value("Imaging").run()

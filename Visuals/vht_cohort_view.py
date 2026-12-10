@@ -10,8 +10,9 @@ from lakehouse_poc.vht_replay.cohort import CohortInput, CutoffRule, Operation, 
 from lakehouse_poc.vht_replay.coordinator import Coordinator, ExecutionConfig, ExecutionMode, HTTP_MODES, check_worker
 from lakehouse_poc.vht_replay.identity import digest
 from lakehouse_poc.vht_replay.observations import LUAD
+from vht_patient_workspace import RESTRICTED, RETROSPECTIVE, ReplayCase, ReplayEntry, open_from_cohort
 
-SCOPE_LABELS = ("Cutoff-restricted replay", "Retrospective review")
+SCOPE_LABELS = (RESTRICTED, RETROSPECTIVE)
 OPERATIONS = {"Eligibility only": Operation.PROJECT, "Issue cohort forecasts": Operation.ISSUE,
               "Issue and evaluate cohort forecasts": Operation.EVALUATE}
 EVIDENCE = {"tumor_free": "Tumor Free", "with_tumor": "With Tumor", "conflict": "Conflicting labels",
@@ -214,13 +215,6 @@ def _retrospective_coverage(counts):
         st.plotly_chart(fig, width="stretch", key="cohort-target-gaps")
 
 
-def _open_patient(patient_id, day, policy_caption):
-    st.session_state["replay-cohort-handoff"] = (patient_id, day, policy_caption)
-    st.session_state["replay-return-to-cohort"] = True
-    st.session_state["vht-workspace"] = "Patient workspace"
-    st.session_state["vht-patient-source"] = "Patient replay"
-
-
 def _patient_table(rows, pairs, selected_policy, display, scope, reason_labels, dataset, manifest, *, review):
     st.subheader("Patients at this cutoff and policy")
     columns = st.columns(4)
@@ -255,12 +249,16 @@ def _patient_table(rows, pairs, selected_policy, display, scope, reason_labels, 
     row = by_id[patient_id]
     original = manifest[patient_id]
     active = dataset.histories.get(patient_id)
+    case = ReplayCase(original["patient_key"]["cohort_id"], patient_id, original["source_digest"], original["patient_revision"])
     safe_to_open = (row["cutoff_day"] is not None and selected_policy is not None and active is not None
-                    and original["source_digest"] == active.source_digest and original["patient_revision"] == active.revision)
+                    and ReplayCase.from_history(active) == case)
+    entry = ReplayEntry(case, day=row["cutoff_day"], policy_key=selected_policy, generation_id=scope) if safe_to_open else None
+    st.session_state["vht-cohort-selection"] = entry
     if not safe_to_open:
         st.caption("Opening the patient workspace requires a clinical cutoff, a supported policy and the matching source revision.")
     st.button("Open patient at selected cutoff and policy", disabled=not safe_to_open,
-              on_click=_open_patient, args=(patient_id, row["cutoff_day"], selected_policy))
+              key=f"cohort-open-{scope}-{patient_id}-{selected_policy}-{row['cutoff_day']}",
+              on_click=open_from_cohort, args=(entry,))
     with st.expander("Patient result provenance"):
         st.json({key: value for key, value in row.items() if key != "comparison"})
         st.json(original)
@@ -311,7 +309,7 @@ def _render_generation(generation, dataset, ui, policies, reason_labels, review)
     if review:
         _retrospective_coverage(counts)
     manifest = {record["patient_key"]["patient_id"]: record for record in generation["input_manifest"]["patients"]}
-    configured = next((name for name, policy in policies.items() if policy.key == key), None)
+    configured = next((policy.key for policy in policies.values() if policy.key == key), None)
     _patient_table(rows, pairs, configured, display, scope, reason_labels, dataset, manifest, review=review)
     with st.expander("Generation provenance and execution statistics"):
         st.json({"generation_id": scope, "manifest_digest": generation["manifest_digest"],
@@ -322,6 +320,7 @@ def _render_generation(generation, dataset, ui, policies, reason_labels, review)
 
 def render_cohort_view(analysis_root, dataset, policies, reason_labels):
     st.caption("Frozen TCGA-LUAD · recorded event order")
+    st.session_state.pop("vht-cohort-selection", None)
     ui = st.session_state.setdefault("replay-cohort-ui", {})
     review = st.radio("Information scope", SCOPE_LABELS, horizontal=True,
                       key="cohort-visibility") == SCOPE_LABELS[1]

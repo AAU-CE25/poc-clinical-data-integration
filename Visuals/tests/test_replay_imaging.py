@@ -104,17 +104,107 @@ def test_anatomy_scope_study_selection_and_missing_assets(tmp_path, monkeypatch)
     assert len(selector(app, "Imaging study").options) == 1
     assert selector(app, "Imaging study").value[0] == first["study_uid"]
     app.selectbox(key="replay-patient").set_value("TCGA-05-5420").run()
-    assert next(item for item in app.radio if item.label == "Patient workspace").value == "Anatomy and imaging"
+    assert app.radio(key="replay-section").value == "Anatomy and imaging"
+    assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
+    assert all(item.label != "Imaging study" for item in app.selectbox)
+    app.radio(key="replay-visibility").set_value("Retrospective review").run()
     assert selector(app, "Imaging study").value[0] == other["study_uid"]
     app.radio(key="replay-mode").set_value("Synthetic fixture").run()
-    assert next(item for item in app.radio if item.label == "Patient workspace").value == "Clinical evidence"
+    assert app.radio(key="replay-section").value == "Evolution"
     assert any(node.value == "Evidence at the active cutoff" for node in app.subheader)
     assert all(item.label != "Imaging study" for item in app.selectbox)
     app.radio(key="replay-mode").set_value("TCGA-LUAD records").run()
-    assert next(item for item in app.radio if item.label == "Patient workspace").value == "Clinical evidence"
-    assert any(node.value == "Evidence at the active cutoff" for node in app.subheader)
-    app.radio(key="replay-section").set_value("Source context").run()
+    assert app.selectbox(key="replay-patient").value is None
+    assert all(item.label != "Imaging study" for item in app.selectbox)
+    app.selectbox(key="replay-patient").set_value("TCGA-05-5420").run()
+    app.radio(key="replay-section").set_value("History and provenance").run()
     app.radio(key="replay-mode").set_value("Synthetic fixture").run()
-    assert app.radio(key="replay-section").value == "Source context"
+    assert app.radio(key="replay-section").value == "History and provenance"
+    assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
+    app.radio(key="replay-visibility").set_value("Retrospective review").run()
     assert any(node.label == "Complete synthetic delivery log" for node in app.expander)
+    assert not app.exception and not app.error
+
+
+def test_linked_position_uses_native_masks_and_survives_layout_changes(tmp_path, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    import numpy as np
+    from PIL import Image
+    from streamlit.testing.v1 import AppTest
+    import vht_linked_viewer as viewer
+    from vht_scan_viewer import initial_source_slice
+
+    study = declaration()
+    uid = study["referenced_series_uids"][0]
+    paths = [tmp_path / f"source-{i}.dcm" for i in range(7)]
+    for path in paths:
+        path.touch()
+    seg = tmp_path / "seg.dcm"
+    seg.touch()
+    study["source_seg"] = str(seg)
+    headers = [SimpleNamespace(
+        PatientID=study["patient_id"], StudyInstanceUID=study["study_uid"], SeriesInstanceUID=uid,
+        FrameOfReferenceUID=study["frame_of_reference_uid"], Rows=8, Columns=8, Modality="CT",
+        ImagePositionPatient=[0, 0, i], ImageOrientationPatient=[1, 0, 0, 0, 1, 0],
+        PixelSpacing=[1, 1],
+    ) for i in range(7)]
+    first = np.zeros((8, 8), dtype=bool)
+    second = first.copy()
+    first[1:3, 1:3] = True
+    second[5:7, 5:7] = True
+    source = {"paths": [str(p) for p in paths], "labels": {1: "Nodule"}, "modality": "CT",
+              "masks": {1: [(1, first)], 5: [(1, second)]}}
+    assert initial_source_slice(source) == 1
+    assert initial_source_slice(dict(source, masks={})) == 3
+    monkeypatch.setattr(viewer, "index_source_scans", lambda _: {uid: source["paths"]})
+    monkeypatch.setattr(viewer, "find_fusion_pairs", lambda *_: [])
+    monkeypatch.setattr(viewer, "series_metadata", lambda _: {
+        "patient": study["patient_id"], "study": study["study_uid"],
+        "frame": study["frame_of_reference_uid"], "modality": "CT",
+    })
+    monkeypatch.setattr(viewer, "load_scan_study", lambda *_: source)
+    monkeypatch.setattr(viewer, "source_headers", lambda *_: headers)
+    monkeypatch.setattr(viewer.pydicom, "dcmread", lambda path, **_: headers[paths.index(Path(path))])
+    monkeypatch.setattr(viewer, "read_scan_slice", lambda _: (np.zeros((8, 8)), (1, 1)))
+    monkeypatch.setattr(viewer, "linked_scene_html", lambda *_, **__: "")
+    monkeypatch.setattr(viewer, "plane_geometry", lambda *_: np.zeros((4, 3)))
+    monkeypatch.setattr(viewer, "plane_patch", lambda *_: None)
+    monkeypatch.setattr(viewer, "send_plane", lambda *_, **__: None)
+    monkeypatch.setattr(viewer, "mpr_render_slice", lambda *_: (Image.new("RGB", (8, 8)), None, 8))
+
+    app = AppTest.from_string('''
+import streamlit as st
+from vht_linked_viewer import render_linked_viewer
+study = st.session_state["study"]
+render_linked_viewer(study, [study], ".", "linked-test")
+''')
+    app.session_state["study"] = study
+    app.run()
+    assert not app.exception and not app.error
+    assert control(app.select_slider, "Linked slice").value == 1
+    control(app.selectbox, "Lesion").set_value(2).run()
+    assert control(app.select_slider, "Linked slice").value == 5
+    control(app.select_slider, "Linked slice").set_value(4).run()
+    control(app.radio, "Imaging layout").set_value("Four-panel MPR").run()
+    assert control(app.selectbox, "Lesion").value == 2
+    assert control(app.select_slider, "Axial slice").value == 4
+    control(app.select_slider, "Coronal slice").set_value(7).run()
+    control(app.radio, "Imaging layout").set_value("Single slice").run()
+    assert control(app.selectbox, "Lesion").value == 2
+    assert control(app.select_slider, "Linked slice").value == 4
+    control(app.selectbox, "Orientation").set_value("Coronal").run()
+    assert control(app.select_slider, "Linked slice").value == 7
+
+    # A same-path geometry revision and a different SEG identity both reset the cursor.
+    paths[0].write_bytes(b"fixture geometry revision")
+    app.run()
+    assert control(app.selectbox, "Lesion").value == 0
+    assert control(app.select_slider, "Linked slice").value == 1
+    control(app.selectbox, "Lesion").set_value(2).run()
+    app.session_state["study"] = dict(study, seg_sop_uid="1.2.9")
+    app.run()
+    assert control(app.selectbox, "Lesion").value == 0
+    assert control(app.select_slider, "Linked slice").value == 1
     assert not app.exception and not app.error

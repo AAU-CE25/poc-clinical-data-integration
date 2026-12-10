@@ -46,9 +46,9 @@ def _requirements(model):
 
 
 def _render_published_survival(patient, scope, published_loader):
-    st.markdown("**Published survival output**")
+    st.markdown("**Archived diagnosis-origin Cox output**")
     if patient is None:
-        st.info("Select a patient and publication in Patient browser → Predictions to inspect an existing survival curve.")
+        st.info("Choose a real LUAD patient in Patient workspace → TCGA publications → Models and outputs to inspect an archived curve.")
         return
     if getattr(patient, "simulated", False):
         st.info("Published survival outputs are withheld for simulated clinic publications.")

@@ -51,7 +51,12 @@ if "i3-page" not in st.session_state:
 render_i3lung(Path(st.session_state["release_path"]))
 ''')
     app.session_state["release_path"] = str(directory)
-    return app.run(timeout=20)
+    app.run(timeout=20)
+    if (directory / "I3LUNG_DATA.zip").is_file():
+        assert element(app.selectbox, "Subject").value is None
+        assert not app.dataframe and not app.get("plotly_chart")
+        element(app.selectbox, "Subject").set_value("105").run()
+    return app
 
 
 def request_key(subject):
@@ -63,7 +68,13 @@ def request_key(subject):
 def test_published_outputs_survive_catalog_navigation_and_subject_switch(release):
     app = app_for(release)
     assert not app.exception
-    assert element(app.radio, "Output type").value == "Published survival"
+    output_type = element(app.radio, "Output type")
+    assert output_type.value == "Published survival"
+    assert output_type.options == [
+        "Published survival", "Published disease control", "Illustrative lesion & treatment progression",
+        "Illustrative spatial field", "Illustrative metastatic progression", "Model library",
+    ]
+    assert any(node.value == "Models and outputs" for node in app.subheader)
     table = app.dataframe[0].value
     assert list(table["Endpoint"]) == ["6-month survival", "24-month survival"]
     assert list(table["Clinical + blood + pathology + radiomics"]) == ["84.0%", "43.0%"]
@@ -73,6 +84,7 @@ def test_published_outputs_survive_catalog_navigation_and_subject_switch(release
     assert not app.exception
     assert list(app.dataframe[0].value["Endpoint"]) == ["Disease control"]
     assert app.dataframe[0].value.iloc[0]["Clinical + blood + pathology + radiomics"] == "68.0%"
+    assert app.dataframe[0].value.iloc[0]["Recorded outcome"] == "Disease control recorded"
 
     element(app.radio, "Output type").set_value("Model library").run()
     assert not app.exception

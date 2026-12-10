@@ -115,7 +115,7 @@ def determine_alignment(seg, frame, scan):
 
 
 @st.cache_resource(show_spinner=False, max_entries=2)
-def load_scan_study(seg_path, scan_paths, expected_patient, expected_study, expected_series):
+def load_scan_study(seg_path, scan_paths, expected_patient, expected_study, expected_series, revision=None):
     seg = pydicom.dcmread(seg_path)
 
     slices = [
@@ -293,6 +293,19 @@ def load_unannotated_scan(scan_paths, expected_patient, expected_study, expected
         "labels": {}
     }
 
+def initial_source_slice(data):
+    """Prefer a verified lesion overlay, then any annotated slice, then the midpoint."""
+    candidates = []
+    for index, masks in data["masks"].items():
+        for number, mask in masks:
+            pixels = int(np.count_nonzero(mask))
+            if pixels:
+                name = data["labels"][number].casefold()
+                lesion = any(role in name for role in ("tumor", "tumour", "nodule"))
+                candidates.append((lesion, pixels, -index))
+    return -max(candidates)[2] if candidates else len(data["paths"]) // 2
+
+
 @st.fragment
 def render_scan_viewer(study, source_root, scope):
     st.subheader("Source imaging")
@@ -400,7 +413,7 @@ def render_scan_viewer(study, source_root, scope):
             "Slice",
             0,
             len(data["paths"]) - 1,
-            len(data["paths"]) // 2,
+            initial_source_slice(data),
             key=f"scan-index-{scope}-{series_uid}"
         )
 

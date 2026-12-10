@@ -1,6 +1,6 @@
 # 3DTwin model library
 
-The model library brings the existing lung-survival output and eleven additional model candidates into one selectable workspace. You can browse models by organ and task, inspect their requirements, check draft inputs and download a plan once all draft checks pass.
+The computational model catalogue shows potential integrations across organs and research tasks. Browse the eleven prospective model candidates, inspect requirements and prepare a draft request. The existing archived lung-survival integration is included as a working output viewer.
 
 The generic anatomical navigation also includes breast and prostate regions. Selecting an unconnected imaging region opens its relevant model cards and requirements; it does not create patient-specific anatomy.
 
@@ -39,13 +39,13 @@ python -m streamlit run vht_app.py
 
 Use the same Python environment for installation and launch. The ML training environment remains separate; browsing the library does not require PyTorch, scikit-survival, R, SPM or downloaded neural-network weights.
 
-The **Model library** workspace can be opened without a clinical database or patient selection. It is the initial workspace when the default local lakehouse is absent. Existing instances can still use **Patient browser**, and the illustrative **Dynamic VHT demo** remains separate.
+**Research resources → Computational model catalogue** opens without a clinical database or patient selection. It is the initial view in a catalogue-only installation. The same workspace also gives access to the **Illustrative VHT demonstration**.
 
-For I3LUNG, choose **Patient browser → Cohort: I3LUNG**, select a subject, then open **Predictions → Model library**. The cohort requires its existing `I3LUNG_DATA.zip` under `Visuals/data/i3lung`; published results additionally require `i3lung_prediction_sample.zip`. Neither archive is included in this update. The catalog workspace itself needs neither archive.
+For I3LUNG, choose **Patient workspace → I3LUNG**, select a subject, then open **Models and outputs → Model library**. The cohort uses its existing `I3LUNG_DATA.zip` under `Visuals/data/i3lung`. Published results additionally use `i3lung_prediction_sample.zip`. The standalone catalogue needs neither archive.
 
 ## Browse and prepare a request
 
-1. Select **Model library** in the sidebar. In a loaded patient's workspace, open **Predictions** to use the catalog with that patient's display context.
+1. Select **Computational model catalogue** under **Research resources**. In a selected TCGA publication or I3LUNG subject, open **Models and outputs** to use the catalogue with that patient's display context.
 2. Filter by organ or task, or search for a model. Select the model you want to inspect.
 3. Read its endpoint, expected output, intended population, input requirements and runtime/access status. An organ filter does not establish that the selected patient is eligible for the model.
 4. Download the input template or edit the JSON input draft. Start with unknown values left empty. Values entered here are draft inputs, not automatically verified observations from the patient record.

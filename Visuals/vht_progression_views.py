@@ -31,22 +31,41 @@ def native_volume(geometry):
     return sum(lesion_measurements(c)["volume_cm3"] for c in components)
 
 
-def render_separate_examinations(first, second, field, scope):
-    """Display absolute surface measurements and independent examination scenes."""
-    items, rows = [], []
+def render_separate_examinations(first, second, field, scope, *, scan_root):
+    """Display independent surfaces and verified native measurements for each examination."""
+    items, rows, components = [], [], []
+    role = next((name for name, mesh in ROLE_FIELDS.items() if mesh == field and name != "Lungs"), None)
     try:
         for index, (study, color) in enumerate(zip((first, second), ("#7da8ba", "#b97078")), 1):
             vertices, faces = read_surface(study[field])
             spans = np.ptp(vertices, axis=0)
             date = str(study_date(study) or "Undated")
-            rows.append({"Examination": date, "R/L span (mm)": round(float(spans[0]), 2),
-                         "A/P span (mm)": round(float(spans[1]), 2), "S/I span (mm)": round(float(spans[2]), 2)})
+            row = {"Examination": date, "R/L surface span (mm)": round(float(spans[0]), 2),
+                   "A/P surface span (mm)": round(float(spans[1]), 2), "S/I surface span (mm)": round(float(spans[2]), 2)}
+            if role:
+                volume = None
+                try:
+                    geometry = patient_spatial_geometry(study, str(scan_root), role)
+                    volume = native_volume(geometry)
+                    for component in geometry["components"]:
+                        measures = lesion_measurements(component)
+                        components.append({"Examination": date, "Annotation": component["name"],
+                                           "Component": component["number"],
+                                           "Native volume (cm³)": round(measures["volume_cm3"], 3)})
+                except ValueError:
+                    pass
+                row["Native component volume sum (cm³)"] = f"{volume:.3f}" if volume is not None else "Unavailable"
+            rows.append(row)
             compact, faces = compact_surface(vertices, faces)
             items.append((f"{index} · {date}", centered(compact), faces, color))
         st.plotly_chart(mesh_comparison(items), width="stretch",
                         key=f"replay-exams-{scope}-{first['seg_sop_uid']}-{second['seg_sop_uid']}-{field}")
         st.dataframe(rows, hide_index=True, width="stretch")
-        st.caption("Independent centered surfaces at a shared millimetre scale. Spans describe the entire annotation surface.")
+        st.caption("Independent centered surfaces at a shared millimetre scale. The table reports whole-surface spans and, "
+                   "where verified, native source-mask volumes. Clinical lesion diameters require separate measurements.")
+        if components:
+            with st.expander("Native mask components by examination"):
+                st.dataframe(components, hide_index=True, width="stretch")
     except (OSError, ValueError) as exc:
         st.info(f"Could not display both surfaces. {exc}")
 

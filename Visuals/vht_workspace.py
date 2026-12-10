@@ -4,10 +4,13 @@ from html import escape
 import streamlit as st
 
 PAGES = ("Overview","Imaging","Timeline","Clinical records","Predictions","Provenance")
+PATIENT_PAGES = ("Overview", "Timeline", "Imaging", "Clinical records", "Predictions", "Provenance")
+PATIENT_PAGE_LABELS = {"Timeline": "Evolution", "Imaging": "Anatomy and imaging", "Clinical records": "Clinical evidence",
+                       "Predictions": "Models and outputs", "Provenance": "History and provenance"}
 
-def render_navigation(key):
-    if st.session_state.get(key) not in PAGES:
-        st.session_state[key]="Overview"
+def render_navigation(key, labels=None, *, sections=PAGES):
+    if st.session_state.get(key) not in sections:
+        st.session_state[key] = sections[0]
     nav_background = st.get_option("theme.backgroundColor") or (
         "#ffffff" if st.get_option("theme.base") == "light" else "#181717"
     )
@@ -95,7 +98,8 @@ def render_navigation(key):
     </style>
     """, unsafe_allow_html=True)
     with st.container(key="vht-navigation"):
-        return st.radio("Patient view",PAGES,horizontal=True,key=key,label_visibility="collapsed")
+        return st.radio("Patient section", sections, horizontal=True, key=key, label_visibility="collapsed",
+                        format_func=lambda page: labels.get(page, page) if labels else page)
 
 
 def prediction_options(synthetic=False):
@@ -104,9 +108,10 @@ def prediction_options(synthetic=False):
             "Illustrative spatial field","Illustrative metastatic progression")
 
 
-def render_prediction_selector(key,synthetic=False,extra_options=()):
+def render_prediction_selector(key, synthetic=False, *, options=None):
     """Preserve the selection independently of the temporary radio widget."""
-    options=(*prediction_options(synthetic), *extra_options)
+    if options is None:
+        options = prediction_options(synthetic)
     stored_key=f"{key}-stored"
     selected=st.session_state.get(stored_key,options[0])
     if selected not in options:
@@ -186,7 +191,10 @@ def render_imaging_inspection(study,studies,scan_root,scope):
     from vht_fusion_viewer import find_fusion_pairs,render_fusion_viewer
     from vht_linked_viewer import render_linked_viewer,render_imaging_inventory,mpr_panel_header
     from vht_imaging import study_description
-    render_imaging_inventory(study,studies,scan_root)
+    context = (scope, study["study_uid"], study["seg_sop_uid"])
+    if st.session_state.get("vht-imaging-context") != context:
+        st.session_state.pop("vht-linked-position", None)
+        st.session_state["vht-imaging-context"] = context
     layout=st.radio("Imaging workspace",["Independent viewers","Linked 2D / 3D"],horizontal=True,key=f"workspace-{scope}")
     if layout=="Linked 2D / 3D":
         render_linked_viewer(study,studies,scan_root,scope)
@@ -205,6 +213,7 @@ def render_imaging_inspection(study,studies,scan_root,scope):
                 render_fusion_viewer(*pairs[idx],f"{scope}-{idx}")
             else:
                 render_scan_viewer(study,scan_root,scope)
+    render_imaging_inventory(study,studies,scan_root)
     render_annotation_inspection(study,available_roles(study),scope)
     with st.expander("Imaging source and interpretation"):
         st.markdown(study_description(study),unsafe_allow_html=True)

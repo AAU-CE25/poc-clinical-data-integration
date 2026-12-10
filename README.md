@@ -6,9 +6,9 @@ This semester project explores how clinical data, patient-specific imaging and p
 
 **Model library update (7 December 2026):** the dashboard now includes 12 selectable modules: the existing survival integration and 11 additional models. Filter by organ/task, inspect inputs and prepare downloadable requests even without a dataset. New model runtimes are explicitly pending; selecting a model does not execute it. See [MODEL_LIBRARY.md](MODEL_LIBRARY.md) for startup, scope and the adapter handoff.
 
-For a code-only demonstration, install `Visuals/requirements-catalog.txt` and open **Model library**. It is the default workspace when no local patient lakehouse exists. Existing patients access the same library through **Predictions**; the published Cox curves remain connected.
+For a code-only demonstration, install `Visuals/requirements-catalog.txt` and open **Research resources → Computational model catalogue**. The catalogue describes prospective integrations and supports draft requests. Archived diagnosis-origin Cox curves are available for qualifying real LUAD patients under **Patient workspace → TCGA publications → Models and outputs**.
 
-This update is based on `feature/vht-visualization` at `ee2c81c`. It preserves the I3LUNG browser and its published MLEF outputs, radiomics comparisons, DICOM slice information and fixed 3D anatomy scale. I3LUNG subjects can open the same catalog from **Predictions → Model library** without a TCGA database.
+The **Patient workspace → I3LUNG** route is independent of the TCGA database. Select a subject to inspect derived features and recorded outcomes, or open **Models and outputs** for the released MLEF scores and the model request catalogue.
 
 This is a patient-specific research prototype contributing towards a VHT. It does not currently simulate a patient's changing anatomy or automatically update predictions from new observations.
 

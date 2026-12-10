@@ -29,7 +29,10 @@ def test_replay_ready_defaults_to_restricted_patient_replay(tmp_path, monkeypatc
                side_effect=AssertionError("Restricted startup must not read publications")):
         app = open_app()
         assert app.radio(key="vht-workspace").value == "Patient workspace"
-        assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
+        assert app.selectbox(key="replay-patient").value is None
+    assert not app.number_input
+    app.selectbox(key="replay-patient").set_value("TCGA-05-5420").run()
+    assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
 
 
 def test_publication_only_defaults_to_publications(tmp_path, monkeypatch):
@@ -51,7 +54,8 @@ def test_replay_package_without_archive_opens_fixture(tmp_path, monkeypatch):
         app = open_app()
         assert not app.error
         assert app.radio(key="vht-workspace").value == "Patient workspace"
-        assert any("SYNTHETIC-01" in item.value for item in app.warning)
+        assert any("SYNTHETIC-01" in item.value for item in app.title)
+    assert any("Synthetic fixture" in item.value for item in app.warning)
 
 
 def test_illustrative_demo_is_dispatched_from_resources(tmp_path, monkeypatch):

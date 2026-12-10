@@ -116,7 +116,7 @@ def study_provenance(row, result, publication):
 
 
 def _compare_examinations(study, first, second, assets, scope, publication):
-    st.caption("Lesion correspondence is unresolved. Each examination is measured in its own coordinate frame.")
+    st.caption("Lesion correspondence is unresolved. The examinations are unregistered and measured in their own coordinate frames.")
     matching = study.get("algorithm") and study.get("algorithm") == second.get("algorithm")
     shared_roles = [role for role, field in MESHES.items() if study.get(field) and second.get(field)]
     if matching and shared_roles:
@@ -125,19 +125,26 @@ def _compare_examinations(study, first, second, assets, scope, publication):
         st.caption("The selected annotation roles or algorithms differ. Acquisition protocol comparability is unresolved.")
     another = verify_study_assets(second, assets)
     st.write(f"**Examinations:** {_label(study)} / {_label(second)}")
-    study_provenance(second, another, publication)
     if first.viewer_record is None or another.viewer_record is None:
         st.info("A verified SEG and surface are required for each examination.")
+        study_provenance(second, another, publication)
         return
     fields = {role: field for role, field in MESHES.items()
               if first.viewer_record.get(field) and another.viewer_record.get(field)}
     if not fields:
         st.info("The examinations have no shared verified surface role.")
+        study_provenance(second, another, publication)
         return
+    from vht_progression_geometry import study_date
     from vht_progression_views import render_separate_examinations
 
+    first_date, second_date = study_date(study), study_date(second)
+    if first_date and second_date:
+        st.caption(f"Recorded acquisition interval: {abs((second_date - first_date).days)} days.")
     role = st.selectbox("Surface role", fields, key=f"replay-comparison-role-{scope}-{second['seg_sop_uid']}")
-    render_separate_examinations(first.viewer_record, another.viewer_record, fields[role], scope)
+    render_separate_examinations(first.viewer_record, another.viewer_record, fields[role], scope,
+                                 scan_root=assets / "data/dicom_source_scans")
+    study_provenance(second, another, publication)
 
 
 def render_studies(patient_key, day, assets, publication, patient, replay_scope):
@@ -173,7 +180,6 @@ def render_studies(patient_key, day, assets, publication, patient, replay_scope)
     st.caption(f"Same patient · clinical alignment unknown. The selected clinical day ({day}) is relative to diagnosis. "
                "Examinations retain their own de-identified acquisition dates.")
     st.caption(f"Study source · {MANIFEST if publication is None else 'Selected lakehouse publication'}")
-    study_provenance(study, result, publication)
     others = [key for key, row in studies.items() if row["study_uid"] != study["study_uid"]]
     panel = st.radio("Examination view", ["Inspect examination", "Compare examinations"] if others else ["Inspect examination"],
                      horizontal=True, key=f"replay-study-panel-{scope}-{study['seg_sop_uid']}")
@@ -183,6 +189,7 @@ def render_studies(patient_key, day, assets, publication, patient, replay_scope)
                               key=f"replay-second-study-{study_scope}")
         _compare_examinations(study, result, studies[second], assets, study_scope, publication)
     elif result.viewer_record is None:
+        st.session_state.pop("vht-linked-position", None)
         st.info("Study metadata is available. The examination needs a verified SEG and at least one surface for inspection.")
     else:
         from vht_workspace import render_imaging_inspection
@@ -195,3 +202,4 @@ def render_studies(patient_key, day, assets, publication, patient, replay_scope)
                 if checked.viewer_record is not None:
                     same_exam.append(checked.viewer_record)
         render_imaging_inspection(result.viewer_record, same_exam, assets / "data/dicom_source_scans", f"replay-{study_scope}")
+    study_provenance(study, result, publication)

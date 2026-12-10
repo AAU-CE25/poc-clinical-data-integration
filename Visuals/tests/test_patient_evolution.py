@@ -13,14 +13,22 @@ from streamlit.testing.v1 import AppTest
 APP = Path(__file__).resolve().parents[1] / "vht_app.py"
 
 
-def open_replay():
+def open_replay(*, select_patient=True):
     app = AppTest.from_file(str(APP), default_timeout=20).run()
     if app.radio(key="vht-workspace").value != "Patient workspace":
         app.radio(key="vht-workspace").set_value("Patient workspace").run()
     if app.radio(key="vht-patient-source").value != "Patient replay":
         app.radio(key="vht-patient-source").set_value("Patient replay").run()
     assert not app.exception and not app.error
+    patients = [w for w in app.selectbox if w.key == "replay-patient"]
+    if select_patient and patients:
+        patients[0].set_value("TCGA-05-5420").run()
+        app.radio(key="replay-section").set_value("Evolution").run()
     return app
+
+
+def section(app, name):
+    return app.radio(key="replay-section").set_value(name).run()
 
 
 def button(app, label):
@@ -50,13 +58,15 @@ def test_real_patient_issue_reopen_compare_and_return(tmp_path, monkeypatch):
         assert "Tumor Free on day 31" in markdown(first)
         assert any("line 1479" in item.value for item in first.caption)
         assert not records.exists()
-        button(first, "Pin active cutoff and policy").click().run()
+        button(first, "Pin current state for comparison").click().run()
         control(first.number_input, "Clinical cutoff day").set_value(365).run()
         control(first.selectbox, "Evidence policy").set_value("Maximum age 180 days").run()
-        assert "age 334 days" in markdown(first)
-        assert "exceeds the policy age limit" in markdown(first)
+        comparison = first.table[0].value.set_index("Property")
+        assert comparison.loc["Clinical cutoff"].tolist() == ["Day 31", "Day 365"]
+        assert comparison.loc["Evidence age"].tolist() == ["0 days", "334 days"]
+        assert "exceeds the policy age limit" in comparison.loc["Computational eligibility", "Active state"]
+        button(first, "Open Models and outputs").click().run()
         assert button(first, "Run persistence baseline").disabled
-        assert any("Pinned state · day 31" == title.value for title in first.subheader)
         assert not records.exists()
 
         control(first.number_input, "Clinical cutoff day").set_value(31).run()
@@ -73,6 +83,7 @@ def test_real_patient_issue_reopen_compare_and_return(tmp_path, monkeypatch):
         assert not list(records.glob("evaluations/*/*.json"))
 
         fresh = open_replay()
+        button(fresh, "Open Models and outputs").click().run()
         control(fresh.selectbox, "Issued run").set_value(run_id).run()
         assert "Issued output:** Tumor Free · day 31" in markdown(fresh)
         control(fresh.number_input, "Clinical cutoff day").set_value(457).run()
@@ -100,6 +111,7 @@ def test_synthetic_arrival_correction_review_and_tabular_presentation(tmp_path, 
     app.radio(key="replay-mode").set_value("Synthetic fixture").run()
     assert any("Synthetic fixture" in item.value for item in app.warning)
     assert json.loads(app.get("plotly_chart")[0].proto.spec)["layout"]["xaxis"]["range"][-1] == 30
+    button(app, "Open Models and outputs").click().run()
     button(app, "Run persistence baseline").click().run()
     assert "Issued output:** Tumor Free · day 10" in markdown(app)
     control(app.number_input, "Clinical cutoff day").set_value(20).run()
@@ -109,8 +121,10 @@ def test_synthetic_arrival_correction_review_and_tabular_presentation(tmp_path, 
     control(app.slider, "Simulated arrival cutoff").set_value(4).run()
     assert "Disagreement" not in markdown(app)
     app.radio(key="replay-presentation").set_value("Tabular").run()
+    section(app, "Evolution")
     assert not app.get("plotly_chart")
     assert any(item.label == "Inspect observation" for item in app.selectbox)
+    button(app, "Open Models and outputs").click().run()
     button(app, "Compare with later evidence").click().run()
     assert "Agreement:** Tumor Free on day 20" in markdown(app)
     assert "Issued output:** Tumor Free · day 10" in markdown(app)
@@ -141,7 +155,7 @@ def test_xml_context_is_patient_scoped_and_cox_retains_diagnosis_origin(tmp_path
         "vht_data_source.IsolatedLakehouseDataSource.patient", return_value=patient,
     ) as reader:
         app = open_replay()
-        app.radio(key="replay-section").set_value("Source context").run()
+        app.radio(key="replay-section").set_value("History and provenance").run()
         assert all(item.label != "Choose a same-patient lakehouse publication" for item in app.checkbox)
         reader.assert_not_called()
         app.radio(key="replay-visibility").set_value("Retrospective review").run()
@@ -152,6 +166,7 @@ def test_xml_context_is_patient_scoped_and_cox_retains_diagnosis_origin(tmp_path
         reader.assert_called_once_with("TCGA-05-5420", "luad-real")
         assert "Published XML context:** 1 explicit offsets" in markdown(app)
         assert any("Offset" in table.value and 245 in table.value["Offset"].values for table in app.dataframe)
+        app.radio(key="replay-section").set_value("Models and outputs").run()
         control(app.checkbox, "Show archived diagnosis-origin Cox output").check().run()
         assert any("Overall survival from recorded diagnosis" in item.value for item in app.caption)
         assert any("Model input archive" in item.value for item in app.caption)
@@ -171,13 +186,16 @@ def test_rewind_hides_future_runs_pins_comparisons_and_chart_points(tmp_path, mo
     monkeypatch.setenv("VHT_LAKEHOUSE_ROOT", str(tmp_path / "source-only"))
     app = open_replay()
     initial_spec = json.loads(app.get("plotly_chart")[0].proto.spec)
+    button(app, "Open Models and outputs").click().run()
     button(app, "Run persistence baseline").click().run()
     first = control(app.selectbox, "Issued run").value
+    section(app, "Evolution")
     control(app.slider, "Clinical timeline").set_value(457).run()
     assert control(app.number_input, "Clinical cutoff day").value == 457
     assert json.loads(app.get("plotly_chart")[0].proto.spec)["layout"]["xaxis"]["range"] == initial_spec["layout"]["xaxis"]["range"]
+    button(app, "Pin current state for comparison").click().run()
+    button(app, "Open Models and outputs").click().run()
     button(app, "Compare with later evidence").click().run()
-    button(app, "Pin active cutoff and policy").click().run()
     button(app, "Run persistence baseline").click().run()
     future = control(app.selectbox, "Issued run").value
     assert first != future
@@ -187,26 +205,32 @@ def test_rewind_hides_future_runs_pins_comparisons_and_chart_points(tmp_path, mo
     assert control(app.slider, "Clinical timeline").value == 180
     assert control(app.selectbox, "Issued run").value is None
     control(app.selectbox, "Issued run").set_value(first).run()
+    section(app, "Evolution")
     coordinated_spec = json.loads(app.get("plotly_chart")[0].proto.spec)
     assert all(457 not in trace.get("x", ()) for trace in coordinated_spec["data"])
     for presentation in ("Coordinated", "Tabular"):
         app.radio(key="replay-presentation").set_value(presentation).run()
+        assert not app.table
+        assert bool(app.get("plotly_chart")) == (presentation == "Coordinated")
+        button(app, "Open Models and outputs").click().run()
         assert all("457" not in label for label in control(app.selectbox, "Issued run").options)
         assert all(item.label != "Comparison scope" for item in app.selectbox)
-        assert all("Pinned state" not in title.value for title in app.subheader)
         assert "Disagreement" not in markdown(app)
         assert "Issued output:** Tumor Free · day 31" in markdown(app)
+        section(app, "Evolution")
 
     app.radio(key="replay-visibility").set_value("Retrospective review").run()
+    assert app.table[0].value.set_index("Property").loc["Clinical cutoff", "Pinned reference"] == "Day 457"
+    button(app, "Open Models and outputs").click().run()
     assert any("457" in label for label in control(app.selectbox, "Issued run").options)
-    assert any(title.value == "Pinned state · day 457" for title in app.subheader)
     comparison = next(item for item in app.selectbox if item.label == "Comparison scope")
     comparison.set_value(next(tmp_path.glob("analysis/evaluations/*/*.json")).stem).run()
     assert "Disagreement" in markdown(app)
     control(app.selectbox, "Issued run").set_value(future).run()
     assert button(app, "Compare with later evidence").disabled
     app.radio(key="replay-visibility").set_value("Cutoff-restricted replay").run()
-    assert control(app.selectbox, "Issued run").value is None
+    assert control(app.selectbox, "Issued run").value == first
+    assert future[:10] not in " ".join(control(app.selectbox, "Issued run").options)
     assert all(path.read_bytes() == contents for path, contents in records.items())
     assert not app.exception and not app.error
 
@@ -216,24 +240,37 @@ def test_fixture_scope_hides_future_arrival_even_at_same_event_day(tmp_path, mon
     monkeypatch.setenv("VHT_LAKEHOUSE_ROOT", str(tmp_path / "source-only"))
     app = open_replay()
     app.radio(key="replay-mode").set_value("Synthetic fixture").run()
+    button(app, "Open Models and outputs").click().run()
     button(app, "Run persistence baseline").click().run()
     first = control(app.selectbox, "Issued run").value
     control(app.number_input, "Clinical cutoff day").set_value(20).run()
     control(app.slider, "Simulated arrival cutoff").set_value(3).run()
     button(app, "Compare with later evidence").click().run()
-    button(app, "Pin active cutoff and policy").click().run()
+    section(app, "Evolution")
+    button(app, "Pin current state for comparison").click().run()
+    for presentation in ("Coordinated", "Tabular"):
+        app.radio(key="replay-presentation").set_value(presentation).run()
+        control(app.slider, "Simulated arrival cutoff").set_value(4).run()
+        values = app.table[0].value.set_index("Property")
+        assert values.loc["Simulated arrival cutoff"].tolist() == ["3", "4"]
+        assert values.loc["Recorded tumor status"].tolist() == ["With Tumor", "Tumor Free"]
+        control(app.slider, "Simulated arrival cutoff").set_value(3).run()
+    button(app, "Open Models and outputs").click().run()
     button(app, "Run persistence baseline").click().run()
     assert "Issued output:** With Tumor · day 20" in markdown(app)
     control(app.slider, "Simulated arrival cutoff").set_value(2).run()
     control(app.selectbox, "Issued run").set_value(first).run()
     assert all("Day 20" not in label for label in control(app.selectbox, "Issued run").options)
     assert all(item.label != "Comparison scope" for item in app.selectbox)
-    assert all("Pinned state" not in title.value for title in app.subheader)
+    section(app, "Evolution")
+    assert not app.table
+    button(app, "Open Models and outputs").click().run()
     control(app.slider, "Simulated arrival cutoff").set_value(3).run()
     assert "Disagreement" in markdown(app)
     control(app.number_input, "Clinical cutoff day").set_value(10).run()
     assert all("Day 20" not in label for label in control(app.selectbox, "Issued run").options)
-    assert all("Pinned state" not in title.value for title in app.subheader)
+    section(app, "Evolution")
+    assert not app.table
     assert not app.exception and not app.error
 
 
@@ -254,6 +291,7 @@ def test_full_extract_comparison_requires_review_at_any_cutoff(tmp_path, monkeyp
     monkeypatch.setenv("VHT_LAKEHOUSE_ROOT", str(tmp_path / "source-only"))
     app = open_replay()
     control(app.number_input, "Clinical cutoff day").set_value(457).run()
+    button(app, "Open Models and outputs").click().run()
     control(app.selectbox, "Issued run").set_value(run["run_id"]).run()
     assert all(item.label != "Comparison scope" for item in app.selectbox)
     app.radio(key="replay-visibility").set_value("Retrospective review").run()
@@ -324,6 +362,7 @@ def test_run_widgets_remount_on_source_and_patient_changes(tmp_path, monkeypatch
         evaluations[run_id] = evaluation["evaluation_id"]
     recorded = {path: path.read_bytes() for path in root.rglob("*.json")}
     app = open_replay()
+    button(app, "Open Models and outputs").click().run()
     app.radio(key="replay-visibility").set_value("Retrospective review").run()
 
     def enter_scope(expected, previous_widget=None):
@@ -337,6 +376,7 @@ def test_run_widgets_remount_on_source_and_patient_changes(tmp_path, monkeypatch
         return current.id
 
     for presentation in ("Coordinated", "Tabular"):
+        app.radio(key="replay-visibility").set_value("Retrospective review").run()
         app.radio(key="replay-presentation").set_value(presentation).run()
         real = enter_scope(run_ids[0])
         for transition, source, expected, previous in (
@@ -351,12 +391,32 @@ def test_run_widgets_remount_on_source_and_patient_changes(tmp_path, monkeypatch
             assert len(compare_scope.options) == 2
             compare_scope.set_value(evaluations[own_run]).run()
             assert "Disagreement" in markdown(app)
-            button(app, "Pin active cutoff and policy").click().run()
+            section(app, "Evolution")
+            button(app, "Pin current state for comparison").click().run()
             if transition == "replay-mode":
                 app.radio(key=transition).set_value(source).run()
+                if source == "TCGA-LUAD records":
+                    assert app.selectbox(key="replay-patient").value is None
+                    app.selectbox(key="replay-patient").set_value("TCGA-05-5420").run()
+                    app.radio(key="replay-section").set_value("Evolution").run()
             else:
                 app.selectbox(key=transition).set_value(source).run()
+            assert app.radio(key="replay-visibility").value == "Cutoff-restricted replay"
+            assert not app.table and "replay-pin" not in app.session_state
+            button(app, "Open Models and outputs").click().run()
+            assert all(w.label != "Comparison scope" for w in app.selectbox)
+            app.radio(key="replay-visibility").set_value("Retrospective review").run()
             enter_scope(expected, previous or widget.id)
         app.selectbox(key="replay-patient").set_value("TCGA-05-5420").run()
     assert all(path.read_bytes() == contents for path, contents in recorded.items())
     assert not app.exception and not app.error
+
+
+def test_cleared_clinical_cutoff_keeps_last_valid_day():
+    app = open_replay()
+    app.run()
+    exact = control(app.number_input, "Clinical cutoff day")
+    assert exact.value == 31
+    exact.set_value(None).run()
+    assert not app.exception
+    assert control(app.number_input, "Clinical cutoff day").value == 31
