@@ -1,0 +1,9 @@
+cutoff_day,unlimited_eligible,max_180_eligible,patients,outcome_policy,matched,missing_target,agreements,disagreements,conditional_agreement,unsupported_cohort_or_mode,incompatible_required_evidence,missing_dated_evidence,latest_known_day_conflict,stale_input
+180,True,True,191,unlimited,138,53,104,34,0.7536231884057971,0,0,0,0,0
+180,True,False,0,unlimited,0,0,0,0,,0,0,0,0,0
+180,False,True,0,max_180,0,0,0,0,,0,0,0,0,0
+180,False,False,394,,0,0,0,0,,0,0,394,0,0
+365,True,True,83,unlimited,38,45,31,7,0.8157894736842105,0,0,0,0,0
+365,True,False,177,unlimited,122,55,94,28,0.7704918032786885,0,0,0,0,177
+365,False,True,0,max_180,0,0,0,0,,0,0,0,0,0
+365,False,False,325,,0,0,0,0,,0,0,325,0,0

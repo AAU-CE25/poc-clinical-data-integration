@@ -1,0 +1,6 @@
+cutoff_day,unlimited_reason,max_180_reason,patients
+180,eligible,eligible,191
+180,missing_dated_evidence,missing_dated_evidence,394
+365,eligible,eligible,83
+365,eligible,stale_input,177
+365,missing_dated_evidence,missing_dated_evidence,325

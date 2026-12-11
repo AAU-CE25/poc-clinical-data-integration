@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "frozen_revision": "c2ecc315da8c6392692bf156704587ae478b1f12",
+  "historical_fixed_grid": [
+    {"cutoff_day": 180, "max_age_days": null, "issued": 191, "matched": 138, "agreements": 104},
+    {"cutoff_day": 180, "max_age_days": 180, "issued": 191, "matched": 138, "agreements": 104},
+    {"cutoff_day": 365, "max_age_days": null, "issued": 260, "matched": 160, "agreements": 125},
+    {"cutoff_day": 365, "max_age_days": 180, "issued": 83, "matched": 38, "agreements": 31}
+  ],
+  "supplementary_max_age_days": [30, 90, 180, 365, null],
+  "interval_bin_upper_days": [30, 90, 180, 365],
+  "exploratory_target_horizons_days": [30, 90, 180, 365]
+}
