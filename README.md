@@ -1,36 +1,122 @@
-# Lung cancer patient visualisation — VHT research prototype
+# Exploring Evolving Patient Representations for Virtual Human Twins
 
-This semester project explores evolving, cutoff-specific patient representations towards Virtual Human Twins (VHTs). The research dashboard reconstructs recorded evidence, exposes how a policy changes eligibility, and preserves results for later comparison. The existing clinical lakehouse, imaging and archived model outputs supply related context.
+**Interactive reconstruction and distributed replay of lung cancer records**
 
-**Start with the [VHT research handover](docs/vht/README.md)** for setup, source and asset requirements, T7 reproduction, and the E3/E4 handovers. Run `python -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1` from the repository root using the project environment. Notebook 09 republishes the packaged diagnosis-origin survival outputs.
+Semester project — MSc Computer Engineering, Aalborg University · Big Data Engineering in Practice.
 
-**Model library update (7 December 2026):** the dashboard now includes 12 selectable modules: the existing survival integration and 11 additional models. Filter by organ/task, inspect inputs and prepare downloadable requests even without a dataset. New model runtimes are explicitly pending; selecting a model does not execute it. See [MODEL_LIBRARY.md](MODEL_LIBRARY.md) for startup, scope and the adapter handoff.
+This research prototype explores how patient-specific representations can be reconstructed, inspected and updated as clinical evidence evolves. Using lung cancer data, it combines cutoff-specific patient states, evidence eligibility, reproducible computational outputs, interactive visualisation and cohort-level processing.
 
-For a code-only demonstration, install `Visuals/requirements-catalog.txt` and open **Research resources → Computational model catalogue**. The catalogue describes prospective integrations and supports draft requests. Archived diagnosis-origin Cox curves are available for qualifying real LUAD patients under **Patient workspace → TCGA publications → Models and outputs**.
+The existing clinical lakehouse, anatomical visualisations and archived survival predictions provide supporting context. The principal engineering contribution is reproducible patient-state reconstruction and replay, rather than a new database technology or clinical prediction model.
 
-The **Patient workspace → I3LUNG** route is independent of the TCGA database. Select a subject to inspect derived features and recorded outcomes, or open **Models and outputs** for the released MLEF scores and the model request catalogue.
+**Research use only.** This is a step towards Virtual Human Twins (VHTs), not a clinically validated or continuously synchronised digital twin.
 
-This is a patient-specific research prototype contributing towards a VHT. It does not currently simulate a patient's changing anatomy or automatically update predictions from new observations.
+## Getting started
 
-## What works
+Start with the [VHT research handover](docs/vht/README.md) for detailed setup, required data and assets, evaluation protocols and reproduction instructions. The consolidated implementation is on `main`.
 
-- Full TCGA-LUAD and TCGA-LUSC case discovery and clinical XML ingestion.
-- Patient publications in the local Delta lakehouse, with source provenance and version checks.
-- Patient selection and filtering by cohort.
-- An optional filter for publications declaring 3D assets, with local verification before rendering.
-- A compact clinical summary, including age, recorded gender, stages, histology and follow-up information.
-- Expandable clinical source records and provenance details.
-- Interactive lung and lesion/nodule surfaces generated from existing DICOM segmentations.
-- Clearing the previous patient's surface when switching to someone without imaging.
-- Versioned overall-survival curves and 365/730-day probabilities for supported LUAD patients.
-- Held-out validation outputs distinguished from additional inference and missing inputs.
-- Linked 2D and 3D imaging, four-panel MPR, lesion navigation and illustrative prediction/uncertainty views.
+### Run the application
 
-A **3D model** means a visualisation surface. A **prediction model** means the statistical or machine-learning model. These are separate components.
+If the project environment is already installed, run from the repository root:
 
-## Current data coverage
+```powershell
+python -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1
+```
 
-Coverage from the completed local import on 2 November 2026:
+Open <http://127.0.0.1:8501> (or the address printed by Streamlit).
+
+### Fresh installation (Windows / PowerShell)
+
+From the repository root, using an installed compatible Python version:
+
+```powershell
+py -m venv .venv
+Push-Location Visuals
+& ..\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Pop-Location
+& .\.venv\Scripts\python.exe -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1
+```
+
+The requirements file installs the sibling database package through `-e ../database`, so install it from `Visuals`. Keep `Visuals`, `database` and `ML` together. The project has been exercised on Windows with Python 3.13 and 3.14; dependency versions are ranges, not an exact environment lock.
+
+The synthetic fixture and bundled LUAD follow-up archive support patient replay without rebuilding the clinical lakehouse or downloading imaging. TCGA publications, anatomical views and I3LUNG require the corresponding local assets. See the [setup and asset requirements](docs/vht/README.md) before attempting the full workflow.
+
+To keep demonstration runs separate from experimental records, optionally set a fresh replay store before starting Streamlit:
+
+```powershell
+$env:VHT_REPLAY_ROOT = Join-Path (Get-Location).Path "data/vht-demo-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+```
+
+## Research direction
+
+The project investigates four related questions, evaluated through E1–E4. The full research questions and their rationale are in [research-direction.md](docs/vht/research-direction.md).
+
+| Evaluation | Focus | Status as of 11 December 2026 |
+|---|---|---|
+| E1 | Reproducible state reconstruction and immutable execution history | Formal T7 evaluation completed |
+| E2 | Effects of evidence availability, timing and eligibility policies | Formal T7 evaluation completed |
+| E3 | Interpretation through coordinated versus tabular presentation | Interface and protocol prepared; formal evaluation pending |
+| E4 | Cost and performance of selective and distributed replay | Functional feasibility demonstrated; formal benchmarking pending |
+
+Independent verification remains outstanding. See the [evaluation plan](docs/vht/evaluation-plan.md), [development status](docs/vht/development-status.md) and [review sign-off](docs/vht/review-signoff.md).
+
+## What the prototype supports
+
+### Patient workspace
+
+- Reconstruct a patient state at a selected clinical cutoff using recorded follow-up observations.
+- Inspect supporting evidence, its age, missing values and conflicts; compare unrestricted and maximum-age eligibility policies.
+- Explicitly issue a recorded-status persistence forecast when eligible and compare it with a later usable recorded observation.
+- Preserve issued runs and subsequent comparisons with their input identities, evidence revisions, model and policy provenance.
+- Use a separate synthetic fixture to investigate delayed arrivals, corrections and conflicting observations without presenting them as real patient events.
+- Inspect active and pinned states, using coordinated or tabular presentation.
+- Explore versioned TCGA clinical publications, study-specific CT/PET anatomy, archived survival outputs and separately sourced I3LUNG results where available.
+
+Cutoff-restricted replay is distinct from explicit retrospective review, which can expose information outside the selected cutoff. Clinical event time is not the same as the time data became available to a hospital; real TCGA replay is retrospective, while arrival timing is explicitly simulated in the synthetic fixture.
+
+### Cohort research
+
+Apply the same reconstruction and eligibility rules across the LUAD roster and drill down into individual patients. Full replay recomputes all patients; selective replay reuses compatible results for unchanged patients and recomputes affected ones.
+
+The same reconstruction kernel supports sequential execution, local multiprocessing, same-host HTTP workers and workers on two physical hosts. A coordinator divides the work into patient batches, validates returned results and publishes a complete generation. The distributed path uses lightweight Python infrastructure rather than Spark.
+
+Equivalent canonical results have been demonstrated across execution modes. This establishes functional feasibility, not a general speedup. See [distributed execution](experiments/vht_replay/distributed.md) and the [E4 handover](docs/vht/handover-e4.md).
+
+### Research resources
+
+The computational model catalogue contains 12 entries: the existing survival integration and 11 prospective model integrations. It supports inspecting inputs and preparing draft requests. Selecting a prospective model does not execute it. See [MODEL_LIBRARY.md](MODEL_LIBRARY.md).
+
+For a catalogue-only installation, use `Visuals/requirements-catalog.txt` instead of the full requirements file. It does not install imaging or database tooling.
+
+## Architecture
+
+The existing Bronze/Silver/Gold clinical lakehouse remains a supporting data infrastructure. The replay subsystem reads the frozen LUAD follow-up archive directly and maintains its own lightweight JSON-based record store. It is not a replacement for the lakehouse or a fully integrated temporal extension of its publication pipeline.
+
+```mermaid
+flowchart LR
+    A[LUAD follow-up archive] --> R[Patient replay kernel]
+    S[Synthetic observations and arrivals] --> R
+    R --> P[State and eligibility]
+    P --> F[Explicit forecast and later comparison]
+    F --> H[Persistent run and evaluation records]
+    R --> C[Cohort coordinator]
+    C --> W[Local or HTTP workers]
+    W --> C
+    C --> G[Validated cohort generations]
+    P --> U[Research dashboard]
+    H --> U
+    G --> U
+    L[Clinical lakehouse publications] --> U
+    I[Study-specific imaging] --> U
+    M[Archived model outputs and I3LUNG] --> U
+```
+
+See [architecture.md](docs/vht/architecture.md) and [system-contracts.md](docs/vht/system-contracts.md) for component boundaries and execution contracts.
+
+## Data and coverage
+
+### Clinical publication infrastructure
+
+The completed local TCGA import on 2 November 2026 reported the following coverage, with zero publication failures:
 
 | Cohort | Imported clinical XML | Case-only entries | Total patients |
 |---|---:|---:|---:|
@@ -38,236 +124,107 @@ Coverage from the completed local import on 2 November 2026:
 | TCGA-LUSC | 504 | 0 | 504 |
 | **Total** | **1,026** | **63** | **1,089** |
 
-The import completed with **zero publication failures**. Clinical XML downloads total approximately 42.78 MB.
+Case-only entries are discovered cases without a matching imported XML, not evidence that no other clinical data exists. A publication is a versioned stored representation, not a dated clinical event. These counts describe the recorded local import, not permanent cohort sizes.
 
-The earlier notebook dashboard was confirmed to show **22 patients and 23 matching publication snapshots** with its verified-asset filter enabled. The underlying imaging export contains 36 annotation sets across 28 imaging studies for 22 patients. A database snapshot, an imaging study and an annotation set are different things; their counts should not be compared as though each represents a new patient or scan.
+### Patient replay and imaging
 
-Case-only entries identify GDC cases without an imported matching clinical XML. They do not establish that no other clinical data exists at GDC. Their missing clinical details are labelled, and they should not be counted as complete survival-model inputs. Even imported XML records require a separate check of usable features and outcome completeness.
+The separate bundled LUAD follow-up archive covers 585 patients. The feasibility audit identified 458 patients with an unambiguous dated recorded tumour-status observation and 258 with at least two such observation days. These are replay eligibility figures, not the XML import counts.
 
-These counts describe the current data and local files, rather than permanent cohort sizes.
+The bundled imaging inventory describes 36 annotation sets across 28 studies for 22 patients. The viewer prepares surfaces from existing DICOM segmentations and supports linked 2D/3D views, multiplanar reconstruction and lesion navigation when the required assets are available. Imaging study dates and clinical follow-up offsets are not established as aligned; serial annotations do not by themselves establish lesion correspondence or biological progression.
 
-## Project layout
+I3LUNG is a separate data source with its own subject identity, derived features, recorded outcomes and released model outputs. It is not joined to TCGA patients.
 
-Keep `Visuals`, `database` and `ML` beside each other. This README belongs in their parent folder, which can have any name and location.
+See [data and feasibility](docs/vht/data-and-feasibility.md) for source definitions and coverage limitations.
 
-| Path from the project root | Purpose |
-|---|---|
-| `Visuals/requirements.txt` | The single dependency file for the current visualisation/database workflow |
-| `Visuals/vht_app.py` | Main Streamlit dashboard |
-| `Visuals/legacy/` | Earlier notebook interfaces and their supporting modules |
-| `Visuals/tests/` | Visualization regression tests |
-| `Visuals/09_connect_survival_model.ipynb` | Validate/publish survival outputs and inspect coverage |
-| `Visuals/legacy/vht_predictions.py` | Read-only survival panel |
-| `ML/` | Preserved model, validated exports, integration checks |
-| `INTEGRATION.md` | Completed integration, data contract and team handoff |
-| `Visuals/08_import_full_cohorts.ipynb` | Discover, download and publish the full cohorts |
-| `Visuals/04_prepare_imaging.ipynb` | Prepare supported existing DICOM SEG annotations as surfaces |
-| `Visuals/05_download_imaging.ipynb` | Download/restore supported imaging annotations when needed |
-| `Visuals/legacy/03_patient_visualisation.ipynb` | Earlier local-table dashboard and replay prototype |
-| `Visuals/vht_lakehouse.py` | Database reader, asset checks, clinical summary and patient view |
-| `Visuals/legacy/vht_lakehouse_browser.py` | Patient/snapshot selection, filtering and view preservation |
-| `Visuals/vht_imaging.py` | Interactive 3D imaging panel |
-| `Visuals/prepare_imaging.py` | Segmentation-to-surface preparation |
-| `Visuals/vht_cohort_index.py` | Read patient/cohort identity from the frozen GDC discovery plan |
-| `Visuals/integration_inputs/VHT_Data_Metadata_Export.zip` | Imaging metadata used by the publisher |
-| `Visuals/data/` | Local clinical/imaging inputs and prepared assets |
-| `database/pyproject.toml` | Coworker's Python database package definition |
-| `database/src/lakehouse_poc/lakehouse/full_cohort.py` | Full-cohort discovery, clinical downloads and publication workflow |
-| `database/data/raw/gdc/` | Downloaded clinical source files |
-| `database/data/full_cohort/` | Saved discovery plan and import reports |
-| `database/data/lakehouse_pilot/` | Current local Delta lakehouse, despite its historical `pilot` name |
+### Archived survival outputs
 
-Notebook numbers reflect development history. They are not a requirement to run every notebook in numerical order. **Streamlit is the current dashboard; 08 imports its full clinical cohort.** The retired notebook interfaces remain in Visuals/legacy.
+The earlier diagnosis-origin survival integration is retained as contextual information. The packaged export contains 509 LUAD out-of-fold predictions, 13 additional final-model inferences without held-out evaluation and 63 LUAD cases with insufficient inputs. LUSC is outside the model's validation cohort.
 
-## Installation
+These outputs use the original clinical TSV source and are linked to XML publications by patient identity, not by an asserted shared inference snapshot. They are not updated Cox predictions from newly arriving follow-up observations. Notebook 09 validates and republishes them into the separate versioned Gold prediction table. See [INTEGRATION.md](INTEGRATION.md).
 
-The project requires the database repository as well as the visualisation files. `database/pyproject.toml` must be directly inside `database`, rather than inside an extra ZIP-extraction subfolder.
+## Evaluation and reproducibility
 
-For the current visualization architecture, evaluation and setup, see [Visuals/VISUALIZATION.md](Visuals/VISUALIZATION.md) and [Visuals/STANDALONE.md](Visuals/STANDALONE.md).
+E1 and E2 were evaluated using T7 against the frozen implementation at `c2ecc315da8c6392692bf156704587ae478b1f12`. The formal evaluator and aggregate outputs are preserved in Git; detailed local records remain outside the repository. The consolidated `main` retains the original commit history.
 
-### Existing working environment
+The E2 fixed-day results include:
 
-If notebooks already run, keep using that environment. To install/update the project's dependencies, run this in **PowerShell from the project root**:
+| Clinical cutoff | Maximum evidence age | Issued / roster | Later usable target / issued | Agreement / matched |
+|---|---|---:|---:|---:|
+| 180 days | Unlimited | 191/585 | 138/191 | 104/138 (75.36%) |
+| 180 days | 180 days | 191/585 | 138/191 | 104/138 (75.36%) |
+| 365 days | Unlimited | 260/585 | 160/260 | 125/160 (78.13%) |
+| 365 days | 180 days | 83/585 | 38/83 | 31/38 (81.58%) |
 
-```powershell
-Set-Location .\Visuals
-python -m pip install -r .\requirements.txt
-```
+The stricter policy changes which patients receive forecasts; it does not improve the underlying persistence model. Agreement is conditional on both issuance and a later usable recorded target, not a measure of clinical predictive accuracy or fixed-horizon survival. The evidence-age subgroup results are not monotonic.
 
-If your terminal is already inside `Visuals`, skip the `Set-Location` line. The requirements file installs the sibling database package using `-e ../database`. The notebook kernel must use the same Python environment that received the installation.
+- [T7 protocol and reproduction](experiments/vht_replay/t7.md)
+- [Aggregate results, tables and figures](experiments/vht_replay/t7_aggregate_results/README.md)
+- [E3 interaction evaluation handover](docs/vht/handover-e3.md)
+- [E4 distributed evaluation handover](docs/vht/handover-e4.md)
+- [Independent verification](docs/vht/independent-verification.md)
 
-### New isolated environment
+## Full clinical and imaging setup
 
-For a new machine, start in the project root and run:
+The full publication and imaging workflow is separate from the bundled patient replay demonstration. Run notebooks from `Visuals` using the same Python environment as the application. For a fresh local publication setup:
+
+1. `08_import_full_cohorts.ipynb` — discover, download and publish clinical XML.
+2. `05_download_imaging.ipynb` — obtain the selected existing DICOM SEG annotations (`selection_mode = "bundled"`).
+3. `04_prepare_imaging.ipynb` — prepare and verify surfaces.
+4. `09_connect_survival_model.ipynb` — validate and publish archived survival outputs.
+5. `10_source_imaging.ipynb` — restore referenced source scans for supported imaging demonstrations as required.
+
+For clinical publications alone, use 08; add 09 for archived predictions. The detailed requirements for the serial CT/PET evaluation cases are in the [research handover](docs/vht/README.md) and [E3 handover](docs/vht/handover-e3.md). Existing local imports can be reused; there is no need to rerun downloads on each launch. Use the same `plan_path` for 08, 05 and 04 if changing the default discovery plan location.
+
+To launch JupyterLab after installing the full requirements, from the repository root:
 
 ```powershell
-py -m venv .venv
-Set-Location .\Visuals
-& ..\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+Push-Location Visuals
 & ..\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name vht-lung --display-name "Python (VHT lung)"
 & ..\.venv\Scripts\python.exe -m jupyterlab
 ```
 
-Select **Python (VHT lung)** in the notebooks. These commands do not require activating a PowerShell script.
+Select the **Python (VHT lung)** kernel and keep notebook working directories in `Visuals`. See [standalone setup](Visuals/STANDALONE.md), [visualisation documentation](Visuals/VISUALIZATION.md) and [database documentation](database/README.md).
 
-The completed user import ran under Python 3.14.3 on Windows. Development checks also ran under Python 3.12 on Linux. The requirements file uses compatible version ranges; it is not an exact environment lockfile.
+Downloaded XML, DICOM data, prepared surfaces, lakehouse tables and replay records are generally Git-ignored. A fresh clone therefore does not contain every local asset. Preserve local data when moving the project and recreate the virtual environment on the destination machine. Keep `Visuals/SOURCE_INVENTORY.json` and `Visuals/integration_inputs/VHT_Data_Metadata_Export.zip` in the checkout.
 
-Use **`Visuals/requirements.txt`** for the full dashboard, publication and integration checks. `Visuals/requirements-catalog.txt` is a smaller alternative for the model library alone; it does not install imaging or database tooling. Prediction display reads validated JSON/Delta, so no additional ML dependency or executable model loading is needed. Rebuilding the model export uses the separately preserved Python 3.12 training dependencies in `ML/survival_demo/requirements.txt`; see `INTEGRATION.md`.
+## Repository layout
 
-## Project-relative paths and moving the project
-
-All setup commands above are relative to the project root or `Visuals`; no username, drive letter or OneDrive location is required.
-
-Notebook 08 and the legacy notebook 06 derive their paths from the notebook working directory. With the kernel working in `Visuals`, the paths are:
-
-```python
-from pathlib import Path
-
-visuals_root = Path.cwd().resolve()  # Working directory: Visuals
-project_root = visuals_root.parent
-database_repo = project_root / "database"
-lakehouse_root = database_repo / "data" / "lakehouse_pilot"
-asset_root = visuals_root
-```
-
-Start JupyterLab from `Visuals` and keep the kernel's working directory there. In an IDE, check `Path.cwd()` if a notebook cannot find its files. Calling `.resolve()` or printing a path will display the location on the current computer; that does not mean the location is hardcoded.
-
-To move the project or share it with a teammate:
-
-1. Keep the `Visuals`, `database` and `ML` folders together, including the data needed for the intended demo.
-2. Create a local Python environment and install `Visuals/requirements.txt` on the destination machine. Do not rely on a copied `.venv` or an old editable database-package installation after moving the folder.
-3. Launch JupyterLab from `Visuals`, select the intended kernel, run 09 if predictions are not yet published, and launch the Streamlit dashboard.
-
-## Running the project
-
-### Fresh checkout: 08 → 05 → 04 → 09 → Streamlit
-
-Install the single requirements file, start JupyterLab from `Visuals`, and run each
-notebook's cells from top to bottom:
-
-1. **08:** discover the cohorts, download clinical XML and publish patient snapshots.
-2. **05:** download the selected existing DICOM SEG annotations (`selection_mode = "bundled"`).
-3. **04:** prepare and verify the 3D surfaces.
-4. **09:** validate and publish the supplied survival predictions.
-5. **10 (optional):** restore referenced source scans for demo patients; ensure the registration fixed CT is also present.
-6. Launch `python -m streamlit run vht_app.py`.
-
-The imaging steps read patient/cohort identity from
-`database/data/full_cohort/plan.json`, created by 08. They do not require the legacy
-`Visuals/data/luad/patient_baseline.csv` or any train/validation split. Both LUAD and
-LUSC cases are supported; case-only patients are not excluded from imaging.
-
-Keep `Visuals/SOURCE_INVENTORY.json` and
-`Visuals/integration_inputs/VHT_Data_Metadata_Export.zip` in the checkout. The
-inventory identifies the bundled annotations; the ZIP supplies their published
-metadata. Downloaded clinical XML, DICOM segmentations, generated surfaces and lakehouse tables remain ignored by Git. The small, frozen ML source archive and exported research results are included separately under `ML` for reproducibility. A fresh checkout therefore needs network access for downloads.
-
-Without imaging, use **08 → 09 → Streamlit** for clinical data and survival predictions, or **08 → Streamlit** for clinical data alone. With existing clinical, imaging and published prediction data, launch Streamlit directly. Legacy notebooks are not prerequisites. The old 03 workflow
-still needs its original CSVs; this change does not recreate its replay inputs.
-
-If 08 uses a non-default plan location, set the same `plan_path` in 05 and 04.
-An existing plan can be reused without downloading all clinical files again.
-The default order completes 08 first, although only its Discover step is required
-for the imaging patient lookup.
-
-### Normal dashboard use
-
-1. Activate the project environment and change to `Visuals`.
-2. Run `python -m streamlit run vht_app.py`.
-3. Select a patient. If several publications exist, explicitly select a snapshot.
-4. Use the cohort filter or enable **Only publications declaring 3D assets**.
-5. Expand **Clinical source records** or the provenance panel when more detail is needed.
-
-You do not need to rerun downloads or publication every time you open the dashboard. After replacing Python modules, restart Streamlit.
-
-Use **Refresh publications** after data or files change. The declared-asset filter alone does not establish local availability; the selected publication reports verified assets.
-
-### First clinical import or resuming an import
-
-Open `08_import_full_cohorts.ipynb` and run its cells in order:
-
-1. **Discover:** save the full GDC case list and clinical file metadata.
-2. **Download:** retrieve clinical XML; reuse files whose size/checksum already match.
-3. **Publish:** create patient snapshots in the lakehouse.
-4. **Review:** inspect the publication summary and any failures.
-
-Discovery reuses its saved plan. For an intentional metadata refresh or a different cohort selection, choose a new `plan_path` before discovery. Keep the previous plan for reproducibility.
-
-Downloads use up to four concurrent requests. Publication remains single-writer and commits patient snapshots individually. It is not one transaction for the entire cohort. Unchanged inputs, code and environment reuse identical publications; changed inputs or versions can create another snapshot.
-
-The reports in `database/data/full_cohort/` are:
-
-- `plan.json`: frozen GDC case and file metadata.
-- `download_report.json`: per-patient download status.
-- `publication_report.json`: publication status, clinical availability, counts and errors.
-
-### Imaging preparation
-
-After 08 has created the cohort plan, if source segmentations are already present, run **04** to prepare them. Use **05**, then **04**, when restoring missing source files or acquiring supported additional annotations.
-
-The pipeline prepares surfaces from existing segmentations; it does not automatically segment new CT scans. The current surface display does not require full CT/PET volumes or a running 3D Slicer installation.
-
-The database publishes imaging metadata references while the dashboard resolves files under `Visuals`. If a new annotation is absent from `VHT_Data_Metadata_Export.zip`, update that metadata export and publish again. Preparing an unrelated new local mesh alone does not add it to an existing database snapshot.
-
-## Reading the dashboard correctly
-
-- Clinical and pathological stages remain separate. One does not silently fill in the other.
-- Different source values remain visible. The summary does not infer a latest vital status from record order.
-- Missing values retain their source explanation when available.
-- Follow-up record counts are not necessarily counts of dated visits.
-- Last-follow-up and last-known-alive offsets retain their field meanings. They do not timestamp every other field in the record.
-- Imaging dates have not been aligned with clinical follow-up days. The 3D scene is a separate scan context, not a reconstruction of the patient's current anatomy.
-- Nodules retain their source label; they are not automatically called malignant tumours.
-- Missing imaging does not mean that a patient has no tumour.
-- A publication snapshot is a version of the stored patient data. It is not automatically a clinical observation at a particular time.
-
-The dashboard now displays supported LUAD survival predictions from a separate versioned Gold table. Disease-state replay remains unavailable from the lakehouse projection.
-
-## Connected survival model
-
-The integration is implemented; see [INTEGRATION.md](INTEGRATION.md) for the complete handoff. The shared data ZIP contains `gold/survival_predictions`; a code-only Git checkout must create this table by running 09 after clinical publication. Notebook **09** validates and republishes `ML/exports/survival_predictions.json` idempotently.
-
-| Prediction availability | Patients |
-|---|---:|
-| LUAD: stored out-of-fold curves from internal validation | 509 |
-| LUAD: additional final-model inference, excluded from training and not evaluated | 13 |
-| LUAD: insufficient clinical input data | 63 |
-| LUSC: model outside its validation cohort | 504 |
-
-The display includes 365/730-day overall-survival probabilities, a sampled curve, output version, missing inputs and source identity. With multiple output versions, selection is explicit. Probabilities are anchored to recorded diagnosis and describe a retrospective research estimate; they are not probabilities from today or from the selected scan.
-
-Predictions use the original model's clinical TSV snapshot. `input_bundle_id`, `prediction_day` and `input_cutoff_day` are null, and `view_binding` is `patient_identity_only`. The selected XML publication is display context, not a falsely asserted inference source. Existing `patient_bundles` remain unchanged with `predictions: null`; the reader intentionally continues to reject unsupported embedded prediction payloads.
-
-There is no automatic inference on newly imported XML, dynamic anatomy prediction, imaging predictor or clinical validation claim. The ML component, database and viewer now have a working versioned interface on which to build those separately justified extensions.
-
-## Validation and troubleshooting
-
-The full import was confirmed on the user's machine: 1,089 published patients and zero failures. Local 3D coverage and clearing the previous model were manually checked. The filter-preservation change was also confirmed by the user.
-
-The latest clinical-summary update passed 36 development checks spanning summary logic, patient selection, filters and database/imaging connection, plus checks with four real patients. These development checks include checks beyond the tests distributed in the earlier handoff packages.
-
-Useful manual checks after changing the dashboard:
-
-- With filters off, confirm the expected patient count; check LUAD and LUSC separately.
-- Compare a summary value with its expanded source record.
-- Check a case-only patient and a patient with a missing stage.
-- Switch from a patient with imaging to one without it; the previous surface must disappear.
-- Rotate a surface and toggle a matching filter; the camera and selected snapshot should remain unchanged.
-- Use Refresh publications after adding or removing local assets.
-
-| Problem | Check |
+| Path | Purpose |
 |---|---|
-| Missing Python module | Install the single requirements file using the interpreter selected by the notebook kernel |
-| `pip` is not recognised in PowerShell | Use `py -m pip`; `%pip` belongs inside a notebook cell |
-| Only the original patient/sample appears | Confirm 08 completed and the dashboard points to the same `database/data/lakehouse_pilot` directory |
-| Patient selected but no view | Select a snapshot if more than one publication exists |
-| No local 3D model | Check `asset_root`, preparation reports and the published annotation's referenced files |
-| New Python changes do not appear | Restart Streamlit |
-| GDC/network download failure | Rerun the download cell; already verified downloads are reused |
-| Writer-lock error | Confirm the recorded publisher process has stopped before removing a stale `.writer.lock`; never remove an active writer's lock |
-| A model output is not displayed | Check the panel explanation, cohort, output version, and run notebook 09; only the supplied LUAD outputs are supported |
+| [`Visuals/`](Visuals/) | Streamlit research interface, imaging preparation and notebooks |
+| [`Visuals/vht_app.py`](Visuals/vht_app.py) | Application entry point |
+| [`Visuals/tests/`](Visuals/tests/) | Interface and imaging regression tests |
+| [`database/src/lakehouse_poc/vht_replay/`](database/src/lakehouse_poc/vht_replay/) | Reconstruction, execution records, cohort replay, coordinator and workers |
+| [`database/src/lakehouse_poc/lakehouse/`](database/src/lakehouse_poc/lakehouse/) | Existing clinical integration and publication infrastructure |
+| [`database/tests/`](database/tests/) | Data infrastructure and replay regression tests |
+| [`ML/`](ML/) | Archived survival models, source archive, exported outputs and model catalogue |
+| [`experiments/vht_replay/`](experiments/vht_replay/) | Reference cases, experimental protocols, evaluators and aggregate results |
+| [`docs/vht/`](docs/vht/) | Research direction, architecture, handovers, verification and report plan |
+| `Visuals/data/`, `database/data/`, `data/` | Local assets and experimental stores (generally ignored) |
 
-Keep the downloaded data, prepared surfaces and publication reports when handing the project to another group member. A code-only copy is insufficient to reproduce the existing local imaging views without downloading and preparing their source assets.
+Legacy notebook interfaces are retained in `Visuals/legacy/` and are not prerequisites for the current Streamlit workspace.
+
+## Project documentation
+
+| Document | Purpose |
+|---|---|
+| [Research handover](docs/vht/README.md) | Main documentation index and setup |
+| [Research direction](docs/vht/research-direction.md) | Research questions and project scope |
+| [Architecture](docs/vht/architecture.md) | System design and component responsibilities |
+| [System contracts](docs/vht/system-contracts.md) | Evidence, state, execution and record contracts |
+| [Evaluation plan](docs/vht/evaluation-plan.md) | E1–E4 research methods |
+| [Report revision plan](docs/vht/report-revision-plan.md) | Report structure and integration of contributions |
+| [Limitations](docs/vht/limitations.md) | Boundaries of supported claims |
+
+For development, use focused feature branches from `main`. Preserve the frozen implementation and experiment inputs when reproducing existing results; do not silently replace experimental evidence after changing the implementation.
+
+## Limitations
+
+- Real clinical replay reconstructs recorded evidence retrospectively; it does not establish historical data availability or real-time hospital synchronisation.
+- The executable persistence baseline predicts the next usable recorded status, not clinical disease progression at a fixed horizon. New survival model runtimes and automatic follow-up-driven Cox recalculation are not implemented.
+- Imaging is study-specific context based on existing annotations. The prototype does not simulate changing anatomy or establish matched lesions across studies.
+- Distributed execution has been functionally verified on two physical hosts, but general scalability and performance benefits remain to be evaluated.
+- No clinical validation, treatment recommendation or patient-specific medical decision support is claimed.
 
 ## Data sources
 
@@ -275,5 +232,6 @@ Keep the downloaded data, prepared surfaces and publication reports when handing
 - [GDC TCGA-LUSC](https://portal.gdc.cancer.gov/projects/TCGA-LUSC)
 - [NCI Imaging Data Commons](https://portal.imaging.datacommons.cancer.gov/)
 - [The Cancer Imaging Archive](https://www.cancerimagingarchive.net/)
+- I3LUNG — separate released research data and model outputs; see the [research handover](docs/vht/README.md) for local requirements.
 
-Use the saved source identifiers, file checksums, discovery plan and imaging export to describe the exact project data in the semester report.
+Use the saved source identities, checksums, discovery plans and imaging inventory to describe the exact experimental inputs.
