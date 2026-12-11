@@ -1,8 +1,8 @@
 # Lung cancer patient visualisation — VHT research prototype
 
-This semester project explores how clinical data, patient-specific imaging and predictive modelling can support a Virtual Human Twin (VHT). The current system connects a local clinical lakehouse to an interactive patient dashboard.
+This semester project explores evolving, cutoff-specific patient representations towards Virtual Human Twins (VHTs). The research dashboard reconstructs recorded evidence, exposes how a policy changes eligibility, and preserves results for later comparison. The existing clinical lakehouse, imaging and archived model outputs supply related context.
 
-**Status: clinical data, verified 3D surfaces and the LUAD survival model are connected. Run `python -m streamlit run vht_app.py` from Visuals to use the dashboard; notebook 09 republishes the packaged prediction outputs.**
+**Start with the [VHT research handover](docs/vht/README.md)** for setup, source and asset requirements, T7 reproduction, and the E3/E4 handovers. Run `python -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1` from the repository root using the project environment. Notebook 09 republishes the packaged diagnosis-origin survival outputs.
 
 **Model library update (7 December 2026):** the dashboard now includes 12 selectable modules: the existing survival integration and 11 additional models. Filter by organ/task, inspect inputs and prepare downloadable requests even without a dataset. New model runtimes are explicitly pending; selecting a model does not execute it. See [MODEL_LIBRARY.md](MODEL_LIBRARY.md) for startup, scope and the adapter handoff.
 

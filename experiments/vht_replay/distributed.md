@@ -4,21 +4,21 @@ The desktop runs Streamlit, the coordinator, and the analysis record directory. 
 
 ## Desktop setup
 
-Run these commands from the repository root in PowerShell. Use the same analysis root in the coordinator and Streamlit shells. A fresh root keeps acceptance generations separate from existing records.
+Run these commands from the repository root in PowerShell. For each new or repeated application preflight, create one fresh ignored analysis root and share it between the coordinator and Streamlit. A completed generation can be reused by its specification and input, so reusing a root may bypass the execution path being checked. Retain all earlier roots as evidence. An intentional retry of an incomplete job uses its original root after the failed attempt has been preserved.
 
 ```powershell
-Set-Location C:\Code\poc-clinical-data-integration-dashboard
 $env:PYTHONPATH = Join-Path $PWD 'database\src'
-$env:VHT_REPLAY_ROOT = Join-Path $PWD 'data\vht-t6-manual'
+$env:VHT_REPLAY_ROOT = Join-Path $PWD ('data\vht-distributed-preflight-' + [guid]::NewGuid().ToString('N'))
+Write-Output $env:VHT_REPLAY_ROOT
 .\.venv\Scripts\python.exe --version
 .\.venv\Scripts\python.exe -B -m lakehouse_poc.vht_replay.coordinator
 ```
 
-In another desktop shell, set the same variables and launch the app.
+In another desktop shell, use the exact root printed by the coordinator shell and launch the app.
 
 ```powershell
 $env:PYTHONPATH = Join-Path $PWD 'database\src'
-$env:VHT_REPLAY_ROOT = Join-Path $PWD 'data\vht-t6-manual'
+$env:VHT_REPLAY_ROOT = Read-Host 'Paste the fresh analysis root printed by the coordinator shell'
 .\.venv\Scripts\python.exe -B -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1
 ```
 
@@ -35,7 +35,7 @@ Set `$env:VHT_REPLAY_SAME_HOST_WORKERS = 'http://127.0.0.1:8765,http://127.0.0.1
 
 ## Prepare the laptop
 
-On the desktop, package only the worker modules from the current working tree. This includes local T6 edits before any commit. Copy the resulting ZIP to the laptop using your approved local file transfer method.
+Verify that the worker modules match the pinned implementation, then package the explicit file list below. Record the source revision, file hashes and ZIP SHA-256. Copy the ZIP to the laptop using the approved local transfer method and confirm the transferred hash before extracting.
 
 ```powershell
 $workerStage = Join-Path $PWD ('data\vht-worker-' + [guid]::NewGuid().ToString('N'))
@@ -117,15 +117,15 @@ $acceptanceRoot = Join-Path $PWD ('database\data\vht-t6-two-host-' + [guid]::New
 
 For the same-host control, replace the mode with `same_host_http_control` and the second URL with `http://127.0.0.1:8766`. For the process pool check, use `--mode local_processes` and omit both worker arguments. Use a fresh output directory each time. The expected first-usable-day totals are 585 roster patients, 458 issued forecasts, 258 usable targets and 205 agreements.
 
-For the app check, set `$env:VHT_REPLAY_TWO_HOST_WORKERS = "http://127.0.0.1:8765,$remoteWorker"` in the Streamlit shell before launching it with the shared analysis root. Choose **Patient evolution → Cohort analysis → Two-host HTTP workers** and check readiness. Submit the default cohort once, refresh status and inspect the completed generation. While it is pending, switch to **Patient workspace**, then return and confirm the same request is tracked. Under **Generation provenance and execution statistics**, verify the mode, both aliases, processed counts and matching digests. A completed generation is reused by specification and input, so start with a fresh analysis root or a different specification when checking another execution configuration in the app.
+For the app check, set `$env:VHT_REPLAY_TWO_HOST_WORKERS = "http://127.0.0.1:8765,$remoteWorker"` in the Streamlit shell before launching it with the shared analysis root. Open **Cohort research**, choose **Two-host HTTP workers** under **Execution mode**, and check readiness. Submit the default cohort once, refresh status and inspect the completed generation. While it is pending, switch to **Patient workspace**, then return and confirm the same request is tracked. Under **Generation provenance and execution statistics**, verify the mode, both aliases, processed counts and matching digests. Restart the coordinator and Streamlit with a fresh shared root for each repeated preflight, including when switching to another execution configuration.
 
 For a failure check, stop Host B's worker using Ctrl+C and submit a fresh specification. One compatible desktop worker can complete the replay and its alias should be the only one under completed execution statistics. Stop both workers, submit another fresh specification and wait for **Incomplete**. Check that the corresponding generation is absent from the completed selector. Restart the workers, use **Retry incomplete generation**, and verify the same generation ID completes once. Check that a retrospective first-usable-day generation is absent from both restricted selectors, and that opening its real example from retrospective review starts restricted patient replay at day 31.
 
-When finished, stop the worker terminals, coordinator and Streamlit with Ctrl+C. If the temporary firewall rule was added, remove it in elevated PowerShell on Host B using `Remove-NetFirewallRule -Name 'VHT-T6-Worker-8765'`. Close the shells to discard the temporary environment variables and retain acceptance records for the project. The local checks exercised independent loopback processes. Physical cross-host acceptance requires the steps above.
+When finished, stop the worker terminals, coordinator and Streamlit with Ctrl+C. If the temporary firewall rule was added, remove it in elevated PowerShell on Host B using `Remove-NetFirewallRule -Name 'VHT-T6-Worker-8765'`. Close the shells to discard the temporary environment variables and retain acceptance records for the project. T6 demonstrated functional execution across two physical Windows hosts. Use the steps above to re-establish and document readiness on the hosts selected for E4. Formal measurement is described in the [E4 handover](../../docs/vht/handover-e4.md).
 
 ## Replay and execution records
 
-The job record pins the source manifest, canonical specification and execution configuration. The coordinator resumes pending requests after restart by recomputing uncommitted batches with the same job keys. The completed generation manifest is the publication marker. An incomplete job is explicitly retryable with the original configuration. The short analysis writer lock is shared with interactive issuance. If the storage process dies during that short lock and leaves `.writer.lock`, inspect its recorded host, PID and start time. Verify on the owning host that the process is gone before removing that specific lock. The separate cohort coordinator lock is released by the operating system when its process exits.
+The job record pins the source manifest, canonical specification and execution configuration. The coordinator resumes pending requests after restart by recomputing uncommitted batches with the same job keys. The completed generation manifest is the publication marker. An incomplete job is explicitly retryable with the original configuration. Copy and hash the incomplete `cohort_jobs/<generation-id>.json` before retry changes it. The short analysis writer lock is shared with interactive issuance. If the storage process dies during that short lock and leaves `.writer.lock`, inspect its recorded host, PID and start time. Verify on the owning host that the process is gone before removing that specific lock. The separate cohort coordinator lock is released by the operating system when its process exits.
 
 HTTP uses explicit private IPv4 endpoints, peer IP allowlisting and plain JSON. Keep it on the trusted project LAN. Defaults are 32 patients per batch, two in-flight jobs, three total attempts per logical batch and a 10-second socket timeout. The wire bounds are 64 patients, up to 64 cutoff-policy scopes, 8 MiB per request body and 16 MiB per response body. The coordinator splits an oversized serialized batch when possible. A single patient input above the request limit or a response above the limit is reported as an incomplete attempt. After loss the coordinator can use another compatible worker, so compare reported host aliases with the intended topology.
 
