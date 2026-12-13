@@ -1,1 +1,10 @@
-participant_code,session_code,block,sequence,case_set,task_id,case_code,presentation,start_scope,task_status,all_required_facts_correct,completion_seconds,confidence_1_to_5,error_code,response,setup_deviation,scoring_notes
+inspection_id,task_id,task_category,presentation,mode_order,case_code,start_scope,setup_verified,reference_review_status,expected_facts,observed_facts,task_support,factual_correctness,visibility,action_path,action_count,ambiguity_or_defect,evidence_path,setup_deviation,notes
+,1,evidence_endpoint,Tabular,,TCGA-05-5420,day31; unlimited; Evolution,,,,,,,,,,,,,
+,1,evidence_endpoint,Coordinated,,TCGA-05-5420,day31; unlimited; Evolution,,,,,,,,,,,,,
+,2,stale_and_comparison,Tabular,,TCGA-05-5420,day365; max180; Evolution,,,,,,,,,,,,,
+,2,stale_and_comparison,Coordinated,,TCGA-05-5420,day365; max180; Evolution,,,,,,,,,,,,,
+,3,revision_and_preservation,Tabular,,SYNTHETIC-01,day20; arrival4; unlimited; History and provenance,,,,,,,,,,,,,
+,3,revision_and_preservation,Coordinated,,SYNTHETIC-01,day20; arrival4; unlimited; History and provenance,,,,,,,,,,,,,
+,4,study_context,Tabular,,TCGA-50-5072,day0; unlimited; Anatomy; CT 2000-02-11,,,,,,,,,,,,,
+,4,study_context,Coordinated,,TCGA-50-5072,day0; unlimited; Anatomy; CT 2000-02-11,,,,,,,,,,,,,
+,5,supplementary_cohort_drilldown,,,LUAD / TCGA-05-5420,day365; max180; Cohort research,,,,,,,,,,,,,

@@ -8,7 +8,7 @@ Clinical events, imaging studies and archived model outputs can share a patient 
 | --- | --- | --- |
 | RQ1 | How reliably can the system reconstruct a cutoff-specific representation and preserve issued results as observations are revealed or revised? | E1 real and synthetic references, provenance, scope, retry and canonical equality |
 | RQ2 | How do evidence timing, conflicts and recency rules affect eligibility and later comparison across LUAD? | E2 full-roster policy pairs, blockers, matching, first-usable-day arm and raw audit |
-| RQ3 | How does adding a coordinated timeline to an equivalent tabular interface affect interpretation of observations, forecasts and unavailable evidence? | E3 matched tasks, scoring, errors, descriptive timing and confidence |
+| RQ3 | How do coordinated visualizations support the inspection and interpretation of evolving patient states, computational outputs and limitations in the available evidence compared with an equivalent tabular interface? | E3 single-evaluator matched walkthrough; task support, reference correctness, visibility, action paths and ambiguity/defect evidence |
 | RQ4 | When do selective and distributed replay improve elapsed time, and what communication and recovery costs arise? | E4 workload grid, canonical equality, timing, bytes and failure evidence |
 
 ## Design choices

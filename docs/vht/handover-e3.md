@@ -1,20 +1,20 @@
-# E3 organizer handover · T8 pending
+# E3 evaluator handover · T8 pending (solo walkthrough, 13 December 2026)
 
-The test compares **Coordinated** and **Tabular** presentations of the same replay. Coordinated adds the interactive clinical timeline to the evidence table and controls. Both modes use the same source, evidence, actions, settings, record identities and scoring.
+**RQ3:** How do coordinated visualizations support the inspection and interpretation of evolving patient states, computational outputs and limitations in the available evidence compared with an equivalent tabular interface?
 
-The [organizer key](e3/organizer-key.md) is approved for the research group's repository. The [protocol](../../experiments/vht_replay/protocol.md) also contains answers. Give participants only the [neutral task sheet](e3/participant-tasks.md) as a standalone document. Account for prior answer exposure when selecting participants and cases.
+The test compares **Coordinated** and **Tabular** presentations of the same replay. Coordinated adds the interactive clinical timeline to the evidence table and controls. Both modes use the same source, evidence, actions, settings, record identities and reference facts. The previous participant-study and two-reviewer fallback are superseded by this single project-member walkthrough. Keep the implementation frozen.
 
 ## Preflight checklist
 
-- [ ] Confirm the frozen app, archive hash, app runtime and local loopback launch. Use the same browser, viewport, display scale and starting setup across conditions. Record deviations.
-- [ ] Pin the case set, session design, presentation/task order, scoring and timing rules before recruitment. Confirm suitable participants and the group's consent and anonymous-data handling arrangements.
-- [ ] Obtain or regenerate the prepared records below. Reopen them in a fresh session and record full run and evaluation IDs, file hashes, the frozen revision and archive SHA-256. Establish the data and setup equivalence before scoring.
-- [ ] Independently verify the exact anatomy task, assets and key. Fix the viewer layout, selected CT source, SEG, displayed role and starting cursor, and record those settings for both modes. Keep both sessions in the replay provider.
-- [ ] Pilot navigation and instructions without collecting formal results. Agree how to handle unavailable assets, incomplete tasks, interruptions and deviations. Archive the final task sheet, key and design version. Prior software walkthroughs are software checks.
+- [ ] Confirm frozen app, archive hash, app runtime and local loopback launch; pin browser, viewport, display scale and initial state.
+- [ ] Pin the task set, mode order, required facts, action-count rules and criteria below before collecting observations.
+- [ ] Obtain/regenerate prepared records, reopen them in a fresh session and record full run/evaluation IDs, hashes, revision and archive SHA-256. Verify equivalence.
+- [ ] Verify the exact CT study, source, SEG, layout, role and cursor against the manifest and original assets. Record whether independent review is signed or pending; do not present self-check as independent. If assets/identity cannot be established, mark task 4 not assessable.
+- [ ] Pilot navigation, record any setup issue and pin the final task sheet, key and design. Pilot/software checks are not formal results.
 
 ## Prepare portable records
 
-Use the immutable stores from a completed [T7 run](../../experiments/vht_replay/t7.md) or an approved exact copy. Use a fresh output directory for each participant/session condition so comparison writes stay isolated. The paths in this example are relative to the repository root.
+Use the immutable stores from a completed [T7 run](../../experiments/vht_replay/t7.md) or an approved exact copy. Use a fresh output directory for each presentation condition so comparison writes stay isolated. The paths in this example are relative to the repository root.
 
 ```powershell
 $e3T7 = (Resolve-Path 'data/vht-t7-a').Path
@@ -44,38 +44,33 @@ $env:VHT_REPLAY_ROOT = $e3Store
 & .venv/Scripts/python.exe -B -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1
 ```
 
-The real comparison is left to the participant's explicit action. The prepared real run is the original day-31 issuance. The synthetic store includes the day-10 arrival-1 issuance and both day-20 comparisons at arrivals 3 and 4. Preserve portable stores without rewriting timestamps or IDs. If preparing through the app instead, issue once in **Models and outputs** at the established issue scope, then save only the specified synthetic comparisons after advancing. Record the generated file hashes and IDs before copying. Use the same prepared bytes for both arms. Confirm expected payloads against the [organizer key](e3/organizer-key.md).
+The real comparison is left to the evaluator's explicit action. The prepared real run is the original day-31 issuance. The synthetic store includes the day-10 arrival-1 issuance and both day-20 comparisons at arrivals 3 and 4. Preserve portable stores without rewriting timestamps or IDs. If preparing through the app instead, issue once in **Models and outputs** at the established issue scope, then save only the specified synthetic comparisons after advancing. Record the generated file hashes and IDs before copying. Use the same prepared bytes for both modes. Confirm expected payloads against the [organizer key](e3/organizer-key.md).
 
 ## Start each task from the specified state
 
 Use **Patient workspace → Patient replay**. Select **Replay collection**, choose the explicit case, set **Presentation**, then check the clinical day, policy, section and information scope.
 
-| Task | Starting state and organizer checks |
+| Task | Starting state and setup checks |
 | --- | --- |
 | 1 · Evidence and endpoint | **Evolution**, TCGA-05-5420, clinical day 31, **No age limit**, cutoff-restricted. The one prepared day-31 run is available under **Models and outputs → Issued run**. **Clinical evidence** supplies the detailed source fields. |
-| 2 · Stale evidence and comparison | Same patient and prepared day-31 run. Start at day 365, **Maximum age 180 days**, cutoff-restricted, **Evolution**. The participant opens **Models and outputs**, selects the day-31 run and explicitly uses **Compare with later evidence** at the active scope. |
-| 3 · Synthetic revision | **Synthetic fixture**, SYNTHETIC-01, day 20, arrival 4, **No age limit**, cutoff-restricted. Start at **History and provenance**. The participant selects **Issued run** and reopens the two saved evaluations under **Comparison scope**. |
-| 4 · Study context | Provisional TCGA-50-5072, day 0, **No age limit**. Open **Anatomy and imaging**, explicitly enter retrospective review and select the CT of 2000-02-11 under **Imaging study**. Select the same verified source series, SEG, layout and initial cursor in both modes. Keep replay active and avoid **Open selected publication** for the scored task. [Anatomy verification](independent-verification.md#anatomy-and-study-binding) |
+| 2 · Stale evidence and comparison | Same patient and prepared day-31 run. Start at day 365, **Maximum age 180 days**, cutoff-restricted, **Evolution**. The evaluator opens **Models and outputs**, selects the day-31 run and explicitly uses **Compare with later evidence** at the active scope. |
+| 3 · Synthetic revision | **Synthetic fixture**, SYNTHETIC-01, day 20, arrival 4, **No age limit**, cutoff-restricted. Start at **History and provenance**. The evaluator selects **Issued run** and reopens the two saved evaluations under **Comparison scope**. |
+| 4 · Study context | Provisional TCGA-50-5072, day 0, **No age limit**. Open **Anatomy and imaging**, explicitly enter retrospective review and select the CT of 2000-02-11 under **Imaging study**. Select the same verified source series, SEG, layout and initial cursor in both modes. Keep replay active and avoid **Open selected publication** for the walkthrough task. [Anatomy verification](independent-verification.md#anatomy-and-study-binding) |
 
-Task 4 is a reference task for contextual interpretation. It uses the anatomy section, where the clinical timeline does not directly change the task interface. Report it separately from timeline-sensitive tasks and investigate any order or carry-over effect before interpreting differences.
+Task 4 is a reference task for contextual interpretation. It uses the anatomy section, where the clinical timeline does not directly change the task interface. Report it separately from timeline-sensitive tasks. Do not attribute differences in this task to the timeline.
 
-## Design against learning and carry-over
+## Walkthrough procedure and acceptance criteria
 
-Keep the four task categories and starting actions. Where feasible, independently verify a comparable case set B before recruitment, with the recorded cases as set A. Match the available facts, age/arrival logic, actions, required screen changes and approximate difficulty. Record the exact case selectors and scoring key for each. Balance the four sequences across participants.
+The E3 owner is the sole evaluator and is already familiar with the system and expected answers. This is a structured comparative inspection of representations and task support, not a participant study. There is no recruitment, consent procedure for study participants, participant scoring, timing, confidence collection or independent second walkthrough requirement. Independent E1/anatomy reference verification is a separate matter and remains pending until actually signed off.
 
-| Sequence | First block | Second block |
-| --- | --- | --- |
-| 1 | Coordinated A | Tabular B |
-| 2 | Tabular A | Coordinated B |
-| 3 | Coordinated B | Tabular A |
-| 4 | Tabular B | Coordinated A |
+1. Before inspection, pin the app revision, archive, reference key, case selectors, exact assets, planned mode order (for example Tabular then Coordinated for every core task), allowed actions and recording rules. Record the actual order and deviations. Both modes use identical source evidence, controls, prepared records and initial scope; only the timeline differs. Reset scope and use byte-identical fresh copies of the prepared store for each task/mode to prevent cross-condition writes. Do not tune the implementation to favor either mode.
+2. For each of tasks 1–4, inspect both modes using the same required facts in the reference key. Write down what the screen shows, where the fact appears, the action sequence and a screenshot or other evidence. Check against the source/reference facts. Deliberately look for ambiguities (e.g. stale vs missing, record vs forecast, correction vs event, patient linkage vs clock alignment). Record concrete evidence, not assumed user errors.
+3. Classify each task/mode as `supported` (all required facts correct and reachable), `partially_supported` (some required facts absent or incorrect), `unsupported` (working setup cannot support the task), or `not_assessable` (setup/asset failure). Separately record factual correctness (`correct`, `incorrect`, `incomplete`, `not_assessable`), information visibility (`direct`, `navigation_required`, `not_visible`, `not_assessable`) and observed ambiguities/defects. Record action count along a documented, reproducible path; count deliberate clicks, selections and navigation actions after the starting state, not pointer motion, passive reading or setup. Do not call it the minimum or a measure of user effort. Record `0` only for a fact/path actually visible without actions. Use `not_applicable` if not meaningful and leave unperformed fields blank. A missing target correctly shown as unavailable is not a defect.
+4. Optionally inspect cohort-to-patient drill-down as a supplementary task: at LUAD day 365, max age 180, compare the roster/issued counts (585/83) to T7 and open the TCGA-05-5420 stale case if the existing filter exposes it. Verify the cutoff/policy and stale evidence age 334. Record actual controls and any limitation, or mark not assessable. This checks workspace continuity; do not aggregate it with core timeline comparisons or claim that both presentation modes affect the cohort page.
+5. Report a task-by-mode matrix with expected vs observed facts, visibility, action paths/counts, screenshots, defects, setup limitations and a balanced comparison of representations. Task 3 covers both temporal comparison and forecast preservation; task 4 is contextual, not a timeline-specific comparison. Do not aggregate not-assessable tasks as failures or present counts as participant accuracy. No statistical inference, user performance, clinical benefit, usability effectiveness or generalizable preference claim.
 
-Balance task order where feasible and keep the two related real tasks in the same order within a block. Reset each starting scope. If only the approved cases are available, document that repeated answers can reveal the outcome. Prefer assigning each participant to a single mode with balanced assignments if recruitment supports that design. If using a same-case crossover, counterbalance mode order, provide no answer feedback, record period and analyze first exposures separately. Report residual learning and small-sample limitations. Choose and document the scheme before recruitment.
+Acceptance is completion of the documented inspection with traceable evidence for every assessable core task in both modes and explicit reasons for any unassessed task. Correctness/reachability failures remain reportable findings, not a reason to alter the frozen implementation. Task 4 requires actual verified study identity and source/SEG binding for full assessment; if independent sign-off cannot be obtained, record self-check and pending independent review separately, and label any finding provisional. If assets/identity cannot be verified, mark not assessable, do not silently substitute. No claim of independent clinical or human validation.
 
-## Capture and report
+## Deliverables
 
-Use one row per anonymous participant × task × block in the [blank CSV](e3/results-template.csv). Start timing when the prepared state and prompt are visible. Stop at the submitted answer, recording any interruption or time limit. Collect confidence on a 1–5 scale after the answer. Record incomplete or unavailable tasks explicitly and keep raw responses separate from adjudicated scores. The organizer applies the key after collection, scoring one point only when every required fact is correct, and records the error type. Avoid storing identifying details in free text.
-
-For matched observations, report per-task counts and paired differences where the design supports them, with mode order and case-set breakdowns. Summarize time and confidence descriptively and include interpretation errors and incomplete cases. Keep task 4 separate in any timeline-specific aggregate. If peers are unavailable, obtain two independent structured walkthroughs using both modes and record task reachability, ambiguity and defects. This supports a formative report, with comparative human effectiveness unresolved.
-
-Deliver the pinned protocol and case/setup bundle, asset and reference sign-off, anonymous raw sheet, scored sheet, method/order record, descriptive tables and an interpretation section. The unresolved dependencies are independent anatomy and reference review, teammate access to the exact study and prepared stores, peer availability and a predeclared case/order design. Keep the implementation frozen.
+Use [walkthrough task sheet](e3/participant-tasks.md), [reference key](e3/organizer-key.md) and [results template](e3/results-template.csv). Produce a pinned setup/configuration record, prepared file hashes and IDs, actual task/action logs, screenshots, findings matrix, deviations and reference/anatomy verification status. Keep unapproved assets and raw runtime data outside public Git. Write report methods (4.6), results (7.7), discussion (8.5), limitations (8.8) and Appendix D from actual observations. Independent reference review, asset access and formal E4 remain separate outstanding items. No E3 results exist merely because this protocol is updated.

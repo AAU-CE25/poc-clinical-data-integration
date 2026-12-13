@@ -1,6 +1,6 @@
 # Development status · 11 December 2026 closeout
 
-The implementation is frozen at `c2ecc315da8c6392692bf156704587ae478b1f12`. The workspace and software acceptance are complete for the frozen scope. E1/E2 were formally executed and reproduced. Independent review, comparative E3, formal E4 and partner integration remain open. [Research questions](research-direction.md)
+The implementation is frozen at `c2ecc315da8c6392692bf156704587ae478b1f12`. The workspace and software acceptance are complete for the frozen scope. E1/E2 were formally executed and reproduced. Independent review, solo E3 walkthrough, formal E4 and partner integration remain open. [Research questions](research-direction.md)
 
 | Milestone | Evidence and status |
 | --- | --- |
@@ -9,7 +9,7 @@ The implementation is frozen at `c2ecc315da8c6392692bf156704587ae478b1f12`. The 
 | T5–T6 | Full and selective cohort replay, validated batches, persisted generation publication and retry. Both physical Windows hosts processed work and the fixed-grid and first-usable-day payloads matched the sequential results. This established feasibility. |
 | T6.5 | Researcher accepted the consolidated patient workspace. The historical regression passed 400 tests plus 7 subtests. Two subsequent focused presentation checks each passed 15 tests, with separate browser checks. |
 | T7 | Runs 04 and 05 passed 51 combined E1/E2 checks each and matched 17 canonical exports and all three cohort digests. The corrected closeout runner reproduced those payloads with 42 fresh focused regressions and 9 separate guard tests. [Reproduce T7](../../experiments/vht_replay/t7.md) |
-| T8–T9 | Organizer and benchmark handovers are ready for review. Formal E3 and E4 have no results. [E3](handover-e3.md) · [E4](handover-e4.md) |
+| T8–T9 | Evaluator and benchmark handovers are ready for review. Formal E3 and E4 have no results. [E3](handover-e3.md) · [E4](handover-e4.md) |
 
 ## E1 results and review status
 

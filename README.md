@@ -54,7 +54,7 @@ The project investigates four related questions, evaluated through E1–E4. The 
 |---|---|---|
 | E1 | Reproducible state reconstruction and immutable execution history | Formal T7 evaluation completed |
 | E2 | Effects of evidence availability, timing and eligibility policies | Formal T7 evaluation completed |
-| E3 | Interpretation through coordinated versus tabular presentation | Interface and protocol prepared; formal evaluation pending |
+| E3 | Task support in coordinated and tabular presentations | Solo walkthrough protocol amended 13 December 2026; walkthrough pending |
 | E4 | Cost and performance of selective and distributed replay | Functional feasibility demonstrated; formal benchmarking pending |
 
 Independent verification remains outstanding. See the [evaluation plan](docs/vht/evaluation-plan.md), [development status](docs/vht/development-status.md) and [review sign-off](docs/vht/review-signoff.md).
@@ -159,7 +159,7 @@ The stricter policy changes which patients receive forecasts; it does not improv
 
 - [T7 protocol and reproduction](experiments/vht_replay/t7.md)
 - [Aggregate results, tables and figures](experiments/vht_replay/t7_aggregate_results/README.md)
-- [E3 interaction evaluation handover](docs/vht/handover-e3.md)
+- [E3 solo walkthrough handover](docs/vht/handover-e3.md)
 - [E4 distributed evaluation handover](docs/vht/handover-e4.md)
 - [Independent verification](docs/vht/independent-verification.md)
 

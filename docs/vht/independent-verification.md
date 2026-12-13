@@ -1,6 +1,6 @@
 # Independent reference and anatomy verification
 
-Status · **Pending**. The researcher walkthrough, T7 execution, external artifact review and software regressions establish prior evidence. An independent group member should derive their own expectations from the raw records, fixture and contracts, then inspect observed behavior and retain a completed [sign-off template](review-signoff.md). Keep this page and any answer materials out of E3 participant instructions.
+Status · **Pending**. The researcher walkthrough, T7 execution, external artifact review and software regressions establish prior evidence. An independent group member should derive their own expectations from the raw records, fixture and contracts, then inspect observed behavior and retain a completed [sign-off template](review-signoff.md). The sole E3 evaluator uses the reference key openly and records sign-off status separately.
 
 ## Real reference and cohort check
 
@@ -34,7 +34,7 @@ The [audit target list](../../experiments/vht_replay/audit_studies.py) pins the 
 
 1. Verify the patient, acquisition date, study, source series, SEG series and instance, referenced image SOPs and Frame of Reference. Check instance coverage, DICOM modality/spacing/orientation and SEG geometry. Verify asset and source-instance SHA-256 using the manifest and the prior audit where authorized. Open a representative overlay on an exact referenced image. Record the source slice, annotation role, algorithm and any issues.
 2. Keep four judgments separate in the review record. **Within-examination geometry** checks this annotation against its source. **Acquisition comparability** checks coverage, modality, acquisition and reconstruction differences across studies. **Lesion correspondence** needs independent evidence relating annotations across examinations. **Clinical-day alignment** needs a verified mapping between clocks. If a link is unresolved, record what is missing and use the case only within its demonstrated scope. Patient-link-only remains the current clinical-to-imaging relationship.
-3. Run the existing audit only in a new output directory when the exact assets are present. For E3 record the final study key, source IDs, layout and initial cursor and require a reviewer-signed usable setup.
+3. Run the existing audit only in a new output directory when the exact assets are present. For E3 record the final study key, source IDs, layout and initial cursor and record whether reviewer-signed setup verification is available. The sole E3 evaluator may perform a technical self-check; do not count it as independent sign-off. If independent review is pending, label findings provisional; if the exact study or assets cannot be verified, mark the task not assessable.
 
 ```powershell
 & .venv/Scripts/python.exe -B experiments/vht_replay/audit_studies.py --output data/vht-independent-study-audit
