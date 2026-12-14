@@ -39,10 +39,10 @@ $env:VHT_REPLAY_ROOT = Join-Path $PWD ('data/vht-review-' + [guid]::NewGuid().To
 
 Open **Patient workspace → Patient replay**, choose **Replay collection**, and explicitly select the patient for LUAD. Fresh real replay opens **Overview**. **Evolution** holds the timeline or table and state comparison. **Clinical evidence** exposes source records. **Models and outputs** issues or compares forecasts. **History and provenance** reopens saved records. **Cohort research** runs the full-roster workflow and opens scoped patient drill-down. See the [standalone dashboard guide](../../Visuals/STANDALONE.md) for additional routes and prepared inputs.
 
-Run [the T7 reproduction commands](../../experiments/vht_replay/t7.md) for a fresh evidence package. A teammate can reproduce E1/E2 from the tracked archive and installed environment. An original run manifest or historical store requires authorized transfer if the teammate needs to compare with the original bytes. E3 is a solo evaluator walkthrough. Its anatomy task needs the exact additional assets; record independent anatomy verification separately as signed or pending. E4 needs its formal harness and compatible hosts.
+Run [the T7 reproduction commands](../../experiments/vht_replay/t7.md) for a fresh evidence package. A teammate can reproduce E1/E2 from the tracked archive and installed environment. An original run manifest or historical store requires authorized transfer if the teammate needs to compare with the original bytes. E3 is a solo evaluator walkthrough. Its anatomy task needs the exact additional assets; record independent anatomy verification separately as signed or pending. The [E4 runner](../../experiments/vht_replay/e4.md) supports a local control and a [physical two-host campaign](../../experiments/vht_replay/e4_hosts.md). Local pilot results do not establish two-host performance.
 
 ## Outstanding research decisions
 
 - Agree how the team will access authorized evidence and the prepared anatomy assets.
 - Confirm independent reviewers for the reference cases and anatomy. Pin the solo E3 case/order design, verify the assets and document any pending independent sign-off. Confirm E4 host access and the benchmark grid before any formal timing.
-- Agree which report sections can proceed from the verified T7 results. Leave E3/E4 results and their corresponding claims open until evidence exists.
+- Agree which report sections can proceed from the verified T7 results. Leave E3 observations and physical two-host performance open until measured.
