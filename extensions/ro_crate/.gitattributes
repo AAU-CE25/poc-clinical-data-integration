@@ -1,0 +1,2 @@
+# Preserve the original store envelope and all file checksums across checkouts.
+example/** -text

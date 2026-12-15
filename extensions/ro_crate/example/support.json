@@ -1,0 +1,23 @@
+[
+  {
+    "day": 10,
+    "day_status": "dated",
+    "field": "tumor_status",
+    "normalized_value": "tumor_free",
+    "observation_id": "96f41c9a98cfa27eabcba84af855d4c8cd845dd6316c00b62c474f1d256fb2b8",
+    "patient_key": {
+      "cohort_id": "synthetic-luad",
+      "patient_id": "SYNTHETIC-01"
+    },
+    "raw_day": "10",
+    "raw_value": "TF-Tumor Free",
+    "source_ref": {
+      "archive_sha256": null,
+      "follow_up_id": "fixture-row-1",
+      "member": "synthetic-replay@1",
+      "row": 1
+    },
+    "time_origin": "recorded_diagnosis",
+    "value_status": "known"
+  }
+]

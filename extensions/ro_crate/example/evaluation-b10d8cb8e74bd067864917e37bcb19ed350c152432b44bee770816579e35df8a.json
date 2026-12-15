@@ -1,0 +1,53 @@
+{
+  "agreement": false,
+  "comparison_rule_version": "first-usable-later-day@1",
+  "evaluation_id": "b10d8cb8e74bd067864917e37bcb19ed350c152432b44bee770816579e35df8a",
+  "evaluation_patient_revision": "dae304b42f852d299c037a0c008af2e28cd1de571e300805b53acc660666040e",
+  "evaluation_selector": {
+    "full_reviewed_extract": false,
+    "state": {
+      "arrival_cutoff": 3,
+      "clock_mode": "simulated_arrival",
+      "event_cutoff_day": 20,
+      "patient_key": {
+        "cohort_id": "synthetic-luad",
+        "patient_id": "SYNTHETIC-01"
+      },
+      "patient_revision": "dae304b42f852d299c037a0c008af2e28cd1de571e300805b53acc660666040e"
+    }
+  },
+  "gap_days": 10,
+  "run_id": "5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee",
+  "schema_version": 1,
+  "skipped_conflicts": [],
+  "source_digest": "dae304b42f852d299c037a0c008af2e28cd1de571e300805b53acc660666040e",
+  "status": "matched",
+  "target_day": 20,
+  "target_label": "with_tumor",
+  "target_observation_ids": [
+    "fbcec6fdc0f3a28c0cb759ba0a0f60a263caf55e8274635ff103769bee48d42d"
+  ],
+  "target_observations": [
+    {
+      "day": 20,
+      "day_status": "dated",
+      "field": "tumor_status",
+      "normalized_value": "with_tumor",
+      "observation_id": "fbcec6fdc0f3a28c0cb759ba0a0f60a263caf55e8274635ff103769bee48d42d",
+      "patient_key": {
+        "cohort_id": "synthetic-luad",
+        "patient_id": "SYNTHETIC-01"
+      },
+      "raw_day": "20",
+      "raw_value": "WT-With Tumor",
+      "source_ref": {
+        "archive_sha256": null,
+        "follow_up_id": "fixture-row-3",
+        "member": "synthetic-replay@1",
+        "row": 3
+      },
+      "time_origin": "recorded_diagnosis",
+      "value_status": "known"
+    }
+  ]
+}

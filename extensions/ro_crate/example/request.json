@@ -1,0 +1,28 @@
+{
+  "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+  "input_fingerprint": "767ed2a5b4f447e4366fb080e096168616a4224f0adb82ddd5f51eb6f3bf99a6",
+  "input_observation_ids": [
+    "96f41c9a98cfa27eabcba84af855d4c8cd845dd6316c00b62c474f1d256fb2b8"
+  ],
+  "input_schema_version": 1,
+  "inputs": {
+    "age_days": 0,
+    "label": "tumor_free",
+    "observation_ids": [
+      "96f41c9a98cfa27eabcba84af855d4c8cd845dd6316c00b62c474f1d256fb2b8"
+    ],
+    "observed_day": 10
+  },
+  "model_id": "recorded_status_persistence",
+  "model_version": 1,
+  "patient_key": {
+    "cohort_id": "synthetic-luad",
+    "patient_id": "SYNTHETIC-01"
+  },
+  "policy_key": "cd1cae9196345f0d5c229cff7d6f8fa540982014c4a36e7c580cd412dd071d03",
+  "preprocessing_version": "luad-tsv@1",
+  "request_id": "16d23d12ee761fa06d4a0e2004decde3564b924da9254b9d7314fd324e1a0dcd",
+  "schema_version": 1,
+  "source_digest": "dae304b42f852d299c037a0c008af2e28cd1de571e300805b53acc660666040e",
+  "state_id": "10cd50717eefd1cfb6733e3a45c2a8605cddb9376b60d2f5b647c38e90a1de83"
+}

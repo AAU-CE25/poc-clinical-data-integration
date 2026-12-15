@@ -1,0 +1,195 @@
+{
+  "@context": [
+    "https://w3id.org/ro/crate/1.1/context",
+    {
+      "sha256": "http://schema.org/sha256"
+    }
+  ],
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.1"
+      },
+      "about": {
+        "@id": "./"
+      }
+    },
+    {
+      "@id": "https://w3id.org/ro/crate/1.1",
+      "@type": "CreativeWork",
+      "name": "RO-Crate 1.1"
+    },
+    {
+      "@id": "https://w3id.org/ro/wfrun/process/0.5",
+      "@type": "CreativeWork",
+      "name": "Process Run Crate",
+      "version": "0.5"
+    },
+    {
+      "@id": "./",
+      "@type": "Dataset",
+      "name": "VHT persistence run - Synthetic fixture",
+      "description": "One issued next-record status computation with its evidence and saved comparisons.",
+      "datePublished": "2026-12-15T23:57:46.140007+00:00",
+      "license": {
+        "@id": "#rights"
+      },
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/wfrun/process/0.5"
+      },
+      "mentions": {
+        "@id": "#run-5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee"
+      },
+      "hasPart": [
+        {
+          "@id": "issued-run.json"
+        },
+        {
+          "@id": "request.json"
+        },
+        {
+          "@id": "policy.json"
+        },
+        {
+          "@id": "support.json"
+        },
+        {
+          "@id": "output.json"
+        },
+        {
+          "@id": "evaluation-58564b64c2df96aa75d41605148e3c6b3afcb6f85ea3fd6de6ecdcce33cff1fc.json"
+        },
+        {
+          "@id": "evaluation-b10d8cb8e74bd067864917e37bcb19ed350c152432b44bee770816579e35df8a.json"
+        },
+        {
+          "@id": "evaluation-b55d31bbdcd261fe6c7161282cc613510921c8d821f7a05b7a7be91469ae08fb.json"
+        },
+        {
+          "@id": "README.md"
+        }
+      ]
+    },
+    {
+      "@id": "#rights",
+      "@type": "CreativeWork",
+      "name": "No licence supplied by the source record",
+      "description": "This export grants no additional permissions."
+    },
+    {
+      "@id": "https://github.com/AAU-CE25/poc-clinical-data-integration#recorded_status_persistence",
+      "@type": "SoftwareApplication",
+      "name": "Recorded status persistence",
+      "url": "https://github.com/AAU-CE25/poc-clinical-data-integration",
+      "identifier": "recorded_status_persistence",
+      "softwareVersion": "1"
+    },
+    {
+      "@id": "#run-5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee",
+      "@type": "CreateAction",
+      "identifier": "5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee",
+      "instrument": {
+        "@id": "https://github.com/AAU-CE25/poc-clinical-data-integration#recorded_status_persistence"
+      },
+      "name": "Issue a next-record status label",
+      "description": "Synthetic fixture. Persist the resolved status label.",
+      "object": [
+        {
+          "@id": "request.json"
+        },
+        {
+          "@id": "policy.json"
+        },
+        {
+          "@id": "support.json"
+        }
+      ],
+      "result": {
+        "@id": "output.json"
+      }
+    },
+    {
+      "@id": "issued-run.json",
+      "@type": "File",
+      "name": "Original AnalysisStore envelope",
+      "encodingFormat": "application/json",
+      "sha256": "d3f1bc609e9714c55d303812bc741f3c53d20cdd19c52084652a2443448e9c34",
+      "about": {
+        "@id": "#run-5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee"
+      },
+      "dateCreated": "2026-12-09T22:06:09.114955+00:00"
+    },
+    {
+      "@id": "request.json",
+      "@type": "File",
+      "name": "Execution request and resolved input",
+      "encodingFormat": "application/json",
+      "sha256": "70b2831656b1bdb6b26015570ad6208050de9b947db59115c2845b06cdf85bd6",
+      "identifier": "16d23d12ee761fa06d4a0e2004decde3564b924da9254b9d7314fd324e1a0dcd"
+    },
+    {
+      "@id": "policy.json",
+      "@type": "File",
+      "name": "Evidence policy",
+      "encodingFormat": "application/json",
+      "sha256": "c03e32141c7801382023789df91293f64f85a128bb01004636678fc9c0a908db",
+      "identifier": "cd1cae9196345f0d5c229cff7d6f8fa540982014c4a36e7c580cd412dd071d03"
+    },
+    {
+      "@id": "support.json",
+      "@type": "File",
+      "name": "Supporting observations in input ID order",
+      "encodingFormat": "application/json",
+      "sha256": "0a1a17ee4ec9b1f323dd1b47a4a669adf0dc165553d8b551f26659a1a67c1d73"
+    },
+    {
+      "@id": "output.json",
+      "@type": "File",
+      "name": "Issued endpoint and label",
+      "encodingFormat": "application/json",
+      "sha256": "88f277ead4049cf7c3c283b4f180c19931db91ad2240a2740125fb2741199412"
+    },
+    {
+      "@id": "evaluation-58564b64c2df96aa75d41605148e3c6b3afcb6f85ea3fd6de6ecdcce33cff1fc.json",
+      "@type": "File",
+      "name": "Retrospective comparison",
+      "encodingFormat": "application/json",
+      "sha256": "302d545578999920fcae98e15f84d72296d4e2c08a4ffe3a2e18af87d352bf4c",
+      "identifier": "58564b64c2df96aa75d41605148e3c6b3afcb6f85ea3fd6de6ecdcce33cff1fc",
+      "about": {
+        "@id": "#run-5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee"
+      }
+    },
+    {
+      "@id": "evaluation-b10d8cb8e74bd067864917e37bcb19ed350c152432b44bee770816579e35df8a.json",
+      "@type": "File",
+      "name": "Retrospective comparison",
+      "encodingFormat": "application/json",
+      "sha256": "0b99a98ec3498224bfe56fbcae98456e1f74ca443e689c19ddae9ba699eec840",
+      "identifier": "b10d8cb8e74bd067864917e37bcb19ed350c152432b44bee770816579e35df8a",
+      "about": {
+        "@id": "#run-5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee"
+      }
+    },
+    {
+      "@id": "evaluation-b55d31bbdcd261fe6c7161282cc613510921c8d821f7a05b7a7be91469ae08fb.json",
+      "@type": "File",
+      "name": "Retrospective comparison",
+      "encodingFormat": "application/json",
+      "sha256": "a3dd754fa2dd004eddf3cd675c68914eacdd66091a67a1f5c52a4ec0274c0f11",
+      "identifier": "b55d31bbdcd261fe6c7161282cc613510921c8d821f7a05b7a7be91469ae08fb",
+      "about": {
+        "@id": "#run-5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee"
+      }
+    },
+    {
+      "@id": "README.md",
+      "@type": "File",
+      "name": "Reading this export",
+      "encodingFormat": "text/markdown",
+      "sha256": "9c89365c41204d716294031e85d3f47aa4d3ab50174b1bb4dc86ee45d53e2403"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "endpoint": "next_usable_dated_recorded_tumor_status",
+  "output": "tumor_free"
+}
