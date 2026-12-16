@@ -1,0 +1,400 @@
+[
+  {
+    "report": "synthetic-REQUIRED",
+    "original_report_sha256": "54d59de5f04f69b7198b8673784cfa546171d82becac666be60b176a657b04b0",
+    "metadata_sha256": "0aced77e5520704762ae2b813a1331cc00374a337110fda9c60815073562a1bf",
+    "meta": {
+      "generated_by": "rocrate-validator",
+      "version": "0.14.0"
+    },
+    "settings": {
+      "rocrate_uri": "extensions/ro_crate/example",
+      "_source_rocrate_uri": null,
+      "rocrate_relative_root_path": null,
+      "extra_profiles_path": null,
+      "profile_identifier": "process-run-crate-0.5",
+      "enable_profile_inheritance": true,
+      "abort_on_first": false,
+      "disable_inherited_profiles_issue_reporting": false,
+      "requirement_severity": "REQUIRED",
+      "allow_requirement_check_override": true,
+      "validate_profile_checks": true,
+      "disable_check_for_duplicates": false,
+      "skip_checks": [],
+      "extra_checks": false,
+      "metadata_only": false,
+      "packaging_mode": "auto",
+      "package_root": null,
+      "verbose": false,
+      "cache_max_age": -1,
+      "offline": false,
+      "no_cache": false,
+      "creation_time": false,
+      "enforce_availability": false,
+      "skip_availability_check": false,
+      "package_type": "attached",
+      "packaging_mode_explicit": false,
+      "profile_identifiers": [
+        "process-run-crate-0.5"
+      ]
+    },
+    "passed": true,
+    "skipped": [],
+    "issues": [],
+    "statistics": {
+      "started_at": "2026-12-15T23:57:47.783137+00:00",
+      "finished_at": "2026-12-15T23:57:48.263654+00:00",
+      "duration": 0.480517,
+      "profiles": [
+        "process-run-crate-0.5",
+        "ro-crate-1.1"
+      ],
+      "total_requirements": 17,
+      "total_passed_requirements": 17,
+      "total_failed_requirements": 0,
+      "total_checks": 42,
+      "total_passed_checks": 42,
+      "total_failed_checks": 0,
+      "total_skipped_checks": 0,
+      "total_checks_by_severity": {
+        "REQUIRED": 42,
+        "RECOMMENDED": 0,
+        "OPTIONAL": 0
+      },
+      "extra_check_checks": {
+        "count": 0,
+        "executed": 0,
+        "skipped": 0,
+        "findings": 0
+      }
+    }
+  },
+  {
+    "report": "synthetic-RECOMMENDED",
+    "original_report_sha256": "6fb85fbf1eb51c928c9cd49d141325552bda75c41154064f48d16b5d80c5ad75",
+    "metadata_sha256": "0aced77e5520704762ae2b813a1331cc00374a337110fda9c60815073562a1bf",
+    "meta": {
+      "generated_by": "rocrate-validator",
+      "version": "0.14.0"
+    },
+    "settings": {
+      "rocrate_uri": "extensions/ro_crate/example",
+      "_source_rocrate_uri": null,
+      "rocrate_relative_root_path": null,
+      "extra_profiles_path": null,
+      "profile_identifier": "process-run-crate-0.5",
+      "enable_profile_inheritance": true,
+      "abort_on_first": false,
+      "disable_inherited_profiles_issue_reporting": false,
+      "requirement_severity": "RECOMMENDED",
+      "allow_requirement_check_override": true,
+      "validate_profile_checks": true,
+      "disable_check_for_duplicates": false,
+      "skip_checks": [],
+      "extra_checks": false,
+      "metadata_only": false,
+      "packaging_mode": "auto",
+      "package_root": null,
+      "verbose": false,
+      "cache_max_age": -1,
+      "offline": false,
+      "no_cache": false,
+      "creation_time": false,
+      "enforce_availability": false,
+      "skip_availability_check": false,
+      "package_type": "attached",
+      "packaging_mode_explicit": false,
+      "profile_identifiers": [
+        "process-run-crate-0.5"
+      ]
+    },
+    "passed": false,
+    "skipped": [],
+    "issues": [
+      {
+        "id": "process-run-crate-0.5_8.4",
+        "severity": "RECOMMENDED",
+        "message": "The Action SHOULD have an endTime in ISO 8601 format"
+      },
+      {
+        "id": "process-run-crate-0.5_8.6",
+        "severity": "RECOMMENDED",
+        "message": "The Action SHOULD have an agent that is a Person or Organization"
+      },
+      {
+        "id": "ro-crate-1.1_22.2",
+        "severity": "RECOMMENDED",
+        "message": "The Root Data Entity SHOULD have a link to a Contextual Entity representing the `author` of the RO-Crate"
+      },
+      {
+        "id": "ro-crate-1.1_22.3",
+        "severity": "RECOMMENDED",
+        "message": "The `publisher` property of a `Root Data Entity` SHOULD be an `Organization`"
+      }
+    ],
+    "statistics": {
+      "started_at": "2026-12-15T23:57:49.740420+00:00",
+      "finished_at": "2026-12-15T23:57:50.250542+00:00",
+      "duration": 0.510122,
+      "profiles": [
+        "process-run-crate-0.5",
+        "ro-crate-1.1"
+      ],
+      "total_requirements": 38,
+      "total_passed_requirements": 37,
+      "total_failed_requirements": 1,
+      "total_checks": 99,
+      "total_passed_checks": 95,
+      "total_failed_checks": 4,
+      "total_skipped_checks": 0,
+      "total_checks_by_severity": {
+        "REQUIRED": 42,
+        "RECOMMENDED": 57,
+        "OPTIONAL": 0
+      },
+      "extra_check_checks": {
+        "count": 0,
+        "executed": 0,
+        "skipped": 0,
+        "findings": 0
+      }
+    }
+  },
+  {
+    "report": "luad-REQUIRED",
+    "original_report_sha256": "3c52587e0b7d0271a699138472e365ae1b980f3cbfb7415c0c62448e0b78e061",
+    "metadata_sha256": "e5fefcdc1c138a997aca2ccff2fd39e512b0d123ec9ff2d4bd5e0b896a3131ba",
+    "meta": {
+      "generated_by": "rocrate-validator",
+      "version": "0.14.0"
+    },
+    "settings": {
+      "rocrate_uri": "data/ro-crate-checks/luad",
+      "_source_rocrate_uri": null,
+      "rocrate_relative_root_path": null,
+      "extra_profiles_path": null,
+      "profile_identifier": "process-run-crate-0.5",
+      "enable_profile_inheritance": true,
+      "abort_on_first": false,
+      "disable_inherited_profiles_issue_reporting": false,
+      "requirement_severity": "REQUIRED",
+      "allow_requirement_check_override": true,
+      "validate_profile_checks": true,
+      "disable_check_for_duplicates": false,
+      "skip_checks": [],
+      "extra_checks": false,
+      "metadata_only": false,
+      "packaging_mode": "auto",
+      "package_root": null,
+      "verbose": false,
+      "cache_max_age": -1,
+      "offline": false,
+      "no_cache": false,
+      "creation_time": false,
+      "enforce_availability": false,
+      "skip_availability_check": false,
+      "package_type": "attached",
+      "packaging_mode_explicit": false,
+      "profile_identifiers": [
+        "process-run-crate-0.5"
+      ]
+    },
+    "passed": true,
+    "skipped": [],
+    "issues": [],
+    "statistics": {
+      "started_at": "2026-12-15T23:57:51.720959+00:00",
+      "finished_at": "2026-12-15T23:57:52.216383+00:00",
+      "duration": 0.495424,
+      "profiles": [
+        "process-run-crate-0.5",
+        "ro-crate-1.1"
+      ],
+      "total_requirements": 17,
+      "total_passed_requirements": 17,
+      "total_failed_requirements": 0,
+      "total_checks": 42,
+      "total_passed_checks": 42,
+      "total_failed_checks": 0,
+      "total_skipped_checks": 0,
+      "total_checks_by_severity": {
+        "REQUIRED": 42,
+        "RECOMMENDED": 0,
+        "OPTIONAL": 0
+      },
+      "extra_check_checks": {
+        "count": 0,
+        "executed": 0,
+        "skipped": 0,
+        "findings": 0
+      }
+    }
+  },
+  {
+    "report": "luad-RECOMMENDED",
+    "original_report_sha256": "8d5b62c61fbc2d9cb825f88bc38fadf8d35b66abd89e9b67ea583a4d732bfec9",
+    "metadata_sha256": "e5fefcdc1c138a997aca2ccff2fd39e512b0d123ec9ff2d4bd5e0b896a3131ba",
+    "meta": {
+      "generated_by": "rocrate-validator",
+      "version": "0.14.0"
+    },
+    "settings": {
+      "rocrate_uri": "data/ro-crate-checks/luad",
+      "_source_rocrate_uri": null,
+      "rocrate_relative_root_path": null,
+      "extra_profiles_path": null,
+      "profile_identifier": "process-run-crate-0.5",
+      "enable_profile_inheritance": true,
+      "abort_on_first": false,
+      "disable_inherited_profiles_issue_reporting": false,
+      "requirement_severity": "RECOMMENDED",
+      "allow_requirement_check_override": true,
+      "validate_profile_checks": true,
+      "disable_check_for_duplicates": false,
+      "skip_checks": [],
+      "extra_checks": false,
+      "metadata_only": false,
+      "packaging_mode": "auto",
+      "package_root": null,
+      "verbose": false,
+      "cache_max_age": -1,
+      "offline": false,
+      "no_cache": false,
+      "creation_time": false,
+      "enforce_availability": false,
+      "skip_availability_check": false,
+      "package_type": "attached",
+      "packaging_mode_explicit": false,
+      "profile_identifiers": [
+        "process-run-crate-0.5"
+      ]
+    },
+    "passed": false,
+    "skipped": [],
+    "issues": [
+      {
+        "id": "process-run-crate-0.5_8.4",
+        "severity": "RECOMMENDED",
+        "message": "The Action SHOULD have an endTime in ISO 8601 format"
+      },
+      {
+        "id": "process-run-crate-0.5_8.6",
+        "severity": "RECOMMENDED",
+        "message": "The Action SHOULD have an agent that is a Person or Organization"
+      },
+      {
+        "id": "ro-crate-1.1_22.2",
+        "severity": "RECOMMENDED",
+        "message": "The Root Data Entity SHOULD have a link to a Contextual Entity representing the `author` of the RO-Crate"
+      },
+      {
+        "id": "ro-crate-1.1_22.3",
+        "severity": "RECOMMENDED",
+        "message": "The `publisher` property of a `Root Data Entity` SHOULD be an `Organization`"
+      }
+    ],
+    "statistics": {
+      "started_at": "2026-12-15T23:57:53.782020+00:00",
+      "finished_at": "2026-12-15T23:57:54.385255+00:00",
+      "duration": 0.603235,
+      "profiles": [
+        "process-run-crate-0.5",
+        "ro-crate-1.1"
+      ],
+      "total_requirements": 38,
+      "total_passed_requirements": 37,
+      "total_failed_requirements": 1,
+      "total_checks": 99,
+      "total_passed_checks": 95,
+      "total_failed_checks": 4,
+      "total_skipped_checks": 0,
+      "total_checks_by_severity": {
+        "REQUIRED": 42,
+        "RECOMMENDED": 57,
+        "OPTIONAL": 0
+      },
+      "extra_check_checks": {
+        "count": 0,
+        "executed": 0,
+        "skipped": 0,
+        "findings": 0
+      }
+    }
+  },
+  {
+    "report": "negative",
+    "original_report_sha256": "a268aebe8ded961920d244bb5da07902d4784efa44f975e716573f7ec00a2e83",
+    "metadata_sha256": "355445fb4e3a0475b045ee07b2c38c9f087bd8c27f62fbf02d2fcac1f9637abf",
+    "meta": {
+      "generated_by": "rocrate-validator",
+      "version": "0.14.0"
+    },
+    "settings": {
+      "rocrate_uri": "data/ro-crate-checks/no-instrument",
+      "_source_rocrate_uri": null,
+      "rocrate_relative_root_path": null,
+      "extra_profiles_path": null,
+      "profile_identifier": "process-run-crate-0.5",
+      "enable_profile_inheritance": true,
+      "abort_on_first": false,
+      "disable_inherited_profiles_issue_reporting": false,
+      "requirement_severity": "REQUIRED",
+      "allow_requirement_check_override": true,
+      "validate_profile_checks": true,
+      "disable_check_for_duplicates": false,
+      "skip_checks": [],
+      "extra_checks": false,
+      "metadata_only": false,
+      "packaging_mode": "auto",
+      "package_root": null,
+      "verbose": false,
+      "cache_max_age": -1,
+      "offline": false,
+      "no_cache": false,
+      "creation_time": false,
+      "enforce_availability": false,
+      "skip_availability_check": false,
+      "package_type": "attached",
+      "packaging_mode_explicit": false,
+      "profile_identifiers": [
+        "process-run-crate-0.5"
+      ]
+    },
+    "passed": false,
+    "skipped": [],
+    "issues": [
+      {
+        "id": "process-run-crate-0.5_1.1",
+        "severity": "REQUIRED",
+        "message": "The Action MUST have an instrument property that references the executed tool"
+      }
+    ],
+    "statistics": {
+      "started_at": "2026-12-15T23:58:49.625936+00:00",
+      "finished_at": "2026-12-15T23:58:49.962724+00:00",
+      "duration": 0.336788,
+      "profiles": [
+        "process-run-crate-0.5",
+        "ro-crate-1.1"
+      ],
+      "total_requirements": 17,
+      "total_passed_requirements": 16,
+      "total_failed_requirements": 1,
+      "total_checks": 42,
+      "total_passed_checks": 41,
+      "total_failed_checks": 1,
+      "total_skipped_checks": 0,
+      "total_checks_by_severity": {
+        "REQUIRED": 42,
+        "RECOMMENDED": 0,
+        "OPTIONAL": 0
+      },
+      "extra_check_checks": {
+        "count": 0,
+        "executed": 0,
+        "skipped": 0,
+        "findings": 0
+      }
+    }
+  }
+]
