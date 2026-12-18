@@ -38,10 +38,16 @@ Start the app through `Visuals/vht_app.py` with the same frozen archive, patient
 
 Keep the replay source active for the walkthrough tasks. The publication route supplies supplementary source context outside the walkthrough evidence. Record the study, series and SEG identifiers and the study asset verification with the task setup.
 
+The report describes the single-project-member evaluation. The final manual observations, automated verification results and exact executed setup await handover. The [E3 guide](../../docs/vht/handover-e3.md) identifies the original procedure in Git and the amendment, and records the criteria for technical self-check and separate independent sign-off.
+
 ### E4 · Processing and communication
 
-`benchmark.json` pins the formal E4 configurations and output equivalence check. Record exact hosts, worker/adapter/projector versions, input hashes, work sizes, times, bytes and retries for each trial. Canonical output must match sequential full replay. Compare recovery after worker loss, response loss and duplicate replies. T6 demonstrated functional execution across two physical Windows hosts. Both processed validated work and the fixed-cutoff and first-usable-day payloads matched sequential replay. Formal E4 benchmarking remains pending. If necessary use separate networked instances on one host and report that deployment.
+[benchmark.json](benchmark.json) preserves the original E4 plan and its three planned failure cases. The method records exact hosts, worker/adapter/projector versions, input hashes, work sizes, times, bytes and retries for each trial. Canonical output must match sequential full replay. The planned recovery checks cover worker loss, response loss and duplicate replies. T6 demonstrated functional execution across two physical Windows hosts. Both processed validated work and the fixed-cutoff and first-usable-day payloads matched sequential replay.
+
+The report describes a completed formal experiment with five executed recovery scenarios. The benchmark revision, executed settings and trial and recovery evidence are covered by the [E4 handover](../../docs/vht/handover-e4.md#reported-execution-and-evidence-access). The [deployment and functional acceptance guide](distributed.md) supplies the reproducible T6 procedure.
 
 ## Identity and reproduction
 
 Represent real replay as retrospective event order and synthetic replay as simulated arrivals. Hash canonical versioned selectors and evidence, model/input/policy identities and evaluation scopes. Preserve the issued payload across comparisons. Follow the [T7 reproduction commands](t7.md) for the raw reference check and formal E1/E2 run with focused software regression. Keep this evidence separate from the historical full regression and independent review. Record the frozen Git revision, executing checkout, source digest, runtime versions, command, failures, skips and review status with the results.
+
+Prior workspace acceptance recorded 400 passing software tests and seven subtests, followed by two focused presentation checks of 15 tests each and separate browser checks. These are historical software verification records. The E3 assessment uses its own task and evidence criteria.
