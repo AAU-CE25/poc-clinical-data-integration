@@ -1,0 +1,169 @@
+[
+  {
+    "action": "submit",
+    "attempt": 1,
+    "canonical_match": true,
+    "case": "worker_loss",
+    "complete_selector_count": 1,
+    "duplicate_replies": 0,
+    "error": null,
+    "failed_attempts": 1,
+    "failed_batches": 0,
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "request_bytes": 121198,
+    "response_bytes": 149846,
+    "retries": 1,
+    "status": "complete",
+    "validated_patients": 33,
+    "wall_seconds": 0.2344257929999003,
+    "workers": [
+      {
+        "host_alias": "host-a",
+        "worker_alias": "local-2"
+      }
+    ]
+  },
+  {
+    "action": "submit",
+    "attempt": 1,
+    "canonical_match": true,
+    "case": "response_loss",
+    "complete_selector_count": 1,
+    "duplicate_replies": 0,
+    "error": null,
+    "failed_attempts": 1,
+    "failed_batches": 0,
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "request_bytes": 121198,
+    "response_bytes": 149847,
+    "retries": 1,
+    "status": "complete",
+    "validated_patients": 33,
+    "wall_seconds": 0.31080665200033764,
+    "workers": [
+      {
+        "host_alias": "host-a",
+        "worker_alias": "local-2"
+      }
+    ]
+  },
+  {
+    "action": "submit",
+    "attempt": 1,
+    "canonical_match": true,
+    "case": "duplicate_response",
+    "complete_selector_count": 1,
+    "duplicate_replies": 1,
+    "error": null,
+    "failed_attempts": 0,
+    "failed_batches": 0,
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "request_bytes": 121198,
+    "response_bytes": 294224,
+    "retries": 0,
+    "status": "complete",
+    "validated_patients": 33,
+    "wall_seconds": 0.23831192399984502,
+    "workers": [
+      {
+        "host_alias": "host-a",
+        "worker_alias": "local-1"
+      },
+      {
+        "host_alias": "host-a",
+        "worker_alias": "local-2"
+      }
+    ]
+  },
+  {
+    "action": "submit",
+    "attempt": 1,
+    "canonical_match": null,
+    "case": "partial_exhaustion",
+    "complete_selector_count": 0,
+    "duplicate_replies": 0,
+    "error": "Worker returned HTTP 503.",
+    "failed_attempts": 3,
+    "failed_batches": 1,
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "request_bytes": 69074,
+    "response_bytes": 144430,
+    "retries": 2,
+    "status": "incomplete",
+    "validated_patients": 32,
+    "wall_seconds": 0.21702223400006915,
+    "workers": [
+      {
+        "host_alias": "host-a",
+        "worker_alias": "local-1"
+      }
+    ]
+  },
+  {
+    "action": "retry",
+    "attempt": 2,
+    "canonical_match": true,
+    "case": "partial_exhaustion",
+    "complete_selector_count": 1,
+    "duplicate_replies": 0,
+    "error": null,
+    "failed_attempts": 0,
+    "failed_batches": 0,
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "request_bytes": 62294,
+    "response_bytes": 149847,
+    "retries": 0,
+    "status": "complete",
+    "validated_patients": 33,
+    "wall_seconds": 0.16008157500027664,
+    "workers": [
+      {
+        "host_alias": "host-a",
+        "worker_alias": "local-1"
+      }
+    ]
+  },
+  {
+    "action": "submit",
+    "attempt": 1,
+    "canonical_match": null,
+    "case": "no_compatible_worker",
+    "complete_selector_count": 0,
+    "duplicate_replies": 0,
+    "error": "No compatible worker endpoints. Worker build, schema, versions or Python runtime are incompatible.",
+    "failed_attempts": 0,
+    "failed_batches": 1,
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "request_bytes": 0,
+    "response_bytes": 0,
+    "retries": 0,
+    "status": "incomplete",
+    "validated_patients": 0,
+    "wall_seconds": 0.08888104300012856,
+    "workers": []
+  },
+  {
+    "action": "retry",
+    "attempt": 2,
+    "canonical_match": true,
+    "case": "no_compatible_worker",
+    "complete_selector_count": 1,
+    "duplicate_replies": 0,
+    "error": null,
+    "failed_attempts": 0,
+    "failed_batches": 0,
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "request_bytes": 62294,
+    "response_bytes": 149846,
+    "retries": 0,
+    "status": "complete",
+    "validated_patients": 33,
+    "wall_seconds": 0.14154193800004577,
+    "workers": [
+      {
+        "host_alias": "host-a",
+        "worker_alias": "local-1"
+      }
+    ]
+  }
+]

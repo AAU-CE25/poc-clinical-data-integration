@@ -1,0 +1,87 @@
+{
+  "archive_file_sha256": "0946451ae8603dbf51796266821bd77eac0b689fadcd2047bc54c5f3058e7520",
+  "benchmark_parent": "cb4a966efb6ae4630cbaa987a907d3055d470f96",
+  "benchmark_tree": "810a6aec5c5a005f0207ab6e9e3c16bfc8e8147a",
+  "configuration": {
+    "batch_size": 32,
+    "change_percentages": [
+      1,
+      10,
+      100
+    ],
+    "cutoffs": [
+      180,
+      365
+    ],
+    "executors": [
+      "sequential",
+      "local_processes",
+      "same_host_http_control",
+      "two_host_http"
+    ],
+    "expected_comparison": "same canonical per-patient results and coverage as sequential full replay",
+    "failure_cases": [
+      "worker_loss",
+      "response_loss",
+      "duplicate_response"
+    ],
+    "history_multipliers": [
+      1,
+      10
+    ],
+    "input_manifest": "oracle.json",
+    "max_age_days": [
+      null,
+      180
+    ],
+    "parallel_workers": 2,
+    "replay_modes": [
+      "full",
+      "selective"
+    ],
+    "schema_version": 1,
+    "seed": 5420,
+    "trials_per_configuration": 5
+  },
+  "order_digest": "bbf51d3e9c7e3b0ee7d12e3587202090aee8bc644c85d4326eee277b2aeeb1d2",
+  "profile": "grid",
+  "protocol": "T9-replay-v1",
+  "recorded_source": {
+    "archive_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+    "checkout": "d77d65d5aa8e8b7a6b234f55d05b4e8fe879d825",
+    "compatibility": {
+      "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+      "schema_version": 1,
+      "versions": {
+        "adapter": "recorded_status_persistence@1",
+        "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+        "cohort": "cohort-replay@1",
+        "comparison": "first-usable-later-day@1",
+        "input_schema": 1,
+        "mapping": "luad-tsv@1",
+        "projector": "recorded-status@1"
+      },
+      "wire_version": 1
+    },
+    "coordinator_sha256": "344d34150b729ce9dd61b93f50f6e9768516ff8b0e17e706eb50d2b630c0c923",
+    "frozen_revision": "c2ecc315da8c6392692bf156704587ae478b1f12",
+    "replay_git_tree": "ce3e3600de67445c2360b99ee7a861480f300cf7",
+    "script_sha256": {
+      "benchmark.json": "437e50d77a6c3f069fc149e09edf38b336910287b9e773bdcc6df55cc502d573",
+      "check_distributed.py": "6c2bc1be40239deb7be4ca69c1b7022ae0801a32efc6fbec575d5de38c7b6da4",
+      "e4_hosts.py": "8610c3b758a90ec4b7d361283553e9a0fab3747a41de84f4cd28bdbd4f58b3f5",
+      "e4_workloads.py": "a3f95ea1965e3dee97300a624094e7f1c865ce6a1b5fcb878561cb2f0d497fe4",
+      "oracle.json": "b97802c7c72f320e0efab492ff3317f1f906379a30a1fb09fdfc403190f65846",
+      "run_e4.py": "a1160cd05889b758893009486cdae22a4cd021263464aff866633f501a093440"
+    }
+  },
+  "recovery_script_sha256": "d4c89a04db812aaf9bbee5589ae50db5af4798017c04f531287cf072c037f500",
+  "report_script_sha256": "99ed073fdd06a18cf63850fa4425c42a29a038653148b819598fac5250461de2",
+  "repository": "https://github.com/AAU-CE25/poc-clinical-data-integration",
+  "run_end_utc": "2026-12-16T12:42:38.863856+00:00",
+  "run_id": "official-fbd88028",
+  "run_plan_sha256": "984a270acab634ee76a9c9887f83953991b5094d6d77d1d14395ca2fd4245e20",
+  "run_start_utc": "2026-12-16T11:47:41.783780+00:00",
+  "spec_digest": "76e78fe99cc1e901c9e9a55748f6658d6bc8e4470ee7989e06d57b4bf9936475",
+  "worker_bundle_sha256": "aa4d8c8731ccda42ca57a61406c1374aa3100768f345cdceb48ed8141f1bfeec"
+}

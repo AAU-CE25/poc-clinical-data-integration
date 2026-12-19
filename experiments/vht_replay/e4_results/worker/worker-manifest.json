@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "aa4d8c8731ccda42ca57a61406c1374aa3100768f345cdceb48ed8141f1bfeec",
+  "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+  "frozen_revision": "c2ecc315da8c6392692bf156704587ae478b1f12",
+  "module_sha256": {
+    "lakehouse_poc/__init__.py": "0cfc113ed0e6b7fd6245e3204b4f713ba1390b75bf880d1023eaf932c08cb7ae",
+    "lakehouse_poc/vht_replay/__init__.py": "8075ca80a2b85df8b2e6128641e5f02754dd42ed5a1c062fac70569e646970b6",
+    "lakehouse_poc/vht_replay/cohort.py": "9b1d8081d653fd11b8312f324d95166d610a1f536f538bb9aab4e0b2ddca7225",
+    "lakehouse_poc/vht_replay/execution.py": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+    "lakehouse_poc/vht_replay/identity.py": "2b319deca767411b75adf15b3e9b804d0dd78b879d7f55e30521bce5da66a32e",
+    "lakehouse_poc/vht_replay/observations.py": "a7248813d6c2c02a895c3f6937bbd27960e4150d616e3cc9a200340a799d1e1b",
+    "lakehouse_poc/vht_replay/records.py": "e1d8c424e46f19f0bad3a78ee1637113c02fbfb611598a62b33a57b7ad9d98c4",
+    "lakehouse_poc/vht_replay/state.py": "61f0c57b1940dc4b29747aaf47eeef483f72a2c5f72c3d307e57d25a46fc4200",
+    "lakehouse_poc/vht_replay/worker.py": "6e42c614283ea82c916935f6b3ca09a8a3477c4b78d268c6c26abf92a284ec05"
+  },
+  "schema_version": 1,
+  "versions": {
+    "adapter": "recorded_status_persistence@1",
+    "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+    "cohort": "cohort-replay@1",
+    "comparison": "first-usable-later-day@1",
+    "input_schema": 1,
+    "mapping": "luad-tsv@1",
+    "projector": "recorded-status@1"
+  },
+  "wire_version": 1
+}

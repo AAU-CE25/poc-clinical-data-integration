@@ -1,0 +1,82 @@
+{
+  "attempt": {
+    "action": "submit",
+    "attempt": 1,
+    "complete_selector_count": 0,
+    "error": "No compatible worker endpoints. Worker build, schema, versions or Python runtime are incompatible.",
+    "execution": {
+      "batch_size_limit": 32,
+      "batches": [
+        {
+          "attempts": [],
+          "error": "No compatible worker endpoints. Worker build, schema, versions or Python runtime are incompatible.",
+          "input_digest": "b13a6adbdddfc9e3adcb4fdd6093acc95511264301095c9034aac0720dbbac1c",
+          "job_key": "56da797f42b887ad7ac0c261e8867a78d6f0c3be44735823abb850c47ab38e01",
+          "patients": 32
+        }
+      ],
+      "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+      "configured_http_workers": 1,
+      "coordinator_host_alias": "host-a",
+      "coordinator_python": "3.12.16",
+      "coordinator_seconds": 0.023474324000289926,
+      "duplicate_replies": 0,
+      "failed_attempts": 0,
+      "failed_batches": 1,
+      "host_aliases": [],
+      "input_digest": "989ce8eaeb58e272574fd3ccafba5c640ad1f76350277915ed708cb13f5c418c",
+      "max_attempts": 3,
+      "mode": "same_host_http_control",
+      "parallel_workers": 1,
+      "patient_count": 33,
+      "persistence_seconds": 0.0,
+      "processed_patients": 0,
+      "progress_persistence_seconds": 0.0021803130002808757,
+      "readiness": [
+        {
+          "error": "Worker build, schema, versions or Python runtime are incompatible.",
+          "ready": false,
+          "retryable": false
+        }
+      ],
+      "recovered_pending": false,
+      "reduction_seconds": 0.0,
+      "removed_patients": 0,
+      "request_bytes": 0,
+      "required_processed_patients": 33,
+      "response_bytes": 0,
+      "retries": 0,
+      "reused_patients": 0,
+      "schema_version": 1,
+      "submitted_build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+      "timeout_seconds": 10,
+      "versions": {
+        "adapter": "recorded_status_persistence@1",
+        "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+        "cohort": "cohort-replay@1",
+        "comparison": "first-usable-later-day@1",
+        "input_schema": 1,
+        "mapping": "luad-tsv@1",
+        "projector": "recorded-status@1"
+      },
+      "wire_version": 1,
+      "worker_count": 0,
+      "worker_seconds": 0,
+      "workers": []
+    },
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "status": "incomplete",
+    "validated_patients": 0,
+    "wall_seconds": 0.08888104300012856
+  },
+  "case": "no_compatible_worker",
+  "command_template": "python -B experiments/vht_replay/e4_faults.py --output <fresh-directory>",
+  "original_job_sha256": "79df39ffddb99221ba0841143c8b3844c46df80256cb8c2dbccd1b7aff5e56ea",
+  "trigger": "Advertise an incompatible build during readiness; restore compatibility before retry.",
+  "worker_trace": [
+    {
+      "event": "incompatible_health",
+      "worker_alias": "local-1"
+    }
+  ]
+}
