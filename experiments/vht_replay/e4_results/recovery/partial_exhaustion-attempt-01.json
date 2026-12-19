@@ -1,0 +1,204 @@
+{
+  "attempt": {
+    "action": "submit",
+    "attempt": 1,
+    "complete_selector_count": 0,
+    "error": "Worker returned HTTP 503.",
+    "execution": {
+      "batch_size_limit": 32,
+      "batches": [
+        {
+          "attempts": [
+            {
+              "endpoint_slot": 1,
+              "host_alias": "host-a",
+              "outcome": "validated",
+              "python_version": "3.12.16",
+              "request_bytes": 58904,
+              "response_bytes": 144376,
+              "worker_alias": "local-1"
+            }
+          ],
+          "input_digest": "b13a6adbdddfc9e3adcb4fdd6093acc95511264301095c9034aac0720dbbac1c",
+          "input_observations": 96,
+          "job_key": "56da797f42b887ad7ac0c261e8867a78d6f0c3be44735823abb850c47ab38e01",
+          "output_digest": "5021e03b758daf4ba27765d031d24a32ad8f550f751c85ac13417655272bddd9",
+          "patients": 32,
+          "rows": 128,
+          "worker_seconds": 0.09669671400024527
+        },
+        {
+          "attempts": [
+            {
+              "endpoint_slot": 1,
+              "error": "Worker returned HTTP 503.",
+              "host_alias": "host-a",
+              "outcome": "failed",
+              "python_version": "3.12.16",
+              "request_bytes": 3390,
+              "response_bytes": 18,
+              "retryable": true,
+              "worker_alias": "local-1"
+            },
+            {
+              "endpoint_slot": 1,
+              "error": "Worker returned HTTP 503.",
+              "host_alias": "host-a",
+              "outcome": "failed",
+              "python_version": "3.12.16",
+              "request_bytes": 3390,
+              "response_bytes": 18,
+              "retryable": true,
+              "worker_alias": "local-1"
+            },
+            {
+              "endpoint_slot": 1,
+              "error": "Worker returned HTTP 503.",
+              "host_alias": "host-a",
+              "outcome": "failed",
+              "python_version": "3.12.16",
+              "request_bytes": 3390,
+              "response_bytes": 18,
+              "retryable": true,
+              "worker_alias": "local-1"
+            }
+          ],
+          "error": "Worker returned HTTP 503.",
+          "input_digest": "6fef1536b61158e9bc6acca37245eee0dd17a8740fd3b8095b0fb769c4d6adb8",
+          "job_key": "756ff7f5e72d475e9b83e2e3d5080b643e4d9f8783a861804c1eb7d4fe7d1e2a",
+          "patients": 1
+        }
+      ],
+      "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+      "configured_http_workers": 1,
+      "coordinator_host_alias": "host-a",
+      "coordinator_python": "3.12.16",
+      "coordinator_seconds": 0.15460026800019477,
+      "duplicate_replies": 0,
+      "failed_attempts": 3,
+      "failed_batches": 1,
+      "host_aliases": [
+        "host-a"
+      ],
+      "input_digest": "989ce8eaeb58e272574fd3ccafba5c640ad1f76350277915ed708cb13f5c418c",
+      "max_attempts": 3,
+      "mode": "same_host_http_control",
+      "parallel_workers": 1,
+      "patient_count": 33,
+      "persistence_seconds": 0.0,
+      "processed_patients": 32,
+      "progress_persistence_seconds": 0.0038913990001674392,
+      "readiness": [
+        {
+          "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+          "host_alias": "host-a",
+          "python_version": "3.12.16",
+          "ready": true,
+          "schema_version": 1,
+          "versions": {
+            "adapter": "recorded_status_persistence@1",
+            "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+            "cohort": "cohort-replay@1",
+            "comparison": "first-usable-later-day@1",
+            "input_schema": 1,
+            "mapping": "luad-tsv@1",
+            "projector": "recorded-status@1"
+          },
+          "wire_version": 1,
+          "worker_alias": "local-1"
+        }
+      ],
+      "recovered_pending": false,
+      "reduction_seconds": 0.0,
+      "removed_patients": 0,
+      "request_bytes": 69074,
+      "required_processed_patients": 33,
+      "response_bytes": 144430,
+      "retries": 2,
+      "reused_patients": 0,
+      "schema_version": 1,
+      "submitted_build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+      "timeout_seconds": 10,
+      "versions": {
+        "adapter": "recorded_status_persistence@1",
+        "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+        "cohort": "cohort-replay@1",
+        "comparison": "first-usable-later-day@1",
+        "input_schema": 1,
+        "mapping": "luad-tsv@1",
+        "projector": "recorded-status@1"
+      },
+      "wire_version": 1,
+      "worker_count": 1,
+      "worker_seconds": 0.09669671400024527,
+      "workers": [
+        {
+          "host_alias": "host-a",
+          "worker_alias": "local-1"
+        }
+      ]
+    },
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "status": "incomplete",
+    "validated_patients": 32,
+    "wall_seconds": 0.21702223400006915
+  },
+  "case": "partial_exhaustion",
+  "command_template": "python -B experiments/vht_replay/e4_faults.py --output <fresh-directory>",
+  "original_job_sha256": "994a6f092bae14af8631f86ccc1ba0c006022197b7ba142c38fdbe642fc7752a",
+  "trigger": "After one batch succeeds, reply HTTP 503 to all three attempts at the next batch.",
+  "worker_trace": [
+    {
+      "event": "parsed",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "56da797f42b887ad7ac0c261e8867a78d6f0c3be44735823abb850c47ab38e01",
+      "worker_alias": "local-1"
+    },
+    {
+      "event": "computed",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "56da797f42b887ad7ac0c261e8867a78d6f0c3be44735823abb850c47ab38e01",
+      "output_digest": "5021e03b758daf4ba27765d031d24a32ad8f550f751c85ac13417655272bddd9",
+      "worker_alias": "local-1"
+    },
+    {
+      "event": "parsed",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "756ff7f5e72d475e9b83e2e3d5080b643e4d9f8783a861804c1eb7d4fe7d1e2a",
+      "worker_alias": "local-1"
+    },
+    {
+      "event": "computed_then_503",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "756ff7f5e72d475e9b83e2e3d5080b643e4d9f8783a861804c1eb7d4fe7d1e2a",
+      "output_digest": "2c78f72c6db2ab6f6c32f37093f472fd9873e3ebe242adee18b80e75274e11c7",
+      "worker_alias": "local-1"
+    },
+    {
+      "event": "parsed",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "756ff7f5e72d475e9b83e2e3d5080b643e4d9f8783a861804c1eb7d4fe7d1e2a",
+      "worker_alias": "local-1"
+    },
+    {
+      "event": "computed_then_503",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "756ff7f5e72d475e9b83e2e3d5080b643e4d9f8783a861804c1eb7d4fe7d1e2a",
+      "output_digest": "2c78f72c6db2ab6f6c32f37093f472fd9873e3ebe242adee18b80e75274e11c7",
+      "worker_alias": "local-1"
+    },
+    {
+      "event": "parsed",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "756ff7f5e72d475e9b83e2e3d5080b643e4d9f8783a861804c1eb7d4fe7d1e2a",
+      "worker_alias": "local-1"
+    },
+    {
+      "event": "computed_then_503",
+      "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+      "job_key": "756ff7f5e72d475e9b83e2e3d5080b643e4d9f8783a861804c1eb7d4fe7d1e2a",
+      "output_digest": "2c78f72c6db2ab6f6c32f37093f472fd9873e3ebe242adee18b80e75274e11c7",
+      "worker_alias": "local-1"
+    }
+  ]
+}

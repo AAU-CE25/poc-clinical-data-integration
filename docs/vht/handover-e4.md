@@ -1,4 +1,6 @@
-# E4 organizer handover · T9 physical campaign pending
+# E4 organizer handover · T9 physical campaign complete
+
+**16 December 2026 · final evidence.** The two-host Windows campaign is complete. See the [archived results, verification records and reproduction instructions](../../experiments/vht_replay/e4_results/README.md) for all 240 trials. The notes below record the earlier plan.
 
 **14 December update.** The [E4 runner and analysis](../../experiments/vht_replay/e4.md) implement the design below. The local pilot, one-repeat scale check and five controlled recovery cases are complete. Use the [two-PC procedure](../../experiments/vht_replay/e4_hosts.md) for a fresh physical comparison. The following handover preserves the original requirements.
 

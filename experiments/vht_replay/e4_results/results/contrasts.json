@@ -1,0 +1,62 @@
+{
+  "selective_vs_full_by_update_percent": {
+    "1": {
+      "faster": 40,
+      "n": 40
+    },
+    "10": {
+      "faster": 40,
+      "n": 40
+    },
+    "100": {
+      "faster": 5,
+      "n": 40
+    }
+  },
+  "distributed_vs_loopback": {
+    "faster": 9,
+    "n": 60
+  },
+  "distributed_vs_loopback_both_active": {
+    "faster": 8,
+    "n": 55
+  },
+  "distributed_vs_sequential_full": {
+    "faster": 24,
+    "n": 30
+  },
+  "local_processes_vs_sequential_full": {
+    "faster": 30,
+    "n": 30
+  },
+  "distributed_vs_sequential_full_5850": {
+    "faster": 15,
+    "n": 15
+  },
+  "distributed_vs_local_processes_full_5850": {
+    "faster": 0,
+    "n": 15
+  },
+  "verification_seconds": {
+    "585": {
+      "median": 0.13499910000246018,
+      "minimum": 0.11958510000840761,
+      "maximum": 0.2327166000031866
+    },
+    "5850": {
+      "median": 1.3545065999933286,
+      "minimum": 1.234646500000963,
+      "maximum": 2.358411499997601
+    }
+  },
+  "body_bytes_distributed_configuration": {
+    "remote_body_bytes": 432031237,
+    "body_bytes": 868666197
+  },
+  "retries_and_failures": {
+    "retries": 0,
+    "failed_attempts": 0,
+    "failed_batches": 0,
+    "duplicate_replies": 0
+  }
+}

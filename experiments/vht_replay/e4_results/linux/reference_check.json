@@ -1,0 +1,110 @@
+{
+  "archive_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+  "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+  "linked_trial_signatures": 240,
+  "matched_bases": 2,
+  "matched_targets": 6,
+  "method": "Fresh sequential full replay of both bases and all six targets using the same kernel; compares input and result digests, generation IDs, complete coverage and per-trial signatures. No original trial-level patient records or timings replayed.",
+  "plan_sha256": "984a270acab634ee76a9c9887f83953991b5094d6d77d1d14395ca2fd4245e20",
+  "recheck_os": "Linux",
+  "recheck_python": "3.12.16",
+  "recorded_checkout": "d77d65d5aa8e8b7a6b234f55d05b4e8fe879d825",
+  "references": [
+    {
+      "coverage_sha256": "cacfd02feab2e87740ccd83ebf51eabb032a1f2daeaadb41a25dcd26285c17dd",
+      "generation_id": "c1de0f5171d4826a425f9b275a630bfe2a88f5141a6e4c48858cfc4d3b932944",
+      "manifest_digest": "a2b6ad76e2b7c502ccb7df0a4435a5bb7941c2566249e9d01e8069cd8638fa81",
+      "matching_trial_signatures": 0,
+      "observations": 2703,
+      "patients": 585,
+      "reference_match": true,
+      "results_digest": "478dff46a34e1f41157df90f2084d582b267d1752f605d943668fac811eebaa4",
+      "rows": 2340,
+      "workload": "x1-base"
+    },
+    {
+      "coverage_sha256": "48d21add6093e3c38010a613665b801ee5701ef983b6301473b8e10987b0f711",
+      "generation_id": "9452ad22efed3bf4d83d201392eb46c956d76949599ca27158d52e4f37b7ec56",
+      "manifest_digest": "b1195e4bde6b0b06157d96da3d14e4eb21c44b65822a9f23d81ee9872b24aea6",
+      "matching_trial_signatures": 40,
+      "observations": 2709,
+      "patients": 585,
+      "reference_match": true,
+      "results_digest": "6f95c5853c223a2333f10eff439af6ecbb3b92075b32f070faa8d121e765c5ab",
+      "rows": 2340,
+      "workload": "x1-p1"
+    },
+    {
+      "coverage_sha256": "bd96fbae5cb701682ff4e3166f4b83ce8085b270c9eaebda233dca0ee216737a",
+      "generation_id": "cbea9732981e8add34bf497a6e6bf4b0978207435e7b132f0ff2b950194c6d0a",
+      "manifest_digest": "f5d44b41962de0a8fd02790d60be759c9e88ac3e835887608755335e356103cb",
+      "matching_trial_signatures": 40,
+      "observations": 2762,
+      "patients": 585,
+      "reference_match": true,
+      "results_digest": "be00db6f82c9993992c1537bc1ece3b3b8af0b3c34ae52401ca2ed7898021ce6",
+      "rows": 2340,
+      "workload": "x1-p10"
+    },
+    {
+      "coverage_sha256": "01e1eea7916d71ede8e6b290935317499445e5a260d716c390b68fff3face790",
+      "generation_id": "927fcacff10a35878adf2d13c81d0996a983699d51ef93d9f457f17bef9e9100",
+      "manifest_digest": "d5ed4c20531ab1f6e8c94e9fdc9698e5554c232d5188ea51d70ec2831283e6a9",
+      "matching_trial_signatures": 40,
+      "observations": 3288,
+      "patients": 585,
+      "reference_match": true,
+      "results_digest": "4a6e2abeaaa9721ee2fd119c0a716a8c02fa7c82a834fa88a0f69f2eedc76315",
+      "rows": 2340,
+      "workload": "x1-p100"
+    },
+    {
+      "coverage_sha256": "16b74e61fb1f0cb38f9906c9938c04285f7b04460a4dbea22a3b0eaabc8f71df",
+      "generation_id": "ec88cc55522e22f844460a3d869fd02a8d7fe23609ee4c8c5ceb0380e95d9372",
+      "manifest_digest": "771e34002849d284bd94d0a9dd9cd6c38a3cabb17e22f90ba680edbea5b6a201",
+      "matching_trial_signatures": 0,
+      "observations": 27030,
+      "patients": 5850,
+      "reference_match": true,
+      "results_digest": "b92cabce5e8c55b55f4c66f23841f78b4230bc33d7aab520b4d963f74479b8b3",
+      "rows": 23400,
+      "workload": "x10-base"
+    },
+    {
+      "coverage_sha256": "6133a1487ebe6d6e0689fdb45542960ced492275a95c87d0370e89f5c369673e",
+      "generation_id": "0ae506dfacaac9e16a76716e393e188da77d649f4204ccee7d6ebe047cb1c792",
+      "manifest_digest": "d07870e91fb4d59ddff23641f0dba218e509bfc5df6c27630be4bd2cb825db40",
+      "matching_trial_signatures": 40,
+      "observations": 27089,
+      "patients": 5850,
+      "reference_match": true,
+      "results_digest": "fcbfc41c61a639316792e785378657df28d11882191b56910dae99c2ecbb63bc",
+      "rows": 23400,
+      "workload": "x10-p1"
+    },
+    {
+      "coverage_sha256": "9069d5a349d2213997bcb44fbd0a55f60c37fcef97807743d00eb12770a07ce9",
+      "generation_id": "0a8a189871f4d946f1e2ee80cc9cf0b17b6784386114b995ca19544fe259eeda",
+      "manifest_digest": "538b7b0ee14cd23b40238fa852e2dc4504aa5a4a942a11ba355f31c90781f985",
+      "matching_trial_signatures": 40,
+      "observations": 27615,
+      "patients": 5850,
+      "reference_match": true,
+      "results_digest": "e9183bc4f09ab56afbac91d37311b8a4c0442e238447889898cae7dfc7301dea",
+      "rows": 23400,
+      "workload": "x10-p10"
+    },
+    {
+      "coverage_sha256": "6415ad66bf68ed5902d76500ed33ce262d5a72442f7baf70b634361da3325b55",
+      "generation_id": "fcd8acb810b4e43d6a2b106f1b29680a80426a7f8946f20a98a97d0351bb7ff5",
+      "manifest_digest": "d44173fa8479ea885b806da09b3ec1ccbe04b91f4025dfb33f69a63220d1eb40",
+      "matching_trial_signatures": 40,
+      "observations": 32880,
+      "patients": 5850,
+      "reference_match": true,
+      "results_digest": "5aca291bb7927590b6c04e0399c93866340b995aaede1463c8108a7d46bbaf0f",
+      "rows": 23400,
+      "workload": "x10-p100"
+    }
+  ]
+}
