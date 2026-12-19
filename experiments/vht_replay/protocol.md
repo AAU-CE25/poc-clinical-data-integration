@@ -38,7 +38,7 @@ Start the app through `Visuals/vht_app.py` with the same frozen archive, patient
 
 Keep the replay source active for the walkthrough tasks. The publication route supplies supplementary source context outside the walkthrough evidence. Record the study, series and SEG identifiers and the study asset verification with the task setup.
 
-The report describes the single-project-member evaluation. The final manual observations, automated verification results and exact executed setup await handover. The [E3 guide](../../docs/vht/handover-e3.md) identifies the original procedure in Git and the amendment, and records the criteria for technical self-check and separate independent sign-off.
+The [retained E3 evidence](../../docs/vht/handover-e3.md#retained-e3-evidence) distinguishes the prepared stores, partial manual evidence and three later automated presentation checks. The planned reset and ordering above define the protocol. The manual records do not establish the actual order or complete sequence of tasks. Independent sign-off remains separate.
 
 ### E4 · Processing and communication
 
