@@ -25,7 +25,9 @@ The [evaluation protocol](../../experiments/vht_replay/protocol.md) specifies th
 
 ### E1/E2 supplementary evidence
 
-The tracked bundle provides aggregate evidence. The detailed original packages include direct checks, canonical and immutable patient records, raw-source reconciliation, source-row provenance, per-patient exports, manifests, focused regression logs and separate closeout verification. Selected completed evidence is also retained in a separate continuation package. See [T7 evidence files and provenance](../../experiments/vht_replay/t7.md#evidence-files) for what the runner regenerates. Comparing historical bytes or accessing already retained originals requires an approved route. This section is the index location for any supplementary material approved for examiner access.
+The [supplementary E1/E2 evidence](../../experiments/vht_replay/t7_aggregate_results/README.md#supplementary-e1e2-evidence) includes two original aggregate tables, the E1 regression matrix, a sanitized summary of the 37 direct E1 checks, and four historical synthetic records from run-04. The [historical execution receipts](../../experiments/vht_replay/t7_aggregate_results/README.md#historical-execution-receipts) summarize the repeat, closeout and initial diagnostic-age discrepancy. The bundle records the [disclosure review and source conditions](../../experiments/vht_replay/t7_aggregate_results/README.md#aggregate-disclosure-and-source-conditions) for the two added tables.
+
+The full historical manifests, source-row provenance, patient-linked matrices and records, and detailed regression logs remain outside the repository. Access to these originals requires approval. See [T7 evidence files and provenance](../../experiments/vht_replay/t7.md#evidence-files) for what a new run generates. [Independent verification](independent-verification.md) remains pending.
 
 ## Revision and reproduction reference
 
