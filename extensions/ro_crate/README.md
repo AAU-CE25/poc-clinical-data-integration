@@ -1,6 +1,6 @@
 # Portable provenance for one VHT run
 
-[export.py](export.py) exports a previously issued single-patient recorded-status persistence run from an [AnalysisStore](../../database/src/lakehouse_poc/vht_replay/records.py). It reads the saved request, state, policy, decision, output and comparisons without projecting a state, loading the cohort or running the model. The [example](example/) uses synthetic data. See [verification](verification/README.md) for the checks, results and limitations.
+[export.py](export.py) packages a previously issued single-patient recorded-status persistence run from an [AnalysisStore](../../database/src/lakehouse_poc/vht_replay/records.py). It reads the saved request, state, policy, decision, output and comparisons without projecting a state, loading the cohort or running the model. The exporter, tests and [synthetic example](example/) were added after the experimental freeze at `98cc613f76de90659658f4b24e1d6ad370eda6ca`. The [verification record](verification/README.md) was added at `7ac02d1079ba65cb81ea053f1167b8e170f7bdeb`.
 
 ## Export
 
@@ -61,6 +61,6 @@ Clinical observation days and the event cutoff are diagnosis-relative. Only simu
 - `get_run` checks the store envelope and requested identity. The exporter checks the original bytes and cross-record links and reads saved comparisons via `list_evaluations`. Missing or inconsistent records fail before writing. An absent evaluations directory means no saved comparisons. Use a quiescent store for a stable comparison set. Filesystem errors can leave a partial directory. Retry to a fresh destination.
 - Use trusted records. Digests detect inconsistencies and do not authenticate the source. Raw source completeness, correctness of the original computation and reproducibility on another platform require separate verification. The crate conveys no additional data permissions.
 
-## Semester report handover
+## Example interpretation
 
-Describe this as a post-freeze engineering extension alongside the provenance architecture. It supports RQ1 by making a cutoff-specific issuance and its later comparisons inspectable outside the application. The evidence policy, observation age and target scope also make individual RQ2 cases auditable. In the synthetic example, the day-20 target changes from `with_tumor` at arrival 3 to `tumor_free` at arrival 4 while the original day-10 output stays `tumor_free`. The software checks demonstrate profile conformance at REQUIRED level and correspondence with saved records in the tested cases. They provide no independent human review, cross-tool re-execution, clinical validation, usability result or scaling measurement. Keep E1–E4 and the research questions unchanged.
+In the synthetic example, the day-20 target changes from `with_tumor` at arrival 3 to `tumor_free` at arrival 4 while the original day-10 output stays `tumor_free`. The example makes the original evidence policy, observation age and separate target scopes inspectable. The recorded software checks establish package conformance at REQUIRED level and correspondence with saved records in the tested cases. Reproducing the original execution also requires the relevant source, configuration, implementation and runtime. [Research evidence index](../../docs/vht/README.md)

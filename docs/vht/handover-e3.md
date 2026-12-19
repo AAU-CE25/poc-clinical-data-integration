@@ -1,8 +1,10 @@
-# E3 evaluator handover · T8 pending (solo walkthrough, 13 December 2026)
+# E3 visualization walkthrough protocol and evidence
 
 **RQ3:** How do coordinated visualizations support the inspection and interpretation of evolving patient states, computational outputs and limitations in the available evidence compared with an equivalent tabular interface?
 
 The test compares **Coordinated** and **Tabular** presentations of the same replay. Coordinated adds the interactive clinical timeline to the evidence table and controls. Both modes use the same source, evidence, actions, settings, record identities and reference facts. The previous participant-study and two-reviewer fallback are superseded by this single project-member walkthrough. Keep the implementation frozen.
+
+The original participant-oriented procedure is preserved in Git at `8375859aa8dd70000aa0f22013a420a4ae7f1196`. The 13 December 2026 amendment at `cb4a966efb6ae4630cbaa987a907d3055d470f96` defines the solo method below. The report describes a walkthrough by a project member familiar with the system. The [retained evidence](#retained-e3-evidence) documents preparation, manual observations and separate automated checks. The protocol below preserves the planned mode order and reset rules. The manual record establishes selected observations, with mode order, timing, action counts and complete use of each prepared copy unrecorded.
 
 ## Preflight checklist
 
@@ -71,6 +73,17 @@ The E3 owner is the sole evaluator and is already familiar with the system and e
 
 Acceptance is completion of the documented inspection with traceable evidence for every assessable core task in both modes and explicit reasons for any unassessed task. Correctness/reachability failures remain reportable findings, not a reason to alter the frozen implementation. Task 4 requires actual verified study identity and source/SEG binding for full assessment; if independent sign-off cannot be obtained, record self-check and pending independent review separately, and label any finding provisional. If assets/identity cannot be verified, mark not assessable, do not silently substitute. No claim of independent clinical or human validation.
 
-## Deliverables
+## Retained E3 evidence
 
-Use [walkthrough task sheet](e3/participant-tasks.md), [reference key](e3/organizer-key.md) and [results template](e3/results-template.csv). Produce a pinned setup/configuration record, prepared file hashes and IDs, actual task/action logs, screenshots, findings matrix, deviations and reference/anatomy verification status. Keep unapproved assets and raw runtime data outside public Git. Write report methods (4.6), results (7.7), discussion (8.5), limitations (8.8) and Appendix D from actual observations. Independent reference review, asset access and formal E4 remain separate outstanding items. No E3 results exist merely because this protocol is updated.
+The [task sheet](e3/participant-tasks.md), [reference key](e3/organizer-key.md) and [blank template](e3/results-template.csv) remain preparation materials. The final handover contains a separate retrospective evidence table and dated confirmations.
+
+| Evidence | What it establishes |
+| --- | --- |
+| Preparation | The 13 December preflight records separate prepared copies for Coordinated and Tabular. All seven recorded hashes matched in both copies. The separate 13 December T7 preparation receipt records 51 combined checks and 42 passing focused tests, including the cohort drill-down and return check. These records establish preparation and software checks. The manual sequence of store use is unrecorded. |
+| Manual captures and confirmations | The retained captures show selected real-case evidence, stale eligibility and an unavailable target, and two saved synthetic comparisons. The original synthetic captures show [disagreement at arrival 3](e3/synthetic-arrival3-disagreement.png) and [agreement after correction at arrival 4](e3/synthetic-arrival4-agreement.png), with the same issued forecast. The incomplete manual record and retrospective confirmations support a bounded structured inspection. |
+| Automated presentation verification | The 19 December receipt records three passing replay-interface tests on Windows with Python 3.11.9, using checkout `8375859` and the frozen replay implementation. These tests cover equivalent clinical evidence across presentations, the stale and unavailable-target states, and retrieval of corrected synthetic comparisons. They do not establish the manual sequence or actual-case CT assessment in both modes. |
+| Anatomy and illustrations | The manual CT capture shows the shared viewer at slice 252. The later automated illustration shows slice 251. These are distinct records. The capture does not establish a per-mode anatomy comparison. The [imaging audits](data-and-feasibility.md#historical-imaging-audit-and-local-recheck) document source/SEG availability and geometry separately. |
+
+The initial verification launcher recorded three setup errors before application assertions. The later successful test receipts are separate. No human performance measurements or independent reference-case or anatomy sign-off were established.
+
+In the retained handover, `01-walkthrough/` contains the preflight, prepared records, manual captures and confirmations, retrospective evidence table and illustration provenance. The corresponding automated receipts are in `04-test-results/e3/`, with the separate preparation-run receipts in `04-test-results/historical-t7/`. These originals include patient-linked or local metadata and are kept outside the public tree. [Supplementary access](README.md#access-to-retained-originals)

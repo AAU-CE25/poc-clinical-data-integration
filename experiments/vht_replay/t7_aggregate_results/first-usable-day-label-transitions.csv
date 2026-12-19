@@ -1,0 +1,5 @@
+issued_label,target_label,patients
+tumor_free,tumor_free,170
+tumor_free,with_tumor,51
+with_tumor,tumor_free,2
+with_tumor,with_tumor,35

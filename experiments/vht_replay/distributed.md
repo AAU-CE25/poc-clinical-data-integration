@@ -2,6 +2,8 @@
 
 The desktop runs Streamlit, the coordinator, and the analysis record directory. Each HTTP worker runs the shared replay kernel with Python 3.11 or newer and the standard library. The worker bundle needs no package installation. Use the same supported Python release on both hosts for comparable measurements. The local software checks used Windows and Python 3.14.3.
 
+This guide covers deployment, T6 functional acceptance and the metrics emitted by the replay implementation. The [archived E4 evidence](e4_results/README.md) covers the separate formal campaign and its executed configuration.
+
 ## Desktop setup
 
 Run these commands from the repository root in PowerShell. For each new or repeated application preflight, create one fresh ignored analysis root and share it between the coordinator and Streamlit. A completed generation can be reused by its specification and input, so reusing a root may bypass the execution path being checked. Retain all earlier roots as evidence. An intentional retry of an incomplete job uses its original root after the failed attempt has been preserved.
@@ -121,7 +123,7 @@ For the app check, set `$env:VHT_REPLAY_TWO_HOST_WORKERS = "http://127.0.0.1:876
 
 For a failure check, stop Host B's worker using Ctrl+C and submit a fresh specification. One compatible desktop worker can complete the replay and its alias should be the only one under completed execution statistics. Stop both workers, submit another fresh specification and wait for **Incomplete**. Check that the corresponding generation is absent from the completed selector. Restart the workers, use **Retry incomplete generation**, and verify the same generation ID completes once. Check that a retrospective first-usable-day generation is absent from both restricted selectors, and that opening its real example from retrospective review starts restricted patient replay at day 31.
 
-When finished, stop the worker terminals, coordinator and Streamlit with Ctrl+C. If the temporary firewall rule was added, remove it in elevated PowerShell on Host B using `Remove-NetFirewallRule -Name 'VHT-T6-Worker-8765'`. Close the shells to discard the temporary environment variables and retain acceptance records for the project. T6 demonstrated functional execution across two physical Windows hosts. Use the steps above to re-establish and document readiness on the hosts selected for E4. Formal measurement is described in the [E4 handover](../../docs/vht/handover-e4.md).
+When finished, stop the worker terminals, coordinator and Streamlit with Ctrl+C. If the temporary firewall rule was added, remove it in elevated PowerShell on Host B using `Remove-NetFirewallRule -Name 'VHT-T6-Worker-8765'`. Close the shells to discard the temporary environment variables and retain the acceptance records. T6 demonstrated functional execution across two physical Windows hosts. These steps can re-establish readiness on compatible hosts.
 
 ## Replay and execution records
 
@@ -142,4 +144,4 @@ Execution records use monotonic wall-clock durations in seconds. These fields ar
 | Workload and attempts | Per-batch patient and observed input counts, result rows, digests and attempts. Generation fields include processed, reused and removed patients, successful worker aliases, batch and concurrency limits, retries, failed requests/batches, and duplicate replies. |
 | Identities | Manifest, specification, batch input/output and canonical generation result digests. Build, wire, model, projector, mapping and comparison versions are recorded along with runtime versions. |
 
-Use `Coordinator.submit`, `run_next` and `get_generation` with a separate analysis root per measured run to exercise the E4 configuration without coalescing complete generations. The acceptance command is a functional comparison. The E4 workload sizes, trials and failure campaign are defined in `benchmark.json`.
+Use `Coordinator.submit`, `run_next` and `get_generation` with a separate analysis root per measured run to exercise a configuration without coalescing complete generations. The acceptance command checks functional equivalence. [benchmark.json](benchmark.json) describes the original planned workload, repetitions and failure cases. The [E4 archive](e4_results/README.md) identifies the measured harness revision, executed settings and trial and recovery evidence.

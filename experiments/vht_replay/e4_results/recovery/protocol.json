@@ -1,0 +1,77 @@
+{
+  "build": {
+    "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+    "schema_version": 1,
+    "versions": {
+      "adapter": "recorded_status_persistence@1",
+      "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+      "cohort": "cohort-replay@1",
+      "comparison": "first-usable-later-day@1",
+      "input_schema": 1,
+      "mapping": "luad-tsv@1",
+      "projector": "recorded-status@1"
+    },
+    "wire_version": 1
+  },
+  "bytes": "Known replay HTTP JSON bodies only; excludes readiness, headers and unknown partial bytes.",
+  "clock": "submit/retry through run_next and visible status; excludes verification and worker startup",
+  "command_template": "python -B experiments/vht_replay/e4_faults.py --output <fresh-directory>",
+  "coordinator_sha256": "344d34150b729ce9dd61b93f50f6e9768516ff8b0e17e706eb50d2b630c0c923",
+  "reference": {
+    "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+    "manifest_digest": "989ce8eaeb58e272574fd3ccafba5c640ad1f76350277915ed708cb13f5c418c",
+    "results_digest": "cc54e7d64b3153dc0e81fecace7e1cb1b6a30c8b72f88a4318cd973e375afd2a"
+  },
+  "reference_coverage_sha256": "c817a41765459b130232ac2b363997d24d04cebb4794a5adaccaf67b6faf5af0",
+  "scope": "one-host synthetic checks only",
+  "script_sha256": "d4c89a04db812aaf9bbee5589ae50db5af4798017c04f531287cf072c037f500",
+  "started_utc": "2026-12-14T17:37:47.956517+00:00",
+  "trace_order": "Grouped by worker alias, chronological within each alias only.",
+  "triggers": {
+    "duplicate_response": "Dispatch the first logical batch twice to two HTTP workers and validate both replies.",
+    "no_compatible_worker": "Advertise an incompatible build during readiness; restore compatibility before retry.",
+    "partial_exhaustion": "After one batch succeeds, reply HTTP 503 to all three attempts at the next batch.",
+    "response_loss": "Drop the first computed response before sending its headers; retry on the other worker.",
+    "worker_loss": "Exit the first worker immediately after it validates the first request, before the kernel."
+  },
+  "version": "e4-faults-v1",
+  "workload": {
+    "histories": 33,
+    "recipe": "e4-faults-v1, days 90/275/420; see workload()",
+    "specification": {
+      "arrival_cutoff": 3,
+      "cohort_filter": "synthetic-luad",
+      "cutoff_rule": "fixed_days",
+      "cutoffs": [
+        180,
+        365
+      ],
+      "operation": "issue_and_evaluate",
+      "policies": [
+        {
+          "max_age_days": null,
+          "policy_id": "no-age-limit",
+          "policy_key": "cd1cae9196345f0d5c229cff7d6f8fa540982014c4a36e7c580cd412dd071d03",
+          "policy_version": 1
+        },
+        {
+          "max_age_days": 180,
+          "policy_id": "max-180-days",
+          "policy_key": "e02fb2945290492967a28dbf76189ae6fff7bc9859db2b20fce1522538203f1c",
+          "policy_version": 1
+        }
+      ],
+      "schema_version": 1,
+      "versions": {
+        "adapter": "recorded_status_persistence@1",
+        "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+        "cohort": "cohort-replay@1",
+        "comparison": "first-usable-later-day@1",
+        "input_schema": 1,
+        "mapping": "luad-tsv@1",
+        "projector": "recorded-status@1"
+      }
+    },
+    "synthetic_deliveries": 99
+  }
+}
