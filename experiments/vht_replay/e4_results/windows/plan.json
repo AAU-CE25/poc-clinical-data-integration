@@ -1,0 +1,2133 @@
+{
+  "competing_work": "Both idle",
+  "created_utc": "2026-12-16T11:47:41.783780+00:00",
+  "host_a": {
+    "affinity_cpus": null,
+    "architecture": "AMD64",
+    "cpu_model": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+    "limits": {},
+    "logical_cpus": 12,
+    "os": "Windows",
+    "os_release": "10",
+    "physical_cores": null,
+    "python_implementation": "CPython",
+    "python_version": "3.12.7",
+    "ram_bytes": null
+  },
+  "host_b": {
+    "bundle": {
+      "archive_sha256": "aa4d8c8731ccda42ca57a61406c1374aa3100768f345cdceb48ed8141f1bfeec",
+      "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+      "frozen_revision": "c2ecc315da8c6392692bf156704587ae478b1f12",
+      "module_sha256": {
+        "lakehouse_poc/__init__.py": "0cfc113ed0e6b7fd6245e3204b4f713ba1390b75bf880d1023eaf932c08cb7ae",
+        "lakehouse_poc/vht_replay/__init__.py": "8075ca80a2b85df8b2e6128641e5f02754dd42ed5a1c062fac70569e646970b6",
+        "lakehouse_poc/vht_replay/cohort.py": "9b1d8081d653fd11b8312f324d95166d610a1f536f538bb9aab4e0b2ddca7225",
+        "lakehouse_poc/vht_replay/execution.py": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+        "lakehouse_poc/vht_replay/identity.py": "2b319deca767411b75adf15b3e9b804d0dd78b879d7f55e30521bce5da66a32e",
+        "lakehouse_poc/vht_replay/observations.py": "a7248813d6c2c02a895c3f6937bbd27960e4150d616e3cc9a200340a799d1e1b",
+        "lakehouse_poc/vht_replay/records.py": "e1d8c424e46f19f0bad3a78ee1637113c02fbfb611598a62b33a57b7ad9d98c4",
+        "lakehouse_poc/vht_replay/state.py": "61f0c57b1940dc4b29747aaf47eeef483f72a2c5f72c3d307e57d25a46fc4200",
+        "lakehouse_poc/vht_replay/worker.py": "6e42c614283ea82c916935f6b3ca09a8a3477c4b78d268c6c26abf92a284ec05"
+      },
+      "schema_version": 1,
+      "versions": {
+        "adapter": "recorded_status_persistence@1",
+        "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+        "cohort": "cohort-replay@1",
+        "comparison": "first-usable-later-day@1",
+        "input_schema": 1,
+        "mapping": "luad-tsv@1",
+        "projector": "recorded-status@1"
+      },
+      "wire_version": 1
+    },
+    "host": {
+      "affinity_cpus": 8,
+      "architecture": "AMD64",
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+      "limits": {},
+      "logical_cpus": 8,
+      "os": "Windows",
+      "os_release": "11",
+      "physical_cores": 4,
+      "python_implementation": "CPython",
+      "python_version": "3.13.7",
+      "ram_bytes": 16856428544
+    },
+    "host_alias": "host-b",
+    "verified": true
+  },
+  "omitted": [],
+  "omitted_dimensions": [
+    "multiplier",
+    "percent",
+    "executor",
+    "replay",
+    "repetition",
+    "reason"
+  ],
+  "order": [
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 1,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 2,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 3,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 4,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 5,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 6,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 7,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 8,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 9,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 10,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 11,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 12,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 13,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 14,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 15,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 16,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 17,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 18,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 19,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 20,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 21,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 22,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 23,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 24,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 25,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 26,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 27,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 28,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 29,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 30,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 31,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 32,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 33,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 34,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 35,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 36,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 37,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 38,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 39,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 40,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 41,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 42,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 43,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 44,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 45,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 46,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 47,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 48,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 49,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 50,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 51,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 52,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 53,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 54,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 55,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 56,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 57,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 58,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 59,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 60,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 61,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 62,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 63,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 64,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 65,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 66,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 67,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 68,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 69,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 70,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 71,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 72,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 73,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 74,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 75,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 76,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 77,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 78,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 79,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 80,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 81,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 82,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 83,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 84,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 85,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 86,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 87,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 88,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 89,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 90,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 91,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 92,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 93,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 94,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 95,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 96,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 97,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 98,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 99,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 100,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 101,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 102,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 103,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 104,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 105,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 1,
+      "order": 106,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 107,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 108,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 109,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 110,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 111,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 1,
+      "order": 112,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 113,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 114,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 115,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 116,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 117,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 1,
+      "order": 118,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 119,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 1,
+      "order": 120,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 121,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 122,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 123,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 124,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 125,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 126,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 127,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 128,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 129,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 130,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 131,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 132,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 133,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 134,
+      "percent": 1,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 135,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 136,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 137,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 138,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 139,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 140,
+      "percent": 10,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 141,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 142,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 143,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 144,
+      "percent": 100,
+      "repetition": 1,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 145,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 146,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 147,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 148,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 149,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 150,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 151,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 152,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 153,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 154,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 155,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 156,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 157,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 158,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 159,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 160,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 161,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 162,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 163,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 164,
+      "percent": 100,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 165,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 166,
+      "percent": 10,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 167,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 168,
+      "percent": 1,
+      "repetition": 2,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 169,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 170,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 171,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 172,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 173,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 174,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 175,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 176,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 177,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 178,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 179,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 180,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 181,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 182,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 183,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 184,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 185,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 186,
+      "percent": 10,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 187,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 188,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 189,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 190,
+      "percent": 1,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 191,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 192,
+      "percent": 100,
+      "repetition": 3,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 193,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 194,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 195,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 196,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 197,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 198,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 199,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 200,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 201,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 202,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 203,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 204,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 205,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 206,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 207,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 208,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 209,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 210,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 211,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 212,
+      "percent": 100,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 213,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 214,
+      "percent": 10,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 215,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 216,
+      "percent": 1,
+      "repetition": 4,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 217,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 218,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 219,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 220,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 221,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 222,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 223,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 224,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 225,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 226,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 227,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 228,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 229,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 230,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 231,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "same_host_http_control",
+      "multiplier": 10,
+      "order": 232,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 233,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "sequential",
+      "multiplier": 10,
+      "order": 234,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 235,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "local_processes",
+      "multiplier": 10,
+      "order": 236,
+      "percent": 10,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 237,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 238,
+      "percent": 100,
+      "repetition": 5,
+      "replay": "selective"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 239,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "full"
+    },
+    {
+      "executor": "two_host_http",
+      "multiplier": 10,
+      "order": 240,
+      "percent": 1,
+      "repetition": 5,
+      "replay": "selective"
+    }
+  ],
+  "order_design": "By size, repetition, seeded shuffled (percent, executor) pairs, alternating replay order.",
+  "order_digest": "bbf51d3e9c7e3b0ee7d12e3587202090aee8bc644c85d4326eee277b2aeeb1d2",
+  "pinned_config": {
+    "batch_size": 32,
+    "change_percentages": [
+      1,
+      10,
+      100
+    ],
+    "cutoffs": [
+      180,
+      365
+    ],
+    "executors": [
+      "sequential",
+      "local_processes",
+      "same_host_http_control",
+      "two_host_http"
+    ],
+    "expected_comparison": "same canonical per-patient results and coverage as sequential full replay",
+    "failure_cases": [
+      "worker_loss",
+      "response_loss",
+      "duplicate_response"
+    ],
+    "history_multipliers": [
+      1,
+      10
+    ],
+    "input_manifest": "oracle.json",
+    "max_age_days": [
+      null,
+      180
+    ],
+    "parallel_workers": 2,
+    "replay_modes": [
+      "full",
+      "selective"
+    ],
+    "schema_version": 1,
+    "seed": 5420,
+    "trials_per_configuration": 5
+  },
+  "preparation": "Fresh root per trial; pre-verified base copied before selective timing. Full replay starts empty. No added sleep or cache flush. One untimed full base per size/executor; HTTP processes persistent; spawn pool recreated per generation; functional checks and references excluded.",
+  "profile": "grid",
+  "protocol": "T9-replay-v1",
+  "retained_stores": false,
+  "schema_version": 1,
+  "source": {
+    "archive_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+    "checkout": "d77d65d5aa8e8b7a6b234f55d05b4e8fe879d825",
+    "compatibility": {
+      "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+      "schema_version": 1,
+      "versions": {
+        "adapter": "recorded_status_persistence@1",
+        "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+        "cohort": "cohort-replay@1",
+        "comparison": "first-usable-later-day@1",
+        "input_schema": 1,
+        "mapping": "luad-tsv@1",
+        "projector": "recorded-status@1"
+      },
+      "wire_version": 1
+    },
+    "coordinator_sha256": "344d34150b729ce9dd61b93f50f6e9768516ff8b0e17e706eb50d2b630c0c923",
+    "frozen_revision": "c2ecc315da8c6392692bf156704587ae478b1f12",
+    "replay_git_tree": "ce3e3600de67445c2360b99ee7a861480f300cf7",
+    "script_sha256": {
+      "benchmark.json": "437e50d77a6c3f069fc149e09edf38b336910287b9e773bdcc6df55cc502d573",
+      "check_distributed.py": "6c2bc1be40239deb7be4ca69c1b7022ae0801a32efc6fbec575d5de38c7b6da4",
+      "e4_hosts.py": "8610c3b758a90ec4b7d361283553e9a0fab3747a41de84f4cd28bdbd4f58b3f5",
+      "e4_workloads.py": "a3f95ea1965e3dee97300a624094e7f1c865ce6a1b5fcb878561cb2f0d497fe4",
+      "oracle.json": "b97802c7c72f320e0efab492ff3317f1f906379a30a1fb09fdfc403190f65846",
+      "run_e4.py": "a1160cd05889b758893009486cdae22a4cd021263464aff866633f501a093440"
+    }
+  },
+  "spec_digest": "76e78fe99cc1e901c9e9a55748f6658d6bc8e4470ee7989e06d57b4bf9936475",
+  "specification": {
+    "arrival_cutoff": null,
+    "cohort_filter": "TCGA-LUAD",
+    "cutoff_rule": "fixed_days",
+    "cutoffs": [
+      180,
+      365
+    ],
+    "operation": "issue_and_evaluate",
+    "policies": [
+      {
+        "max_age_days": null,
+        "policy_id": "no-age-limit",
+        "policy_key": "cd1cae9196345f0d5c229cff7d6f8fa540982014c4a36e7c580cd412dd071d03",
+        "policy_version": 1
+      },
+      {
+        "max_age_days": 180,
+        "policy_id": "max-180-days",
+        "policy_key": "e02fb2945290492967a28dbf76189ae6fff7bc9859db2b20fce1522538203f1c",
+        "policy_version": 1
+      }
+    ],
+    "schema_version": 1,
+    "versions": {
+      "adapter": "recorded_status_persistence@1",
+      "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+      "cohort": "cohort-replay@1",
+      "comparison": "first-usable-later-day@1",
+      "input_schema": 1,
+      "mapping": "luad-tsv@1",
+      "projector": "recorded-status@1"
+    }
+  },
+  "timing": "perf_counter: submit entry through return of the generation-manifest commit; run_next return and explicit read-back/canonical verification timed separately.",
+  "topology": "mixed",
+  "worker_bundle": {
+    "archive_sha256": "aa4d8c8731ccda42ca57a61406c1374aa3100768f345cdceb48ed8141f1bfeec",
+    "build_digest": "a869f62a481e0cc1eadedd41ff98f3e7e91ca2a25be6840943bfbdee2e3692f2",
+    "frozen_revision": "c2ecc315da8c6392692bf156704587ae478b1f12",
+    "module_sha256": {
+      "lakehouse_poc/__init__.py": "0cfc113ed0e6b7fd6245e3204b4f713ba1390b75bf880d1023eaf932c08cb7ae",
+      "lakehouse_poc/vht_replay/__init__.py": "8075ca80a2b85df8b2e6128641e5f02754dd42ed5a1c062fac70569e646970b6",
+      "lakehouse_poc/vht_replay/cohort.py": "9b1d8081d653fd11b8312f324d95166d610a1f536f538bb9aab4e0b2ddca7225",
+      "lakehouse_poc/vht_replay/execution.py": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+      "lakehouse_poc/vht_replay/identity.py": "2b319deca767411b75adf15b3e9b804d0dd78b879d7f55e30521bce5da66a32e",
+      "lakehouse_poc/vht_replay/observations.py": "a7248813d6c2c02a895c3f6937bbd27960e4150d616e3cc9a200340a799d1e1b",
+      "lakehouse_poc/vht_replay/records.py": "e1d8c424e46f19f0bad3a78ee1637113c02fbfb611598a62b33a57b7ad9d98c4",
+      "lakehouse_poc/vht_replay/state.py": "61f0c57b1940dc4b29747aaf47eeef483f72a2c5f72c3d307e57d25a46fc4200",
+      "lakehouse_poc/vht_replay/worker.py": "6e42c614283ea82c916935f6b3ca09a8a3477c4b78d268c6c26abf92a284ec05"
+    },
+    "schema_version": 1,
+    "versions": {
+      "adapter": "recorded_status_persistence@1",
+      "artifact_digest": "15dc4022174ea41af03eaa517d735a919cc25f228f2f6f1fe97c6bec0a3022e3",
+      "cohort": "cohort-replay@1",
+      "comparison": "first-usable-later-day@1",
+      "input_schema": 1,
+      "mapping": "luad-tsv@1",
+      "projector": "recorded-status@1"
+    },
+    "wire_version": 1
+  }
+}

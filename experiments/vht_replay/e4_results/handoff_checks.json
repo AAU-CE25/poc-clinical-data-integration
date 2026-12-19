@@ -1,0 +1,135 @@
+{
+  "linux": {
+    "linked_signatures": 240,
+    "matches": {
+      "x1-base": true,
+      "x1-p1": true,
+      "x1-p10": true,
+      "x1-p100": true,
+      "x10-base": true,
+      "x10-p1": true,
+      "x10-p10": true,
+      "x10-p100": true
+    },
+    "python": "3.12.16",
+    "same_file_sha256_as_original_reference_check": "68f1ccd764a9fda80001055b89f3a341c7828ac69f194fb5e45be39dec2212b1",
+    "system": "Linux"
+  },
+  "purpose": "Post-campaign reproducibility checks. No new timed measurements. Original records remain in their own directories.",
+  "synthetic_recovery": {
+    "duplicate_response": {
+      "attempts": [
+        {
+          "action": "submit",
+          "attempt": 1,
+          "complete_selector_count": 1,
+          "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+          "status": "complete",
+          "validated_patients": 33
+        }
+      ],
+      "canonical_match": true,
+      "configured_workers": [
+        "local-1",
+        "local-2"
+      ],
+      "matches_original_outcome": true,
+      "output_digest": "cc54e7d64b3153dc0e81fecace7e1cb1b6a30c8b72f88a4318cd973e375afd2a",
+      "verified_rows": 132
+    },
+    "no_compatible_worker": {
+      "attempts": [
+        {
+          "action": "submit",
+          "attempt": 1,
+          "complete_selector_count": 0,
+          "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+          "status": "incomplete",
+          "validated_patients": 0
+        },
+        {
+          "action": "retry",
+          "attempt": 2,
+          "complete_selector_count": 1,
+          "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+          "status": "complete",
+          "validated_patients": 33
+        }
+      ],
+      "canonical_match": true,
+      "configured_workers": [
+        "local-1"
+      ],
+      "matches_original_outcome": true,
+      "output_digest": "cc54e7d64b3153dc0e81fecace7e1cb1b6a30c8b72f88a4318cd973e375afd2a",
+      "verified_rows": 132
+    },
+    "partial_exhaustion": {
+      "attempts": [
+        {
+          "action": "submit",
+          "attempt": 1,
+          "complete_selector_count": 0,
+          "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+          "status": "incomplete",
+          "validated_patients": 32
+        },
+        {
+          "action": "retry",
+          "attempt": 2,
+          "complete_selector_count": 1,
+          "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+          "status": "complete",
+          "validated_patients": 33
+        }
+      ],
+      "canonical_match": true,
+      "configured_workers": [
+        "local-1"
+      ],
+      "matches_original_outcome": true,
+      "output_digest": "cc54e7d64b3153dc0e81fecace7e1cb1b6a30c8b72f88a4318cd973e375afd2a",
+      "verified_rows": 132
+    },
+    "response_loss": {
+      "attempts": [
+        {
+          "action": "submit",
+          "attempt": 1,
+          "complete_selector_count": 1,
+          "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+          "status": "complete",
+          "validated_patients": 33
+        }
+      ],
+      "canonical_match": true,
+      "configured_workers": [
+        "local-1",
+        "local-2"
+      ],
+      "matches_original_outcome": true,
+      "output_digest": "cc54e7d64b3153dc0e81fecace7e1cb1b6a30c8b72f88a4318cd973e375afd2a",
+      "verified_rows": 132
+    },
+    "worker_loss": {
+      "attempts": [
+        {
+          "action": "submit",
+          "attempt": 1,
+          "complete_selector_count": 1,
+          "generation_id": "4b191e6713226fa90187751e09ea05170ce61bda925414833f4040b78176b4e6",
+          "status": "complete",
+          "validated_patients": 33
+        }
+      ],
+      "canonical_match": true,
+      "configured_workers": [
+        "local-1",
+        "local-2"
+      ],
+      "matches_original_outcome": true,
+      "output_digest": "cc54e7d64b3153dc0e81fecace7e1cb1b6a30c8b72f88a4318cd973e375afd2a",
+      "verified_rows": 132
+    }
+  }
+}

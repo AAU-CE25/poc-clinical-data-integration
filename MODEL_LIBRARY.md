@@ -1,40 +1,20 @@
-# 3DTwin model library
+# Computational model library
 
 The computational model catalogue shows potential integrations across organs and research tasks. Browse the eleven prospective model candidates, inspect requirements and prepare a draft request. The existing archived lung-survival integration is included as a working output viewer.
 
 The generic anatomical navigation also includes breast and prostate regions. Selecting an unconnected imaging region opens its relevant model cards and requirements; it does not create patient-specific anatomy.
 
-The existing Cox survival integration continues to display published outputs. The eleven new entries have catalog and input-planning support; their inference engines, weights and result adapters are not installed or connected by this update. A planned request is not a queued job or a prediction.
-
-## Updated branch base
-
-This integration was applied to `feature/vht-visualization` at commit `ee2c81cda7a09cbc7a736b5c01ce47823131dd06`, checked on 7 December 2026. It preserves the newer I3LUNG cohort browser, published MLEF outputs, clinical/event filtering, radiomics feature comparisons, DICOM slice captions and fixed 3D scale when toggling lung visibility. The canonical entry point is `Visuals/vht_app.py`; the upstream nested `Visuals/Visuals/` copies are left unchanged.
-
-The delivery includes a complete source ZIP and a patch against that upstream commit. The patch can be applied to a clean checkout of the current upstream branch with `git apply --check` followed by `git apply`; if the check reports conflicts, review the newer changes before applying. Keep existing uncommitted work and local clinical/image datasets. The source ZIP is suitable for a separate checkout and does not contain those local datasets. No changes were pushed to GitHub: the available repository connection has read permission only.
+Patient replay executes the recorded-status persistence baseline. The catalogue's Cox entry displays previously generated diagnosis-origin estimates. The eleven additional entries support discovery, draft input validation and planned request preparation without connected execution adapters. [Replay contract](docs/vht/system-contracts.md) · [Survival integration](INTEGRATION.md) · [Machine-readable catalogue](ML/model_catalog.json)
 
 ## Start the application
 
-Keep `Visuals`, `ML` and `database` beside each other. When applying the updated code to an existing project, merge the supplied source files into that project and retain its local data directories and Python environment. The code package does not contain the clinical lakehouse, DICOM scans or generated mesh assets.
-
-With your existing project environment active, run these commands from the project root:
+Use the [application quickstart](README.md#run-the-bundled-replay) for the full workspace. For a catalogue-only environment, run the following from the repository root with the intended Python environment activated:
 
 ```powershell
-cd Visuals
-python -m streamlit run vht_app.py
-```
-
-For a new environment that only needs the model library, install its small dependency set from `Visuals`:
-
-```powershell
+Push-Location Visuals
 python -m pip install -r requirements-catalog.txt
-python -m streamlit run vht_app.py
-```
-
-For the patient browser, imaging tools and database integration, use the complete environment instead:
-
-```powershell
-python -m pip install -r requirements.txt
-python -m streamlit run vht_app.py
+Pop-Location
+python -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1
 ```
 
 Use the same Python environment for installation and launch. The ML training environment remains separate; browsing the library does not require PyTorch, scikit-survival, R, SPM or downloaded neural-network weights.
@@ -50,9 +30,9 @@ For I3LUNG, choose **Patient workspace → I3LUNG**, select a subject, then open
 3. Read its endpoint, expected output, intended population, input requirements and runtime/access status. An organ filter does not establish that the selected patient is eligible for the model.
 4. Download the input template or edit the JSON input draft. Start with unknown values left empty. Values entered here are draft inputs, not automatically verified observations from the patient record.
 5. Review the missing-input and validation messages. A filename or image reference does not establish that a scan has the correct modality, geometry, sequences or acquisition protocol.
-6. Once all required inputs pass the draft checks, prepare and download the request. Incomplete drafts remain editable. The JSON preserves the selected model, draft inputs, optional patient/publication context and the reasons execution is blocked. It can be used as a handoff for a future adapter.
+6. Once all required inputs pass the draft checks, prepare and download the request. Incomplete drafts remain editable. The JSON preserves the selected model, draft inputs, optional patient/publication context and the reasons execution is blocked. It records a plan for a future adapter.
 
-Changing a model, patient or input draft must produce a corresponding new request. Keep the downloaded request with its own inputs and provenance when handing it to a teammate; do not treat an older request as describing a new selection.
+Changing a model, patient or input draft produces a corresponding new request. Retain each request with the inputs and context of its own selection.
 
 The library does not infer a healthy organ from missing data. Model availability, image availability and clinical applicability are separate questions.
 
@@ -111,19 +91,11 @@ The catalog and planning layer do not modify clinical publications, publish pred
 
 Source images may cover only part of the body. The anatomical map can support navigation before patient-specific geometry exists, but it does not supply unseen organs or future anatomy.
 
-## Team handoff
-
-| Workstream | Next responsibility |
-| --- | --- |
-| ML | Equations/checkpoints, preprocessing and input adapters, result contracts, runtime integration and model-specific evaluation. |
-| Data infrastructure | Observations with units/time/provenance, source assets, model/run/input identities and versioned result persistence. |
-| Visualization | Organ availability, modality-specific inspection, output-specific charts and spatial overlays with preserved coordinate transforms. |
-
 Datasets for inference and datasets for evaluation are separate needs. A pretrained model can run without its original training cohort once valid inputs and its runtime are available; measuring reliable performance in this project requires suitable reference outcomes or annotations.
 
-## Verification of this update
+## Recorded verification
 
-Before the input-completeness change, the focused suite passed **87 tests**, with **one skipped** optional real-data I3LUNG test, on Python 3.12 with Streamlit 1.68.0 and Plotly 6.9.0. The optional release ZIPs are absent from this checkout. Tests cover the twelve selections, organ/task/search filtering, input validation, incomplete request planning, stale-request removal, patient separation, the actual app entry point with a missing database, existing survival horizon values and explicit version selection, plus the unchanged survival storage contract. Added checks exercise I3LUNG catalog navigation and preserved published-output values using small synthetic release archives, subject isolation, missing results, and access without TCGA imaging dependencies. Synthetic regressions also verify fixed 3D scale and feature-comparison reference selection. These are Streamlit AppTest and fixture-based checks, not browser interaction or external model accuracy tests.
+Before the input-completeness change, the recorded focused suite passed **87 tests**, with **one skipped** optional real-data I3LUNG test, on Python 3.12 with Streamlit 1.68.0 and Plotly 6.9.0. The optional release archives were absent from that test checkout. Tests cover the twelve selections, organ/task/search filtering, input validation, incomplete request planning, stale-request removal, patient separation, the app entry point with a missing database, survival horizon values and explicit version selection, and the survival storage contract. Added checks exercise I3LUNG catalogue navigation and published-output values using small synthetic release archives, subject isolation, missing results, and access without TCGA imaging dependencies. Synthetic regressions also verify fixed 3D scale and feature-comparison reference selection. The evidence comes from Streamlit AppTest and fixtures. Browser interaction and external model accuracy require separate evaluation.
 
 From the project root, after installing the full test dependencies, reproduce the checks with:
 

@@ -1,33 +1,31 @@
-# Clinical data, 3D and survival model: completed integration
+# Clinical publications, imaging and archived survival estimates
 
-The main dashboard now connects the existing patient lakehouse, verified local 3D surfaces and the preserved LUAD clinical survival model. The delivery includes the data, meshes, trained artifacts, real prediction exports and a populated prediction table.
+The dashboard links the existing patient lakehouse, locally prepared study surfaces and archived estimates from the LUAD clinical Cox model. The repository includes trained artifacts and the prediction export. The publication store, populated Gold prediction table, source scans and prepared meshes are built or restored separately. [Data and asset requirements](docs/vht/data-and-feasibility.md) · [Standalone dashboard guide](Visuals/STANDALONE.md)
 
 ## What was connected
 
-| Part | Implemented work | Team ownership going forward |
-|---|---|---|
-| ML | `ML/build_predictions.py` exports the preserved Cox model's results with patient identity, feature values, source hashes, output version and explicit validation mode. | ML: feature definitions, training, validation, exports and model limitations. |
-| Data infrastructure | `database/src/lakehouse_poc/lakehouse/predictions.py` validates JSON and appends immutable outputs to `gold/survival_predictions`. Original Gold patient bundles and pinned Silver records are preserved. | Infrastructure: patient identity, source data, storage, publication and versions. |
-| Visualisation | `Visuals/vht_prediction_views.py` adds a patient-specific survival curve, 12/24-month cards and source details to the existing dashboard. Missing inputs and unsupported cohorts have explicit states. | Visualisation: patient selection, 3D assets, widgets and display of published results. |
-| Reproducibility | Notebook 09 republishes the export idempotently. `ML/verify_integration.py` checks the real joins, original model outputs and patient switching. | Shared: maintain the interface and run checks before handing off changes. |
+| Part | Implemented work |
+|---|---|
+| ML | [Export builder](ML/build_predictions.py) packages estimates with patient identity, feature values, source hashes, output version and explicit validation mode. |
+| Data infrastructure | [Prediction publisher](database/src/lakehouse_poc/lakehouse/predictions.py) validates JSON and appends immutable outputs to `gold/survival_predictions` separately from patient bundles and pinned Silver records. |
+| Visualisation | [Prediction view](Visuals/vht_prediction_views.py) displays patient-specific survival curves, 12/24-month cards and provenance. Missing inputs and unsupported cohorts have explicit states. |
+| Reproducibility | [Notebook 09](Visuals/09_connect_survival_model.ipynb) republishes the export idempotently. [Integration verification](ML/verify_integration.py) checks real joins, archived outputs and patient switching. |
 
 The dashboard reads published probabilities. It does not need a running prediction server or load an executable model file. This is an implemented batch integration; newly imported clinical records do not automatically trigger inference.
 
 ## Open it
 
-Keep `Visuals`, `database` and `ML` together. In an existing notebook environment, install the viewer/database requirements from **Visuals** if needed:
+Install the viewer requirements as described in the [quickstart](README.md#run-the-bundled-replay). If the local TCGA publication store is absent, use [notebook 08](Visuals/08_import_full_cohorts.ipynb) first. Then run [notebook 09](Visuals/09_connect_survival_model.ipynb) from `Visuals` to validate and publish the [tracked export](ML/exports/survival_predictions.json). Open JupyterLab with the project environment:
 
 ```powershell
-Set-Location .\Visuals
-py -m pip install -r .\requirements.txt
-py -m jupyterlab
+Push-Location Visuals
+& ..\.venv\Scripts\python.exe -m jupyterlab
+Pop-Location
 ```
 
-Run **`python -m streamlit run vht_app.py`** from Visuals and select **`TCGA-50-5045`**. Select a publication explicitly if several are offered. In the Predictions view, the published survival panel shows the held-out prediction and its source details. An output-version selector is explicit when multiple prediction versions exist.
+Launch Streamlit from the repository root using the quickstart. Open **Patient workspace → TCGA publications**, select **GDC publications** and patient `TCGA-50-5045`, and choose the publication. In **Models and outputs → Model library**, select the Cox survival entry to see the archived held-out estimate and its source details. Select an output version if several are offered. Re-running notebook 09 republishes the supplied export idempotently using the existing clinical publication store. Use **Refresh publications** if the dashboard was already open.
 
-The bundled prediction table is already populated. Open **`09_connect_survival_model.ipynb`** to validate/re-publish the supplied JSON and inspect coverage. Re-running it does not duplicate rows, download data or retrain the model. Use **Refresh publications** in an already open dashboard after publication, or restart Streamlit after code changes.
-
-## Actual coverage in this delivery
+## Recorded integration coverage
 
 | Cohort and output mode | Patients | Interpretation |
 |---|---:|---|
@@ -67,7 +65,7 @@ The 509 held-out curves retain every positive-day probability, including the val
 
 The publisher keeps the exact export bytes in content-addressed Bronze storage and appends prediction records to a separate Gold table. It rejects changed output under an existing patient/model-version key. Publishing identical output is idempotent. The clinical bundle format remains unchanged, including its `predictions: null` field; unsupported embedded prediction payloads remain rejected.
 
-## Rebuild or extend
+## Optional survival export rebuild
 
 The normal dashboard uses the single `Visuals/requirements.txt`; no additional survival-training package is needed to display or publish the cached outputs. The following optional rebuilding workflow uses the original exact ML dependencies and was verified with **Python 3.12.14**. It does not require changing a teammate's working Python 3.14 viewer environment.
 
@@ -86,16 +84,16 @@ Set-Location ..
 
 Only load the packaged/trusted model artifacts. `build_predictions.py` exports existing artifacts; the original training and refinement notebooks remain under `ML/survival_demo/` for a deliberate new experiment. Preserve old outputs when introducing a new model version.
 
-For automatic predictions from newly imported XML, the next substantive step is an XML-to-model-feature adapter: reconcile the exact stage, age, smoking and pack-year definitions against the TSV features, establish the permissible clinical cutoff, handle disagreements/missing inputs, then publish a new version with the actual input publication identity. That work should not silently replace the verified TSV-derived outputs.
+Inference from future XML inputs would require verified reconciliation of stage, age, smoking and pack-year definitions, an established clinical cutoff, explicit treatment of disagreement and missing inputs, and a version tied to its actual input publication.
 
 LUSC training requires its own cohort/outcome audit and validation. Imaging predictors need reliable measurements, clinical time alignment and enough linked patients; the current 16-patient overlap is insufficient evidence for a robust imaging-survival model. Updating a timeline or rotating a surface does not update survival predictions.
 
 ## Verification and limits
 
-The automated suites comprise **185 database/viewer checks and 17 preserved ML checks**, all passing. Seven additional subtests also pass. Checks cover immutable/idempotent storage, identity mismatches, corrupt outputs, probability constraints, explicit versions, unsupported cohorts, missing inputs and widget cleanup.
+The historical integration verification recorded **185 database/viewer checks and 17 preserved ML checks**, plus seven subtests, passing. Checks cover immutable/idempotent storage, identity mismatches, corrupt outputs, probability constraints, explicit versions, unsupported cohorts, missing inputs and widget cleanup.
 
-`ML/verification/integration_checks.json` records real-data coverage and actual dashboard selection across all four availability modes. All 509 OOF positive-day curves and horizons match the archived outputs; all 13 refit patients are absent from training. An imaging patient was checked with the real asset loader, and matching filter changes preserve the existing dashboard.
+[Integration checks](ML/verification/integration_checks.json) record real-data coverage and dashboard selection across all four availability modes. All 509 held-out positive-day curves and horizons matched the archived outputs. All 13 refit patients were absent from training. The checks also used the real asset loader for one imaging patient and exercised filter changes.
 
-Both notebooks 06 and 09 were executed with IPython in process. An isolated Jupyter kernel could not start because this execution environment restricts kernel sockets. This verifies cell execution and Python widget behaviour, **not manual browser rendering or a Windows/Python 3.14 run**. These historical notebook tests are retained in Visuals/legacy; the final Streamlit evaluation is documented in Visuals/VISUALIZATION.md.
+[Legacy notebook 06](Visuals/legacy/06_lakehouse_dashboard.ipynb) and [notebook 09](Visuals/09_connect_survival_model.ipynb) were executed with IPython in process. Kernel socket restrictions prevented a separate Jupyter kernel from starting. The resulting evidence covers cell execution and Python widget behavior. [Streamlit software and imaging checks](Visuals/VISUALIZATION.md) are recorded separately.
 
-The delivery retains the original data and surfaces. `ML/verification/source_preservation.json` records comparison against the supplied archive. Internal validation, unknown predictor availability dates, sparse linked imaging and lack of external clinical validation remain material limitations. The output is a research demonstration, not a clinical decision system.
+[Source preservation checks](ML/verification/source_preservation.json) record comparison against the original integration archive. Internal validation, unknown predictor availability dates, sparse linked imaging and lack of external clinical validation remain material limitations. The estimates are for research use.

@@ -1,2 +1,4 @@
 *.csv text eol=lf
 *.pdf binary
+# Preserve the verified bytes of the historical synthetic record envelopes.
+e1-synthetic/** -text

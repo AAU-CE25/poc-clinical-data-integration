@@ -1,48 +1,54 @@
-# Virtual Human Twin research handover
+# Virtual Human Twin research and evidence index
 
-MSc Computer Engineering · Big Data Engineering in Practice · Aalborg University
-
-Submission deadline **21 December 2026**
-
-The application reconstructs what the recorded evidence supports for a patient at a selected clinical day. A researcher can inspect the supporting records, change the evidence policy, issue a traceable next-record forecast and compare it with subsequent evidence. The frozen implementation is `c2ecc315da8c6392692bf156704587ae478b1f12`.
-
-| Start here | Use it for |
-| --- | --- |
-| [Development status and T7 results](development-status.md) | Verified findings, evidence locations and what remains |
-| [Research direction and literature](research-direction.md) | Research questions, design choices and references |
-| [Architecture](architecture.md) and [system contracts](system-contracts.md) | Component responsibilities, bindings and invariants |
-| [Data, feasibility and dependency inventory](data-and-feasibility.md) | Source paths, acquisition, transfer and verification |
-| [Evaluation plan](evaluation-plan.md) and [limitations](limitations.md) | Experiment definitions and interpretation |
-| [Independent verification](independent-verification.md) | Reviewer procedure and blank sign-off |
-| [E3 handover](handover-e3.md) and [E4 handover](handover-e4.md) | Solo evaluator setup / benchmark design, preflight and deliverables |
-| [Report revision plan](report-revision-plan.md) | What to revise now and what depends on E3/E4 |
-| [Optional SafeHouse path](partner-summary.md) | Questions to resolve with the partner before implementation |
+The patient workspace makes the evidence supporting a cutoff-specific patient representation explicit and reproducible. It binds the state to a source revision, cutoff and clock, applies an evidence policy, and preserves each issued forecast and later comparison with its provenance. Cohort replay applies the same rules across the roster and provides the workload for investigating selective and distributed computation.
 
 ## Local installation and launch
 
-Use the evaluation branch with the frozen revision and its ancestry present locally. A shallow checkout missing that ancestry needs more Git history. Windows with Python 3.13.12 was used for T7. Keep a working environment if available. For a fresh one, run from the repository root in PowerShell.
+Follow the [bundled replay quickstart](../../README.md#run-the-bundled-replay). The project environment also supplies the dependencies for T7 and optional clinical and imaging workflows. Record the resolved versions and use `python -m pip check` with that interpreter when preparing a reproduction environment. T7 used Windows and Python 3.13.12.
 
-```powershell
-py -3.13 -m venv .venv
-Push-Location Visuals
-& ../.venv/Scripts/python.exe -m pip install -r requirements.txt
-Pop-Location
-& .venv/Scripts/python.exe -m pip check
-```
+In the app, **Evolution** shows an active state, an optional pinned reference and the evidence table, with a timeline in Coordinated mode. **Clinical evidence** exposes source records. **Models and outputs** issues or compares forecasts. **History and provenance** reopens saved records. **Cohort research** supports drill-down from a completed generation. The [standalone dashboard guide](../../Visuals/STANDALONE.md) covers publication, anatomy and I3LUNG routes.
 
-The working directory `Visuals` is required for the editable `../database` reference in [requirements.txt](../../Visuals/requirements.txt). The full environment supplies Streamlit, replay, plotting, DICOM and lakehouse modules. Requirements are compatible ranges, with a specific IDC index version. Record the resolved versions for each study. A fresh clinical replay uses the tracked archive and generates its own run records under the selected ignored root.
+Read the [architecture](architecture.md), [system contracts](system-contracts.md), [data and feasibility](data-and-feasibility.md) and [claim boundaries](limitations.md) for the state, storage, clock, eligibility and access requirements.
 
-```powershell
-$env:VHT_REPLAY_ROOT = Join-Path $PWD ('data/vht-review-' + [guid]::NewGuid().ToString('N'))
-& .venv/Scripts/python.exe -B -m streamlit run Visuals/vht_app.py --server.address 127.0.0.1
-```
+## Research questions and evidence
 
-Open **Patient workspace → Patient replay**, choose **Replay collection**, and explicitly select the patient for LUAD. Fresh real replay opens **Overview**. **Evolution** holds the timeline or table and state comparison. **Clinical evidence** exposes source records. **Models and outputs** issues or compares forecasts. **History and provenance** reopens saved records. **Cohort research** runs the full-roster workflow and opens scoped patient drill-down. See the [standalone dashboard guide](../../Visuals/STANDALONE.md) for additional routes and prepared inputs.
+The [evaluation protocol](../../experiments/vht_replay/protocol.md) specifies the reference cases, eligibility, comparisons and measurement design.
 
-Run [the T7 reproduction commands](../../experiments/vht_replay/t7.md) for a fresh evidence package. A teammate can reproduce E1/E2 from the tracked archive and installed environment. An original run manifest or historical store requires authorized transfer if the teammate needs to compare with the original bytes. E3 is a solo evaluator walkthrough. Its anatomy task needs the exact additional assets; record independent anatomy verification separately as signed or pending. E4 needs its formal harness and compatible hosts.
+| Investigation | Research question | Procedures, evidence and access |
+| --- | --- | --- |
+| **E1 · Reconstruction and immutable history** | How reliably can the system reconstruct a cutoff-specific state and preserve issued results as observations are revealed or revised? | The formal T7 evaluation used real and synthetic [reference cases](../../experiments/vht_replay/oracle.json), a [raw-source check](../../experiments/vht_replay/check_reference.py) and [the runner](../../experiments/vht_replay/run_t7.py). The [T7 guide](../../experiments/vht_replay/t7.md) records the findings and reproduction procedure using the tracked LUAD archive and frozen implementation. Detailed original records are held outside Git. Independent human reference verification remains pending. |
+| **E2 · Evidence policy and coverage** | How do timing, conflicts and recency rules affect forecast eligibility and later comparison across LUAD? | T7 evaluated the full roster and reconciled it against the pinned raw TSV. The [aggregate bundle](../../experiments/vht_replay/t7_aggregate_results/README.md) contains six tables, two figures, hashes and run provenance. Use the [T7 guide](../../experiments/vht_replay/t7.md) for raw reconciliation, denominators, exploratory analyses and reproduction. |
+| **E3 · Coordinated visualization** | How does adding a coordinated timeline to an equivalent tabular interface support inspection of evolving states, outputs and evidence limitations? | The report describes a structured walkthrough by one project member familiar with the system. The repository provides the [amended procedure](handover-e3.md), [tasks](e3/participant-tasks.md), [organizer key](e3/organizer-key.md) and [blank evidence template](e3/results-template.csv). T7 can regenerate the clinical and synthetic records. Completed manual and automated evidence, actual setup, and the supporting study evidence await handover. The CT task requires exact source and prepared SEG assets. |
+| **E4 · Processing and communication** | When does selective or distributed replay improve elapsed time, and what communication and recovery costs arise? | The [archived E4 evidence](../../experiments/vht_replay/e4_results/README.md) records 240 matched Windows trials, Linux reference checks and five separate synthetic recovery cases. The [benchmark guide](../../experiments/vht_replay/e4.md) and [two-host setup](../../experiments/vht_replay/e4_hosts.md) describe reproduction. The [E4 protocol](handover-e4.md) distinguishes the original plan and the executed campaign. [T6 deployment and metrics](../../experiments/vht_replay/distributed.md) cover the earlier functional acceptance. |
 
-## Outstanding research decisions
+[Independent verification instructions](independent-verification.md) and the [blank sign-off form](review-signoff.md) describe separate human checks for the reference cases and exact anatomy bindings. A software check, author walkthrough or artifact review cannot substitute for completed independent sign-off.
 
-- Agree how the team will access authorized evidence and the prepared anatomy assets.
-- Confirm independent reviewers for the reference cases and anatomy. Pin the solo E3 case/order design, verify the assets and document any pending independent sign-off. Confirm E4 host access and the benchmark grid before any formal timing.
-- Agree which report sections can proceed from the verified T7 results. Leave E3/E4 results and their corresponding claims open until evidence exists.
+### E1/E2 supplementary evidence
+
+The [supplementary E1/E2 evidence](../../experiments/vht_replay/t7_aggregate_results/README.md#supplementary-e1e2-evidence) includes two original aggregate tables, the E1 regression matrix, a sanitized summary of the 37 direct E1 checks, and four historical synthetic records from run-04. The [historical execution receipts](../../experiments/vht_replay/t7_aggregate_results/README.md#historical-execution-receipts) summarize the repeat, closeout and initial diagnostic-age discrepancy. The bundle records the [disclosure review and source conditions](../../experiments/vht_replay/t7_aggregate_results/README.md#aggregate-disclosure-and-source-conditions) for the two added tables.
+
+The full historical manifests, source-row provenance, patient-linked matrices and records, and detailed regression logs remain outside the repository. Access to these originals requires approval. See [T7 evidence files and provenance](../../experiments/vht_replay/t7.md#evidence-files) for what a new run generates. [Independent verification](independent-verification.md) remains pending.
+
+## Revision and reproduction reference
+
+| Role | Revision or status |
+| --- | --- |
+| Experimental implementation freeze | `c2ecc315da8c6392692bf156704587ae478b1f12` |
+| Formal T7 evaluator and aggregate bundle | `57ece4e63ba026122a446acad49e7fc89fb21587` |
+| E3 protocol amendment | `cb4a966efb6ae4630cbaa987a907d3055d470f96` |
+| Post-freeze RO-Crate exporter, tests and example | `98cc613f76de90659658f4b24e1d6ad370eda6ca` |
+| Audited reproduction checkout and RO-Crate verification documentation | `7ac02d1079ba65cb81ea053f1167b8e170f7bdeb` |
+| Measured E4 benchmark implementation | `d77d65d5aa8e8b7a6b234f55d05b4e8fe879d825` |
+| Archived E4 evidence | `57136591b41e5074d5747282713114776c7fbf31` |
+| Final submission revision | To be recorded when established |
+
+Use the [T7 reproduction guide](../../experiments/vht_replay/t7.md) for the pinned checkout, protected paths, SHA-256 checks and Windows newline convention. A source-only ZIP can supply application files. The T7 guard also needs the Git commits and tree objects.
+
+## Supporting components and evidence
+
+| Component | Documentation and evidence |
+| --- | --- |
+| Clinical integration | The [database guide](../../database/README.md), [interfaces and storage schemas](../../database/docs/overview.md) and [source metadata](../../metadata_export/README.md) cover the publication pipeline and the five-patient A/B/C simulated-clinic integration. The guide links the earlier acquisition and preservation checks. The full publication store and original runtime inputs require separate restoration or access. |
+| Anatomy and imaging | The [standalone guide](../../Visuals/STANDALONE.md), [visualization documentation](../../Visuals/VISUALIZATION.md), [asset inventory and recorded checks](data-and-feasibility.md) and [four-study audit tool](../../experiments/vht_replay/audit_studies.py) explain the workflow and verification. The earlier two-study PET comparison, four-study source/SEG audit and E3 CT task have separate evidence and criteria. |
+| Computation and catalogue | Replay executes recorded-status persistence. The [survival integration](../../INTEGRATION.md) displays previously generated diagnosis-origin Cox estimates, with [archived evaluation and optional rebuild](../../ML/survival_demo/README.md) and [separate follow-up evaluation](../../ML/survival_demo/FOLLOWUP.md). The [model library](../../MODEL_LIBRARY.md) and [catalogue](../../ML/model_catalog.json) describe eleven further candidates with discovery, draft input validation and request preparation. These candidates have no connected execution adapters. I3LUNG displays a separate release's outputs when its archives are available. |
+| RO-Crate extension | The [export guide](../../extensions/ro_crate/README.md), [synthetic example](../../extensions/ro_crate/example/) and [verification record](../../extensions/ro_crate/verification/README.md) cover packaging and validation of saved records after the experimental freeze. Real patient-derived crates and raw local validation reports require approved access. |

@@ -1,8 +1,10 @@
-# E3 evaluator handover · T8 pending (solo walkthrough, 13 December 2026)
+# E3 visualization walkthrough protocol and evidence
 
 **RQ3:** How do coordinated visualizations support the inspection and interpretation of evolving patient states, computational outputs and limitations in the available evidence compared with an equivalent tabular interface?
 
 The test compares **Coordinated** and **Tabular** presentations of the same replay. Coordinated adds the interactive clinical timeline to the evidence table and controls. Both modes use the same source, evidence, actions, settings, record identities and reference facts. The previous participant-study and two-reviewer fallback are superseded by this single project-member walkthrough. Keep the implementation frozen.
+
+The original participant-oriented procedure is preserved in Git at `8375859aa8dd70000aa0f22013a420a4ae7f1196`. The 13 December 2026 amendment at `cb4a966efb6ae4630cbaa987a907d3055d470f96` defines the solo method below. The report describes a walkthrough by a project member familiar with the system. The completed evidence awaits handover, including confirmation of the actual setup and any differences from the documented procedure. Separate prepared-store copies, mode ordering and action counts below are protocol requirements or examples. They should be attributed to the manual walkthrough only where contemporaneous evidence establishes them.
 
 ## Preflight checklist
 
@@ -73,4 +75,6 @@ Acceptance is completion of the documented inspection with traceable evidence fo
 
 ## Deliverables
 
-Use [walkthrough task sheet](e3/participant-tasks.md), [reference key](e3/organizer-key.md) and [results template](e3/results-template.csv). Produce a pinned setup/configuration record, prepared file hashes and IDs, actual task/action logs, screenshots, findings matrix, deviations and reference/anatomy verification status. Keep unapproved assets and raw runtime data outside public Git. Write report methods (4.6), results (7.7), discussion (8.5), limitations (8.8) and Appendix D from actual observations. Independent reference review, asset access and formal E4 remain separate outstanding items. No E3 results exist merely because this protocol is updated.
+The [walkthrough task sheet](e3/participant-tasks.md), [reference key](e3/organizer-key.md) and [blank results template](e3/results-template.csv) define the planned inspection.
+
+The expected handover includes the recorded setup, prepared-record identities and hashes, actual task-by-mode observations, comparative workspace screenshots and documented deviations. Identify automated execution results separately from manual observations. Record gaps where actions, ordering, counts or other details were not collected. The CT task needs exact supporting study evidence and recorded independent review status. Keep it separate from the [four-study source/SEG audit](data-and-feasibility.md#supporting-data-and-verification) and the earlier two-study PET comparison. Original DICOM and patient-level evidence require approved access. [Independent verification](independent-verification.md)
