@@ -31,5 +31,6 @@ The bundled LUAD archive and synthetic fixture support this workflow without a c
 
 - [Research and evidence index](docs/vht/README.md) for architecture, contracts, E1–E4, evidence access and limitations.
 - [T7 reproduction guide](experiments/vht_replay/t7.md) and [E1/E2 aggregate evidence](experiments/vht_replay/t7_aggregate_results/README.md) for the frozen replay evaluation. The identity guard requires Git history containing the implementation freeze.
+- [E4 benchmark](experiments/vht_replay/e4.md) and [archived verification](experiments/vht_replay/e4_results/README.md) for all 240 Windows trials, the Linux reference check and the separate recovery cases.
 - [Clinical and survival integration](INTEGRATION.md), [computational model library](MODEL_LIBRARY.md) and [database guide](database/README.md) for supporting workflows.
 - [RO-Crate exporter](extensions/ro_crate/README.md) for the post-freeze packaging of previously saved runs.

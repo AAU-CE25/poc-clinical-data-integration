@@ -2,7 +2,7 @@
 
 The desktop runs Streamlit, the coordinator, and the analysis record directory. Each HTTP worker runs the shared replay kernel with Python 3.11 or newer and the standard library. The worker bundle needs no package installation. Use the same supported Python release on both hosts for comparable measurements. The local software checks used Windows and Python 3.14.3.
 
-This guide covers deployment, T6 functional acceptance and the metrics emitted by the replay implementation. The [E4 benchmark protocol and evidence status](../../docs/vht/handover-e4.md) records the formal experiment described in the report and the outstanding evidence handover.
+This guide covers deployment, T6 functional acceptance and the metrics emitted by the replay implementation. The [archived E4 evidence](e4_results/README.md) covers the separate formal campaign and its executed configuration.
 
 ## Desktop setup
 
@@ -144,4 +144,4 @@ Execution records use monotonic wall-clock durations in seconds. These fields ar
 | Workload and attempts | Per-batch patient and observed input counts, result rows, digests and attempts. Generation fields include processed, reused and removed patients, successful worker aliases, batch and concurrency limits, retries, failed requests/batches, and duplicate replies. |
 | Identities | Manifest, specification, batch input/output and canonical generation result digests. Build, wire, model, projector, mapping and comparison versions are recorded along with runtime versions. |
 
-Use `Coordinator.submit`, `run_next` and `get_generation` with a separate analysis root per measured run to exercise a configuration without coalescing complete generations. The acceptance command checks functional equivalence. [benchmark.json](benchmark.json) describes the original planned workload, repetitions and failure cases. The formal E4 harness revision `d77d65d`, executed configuration and associated evidence await handover.
+Use `Coordinator.submit`, `run_next` and `get_generation` with a separate analysis root per measured run to exercise a configuration without coalescing complete generations. The acceptance command checks functional equivalence. [benchmark.json](benchmark.json) describes the original planned workload, repetitions and failure cases. The [E4 archive](e4_results/README.md) identifies the measured harness revision, executed settings and trial and recovery evidence.

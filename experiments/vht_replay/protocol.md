@@ -44,7 +44,7 @@ The report describes the single-project-member evaluation. The final manual obse
 
 [benchmark.json](benchmark.json) preserves the original E4 plan and its three planned failure cases. The method records exact hosts, worker/adapter/projector versions, input hashes, work sizes, times, bytes and retries for each trial. Canonical output must match sequential full replay. The planned recovery checks cover worker loss, response loss and duplicate replies. T6 demonstrated functional execution across two physical Windows hosts. Both processed validated work and the fixed-cutoff and first-usable-day payloads matched sequential replay.
 
-The report describes a completed formal experiment with five executed recovery scenarios. The benchmark revision, executed settings and trial and recovery evidence are covered by the [E4 handover](../../docs/vht/handover-e4.md#reported-execution-and-evidence-access). The [deployment and functional acceptance guide](distributed.md) supplies the reproducible T6 procedure.
+The [E4 archive](e4_results/README.md) contains the executed plan, all 240 matched Windows trials, the Linux output comparison, and five separately checked synthetic recovery cases. The [E4 protocol](../../docs/vht/handover-e4.md#completed-campaign-and-evidence-access) identifies the measured revision and the original design. The [deployment and functional acceptance guide](distributed.md) supplies the reproducible T6 procedure.
 
 ## Identity and reproduction
 
