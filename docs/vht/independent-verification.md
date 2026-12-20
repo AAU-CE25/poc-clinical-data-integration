@@ -1,6 +1,6 @@
 # Independent reference and anatomy verification
 
-Status · **Pending**. The researcher walkthrough, T7 execution, external artifact review and software regressions establish prior evidence. An independent group member should derive their own expectations from the raw records, fixture and contracts, then inspect observed behavior and retain a completed [sign-off template](review-signoff.md). The sole E3 evaluator uses the reference key openly and records sign-off status separately.
+Independent human reference-case and anatomy verification were not completed and are outside the final experimental requirements. The walkthrough, T7 execution, artifact review and software regressions provide separate evidence. The earlier procedures below and the [blank sign-off template](review-signoff.md) are retained for reference.
 
 ## Real reference and cohort check
 
