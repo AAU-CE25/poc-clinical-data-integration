@@ -1,0 +1,32 @@
+{
+  "links_checked": 112,
+  "markdown_files_checked": 20,
+  "existing_output_entries_verified": {
+    "vht-t7-20261211-run-01": 48,
+    "vht-t7-20261211-run-04": 49,
+    "vht-t7-20261211-run-05": 45
+  },
+  "closeout_output_entries_verified": 49,
+  "canonical_exports_matched": 17,
+  "cohort_generations_matched": 3,
+  "closeout_runner_reference_hashes_verified": 14,
+  "intentional_changes_from_original_runner_reference_hashes": [
+    "distributed.md",
+    "protocol.md",
+    "run_t7.py",
+    "t7.md"
+  ],
+  "e1_direct_checks": 37,
+  "combined_checks": 51,
+  "focused_tests": 42,
+  "git_guard_tests": 9,
+  "patient_configuration_rows": 8775,
+  "matched_interval_identities": 1571,
+  "first_usable_day_zero_ages": 458,
+  "first_usable_day_case_diagnostic_verified": true,
+  "day_365_delta_percentage_points": {
+    "overall": 3.453947368421051,
+    "retained_vs_excluded": 4.529767040552201
+  },
+  "independent_human_review": "pending"
+}

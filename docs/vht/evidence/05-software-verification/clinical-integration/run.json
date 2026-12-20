@@ -1,0 +1,46 @@
+{
+  "group": "clinical-integration",
+  "started_utc": "2026-12-19T13:17:58.927252+00:00",
+  "finished_utc": "2026-12-19T13:19:04.025744+00:00",
+  "command": [
+    "REPO_ROOT\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\clinical-integration",
+    "--junitxml",
+    "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\clinical-integration\\pytest.xml",
+    "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_initial_five_patient_three_clinic_batch_and_exact_replay",
+    "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_correction_retains_old_values_fact_ids_publications_and_replay",
+    "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent",
+    "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_mapping_version_collision_is_rejected_and_v2_keeps_v1_readable",
+    "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_failed_correction_reuses_unpublished_revisions_and_retains_old_gold",
+    "database\\tests\\lakehouse\\test_prototype.py::test_writer_lock_is_exclusive"
+  ],
+  "exit_code": 0,
+  "tests": 10,
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "test_cases": [
+    "tests.lakehouse.test_clinical_harmonization::test_initial_five_patient_three_clinic_batch_and_exact_replay",
+    "tests.lakehouse.test_clinical_harmonization::test_correction_retains_old_values_fact_ids_publications_and_replay",
+    "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[identity-Unmapped]",
+    "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[code-unmapped value code]",
+    "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[age-Invalid integer]",
+    "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[structure-CSV headers]",
+    "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[upstream-provenance contradicts]",
+    "tests.lakehouse.test_clinical_harmonization::test_mapping_version_collision_is_rejected_and_v2_keeps_v1_readable",
+    "tests.lakehouse.test_clinical_harmonization::test_failed_correction_reuses_unpublished_revisions_and_retains_old_gold",
+    "tests.lakehouse.test_prototype::test_writer_lock_is_exclusive"
+  ],
+  "test_source_sha256": {
+    "database\\tests\\lakehouse\\test_clinical_harmonization.py": "39a6dcbda3564d013f3a7eaf7e29e466cba63eafa80cfb5de8922cc5bb2e3471",
+    "database\\tests\\lakehouse\\test_prototype.py": "951ef22877b8fa90dbe7768f09ca4fe61c410d5cff7735744739a3028329d8f3"
+  }
+}

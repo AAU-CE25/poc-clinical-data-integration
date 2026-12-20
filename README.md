@@ -34,3 +34,6 @@ The bundled LUAD archive and synthetic fixture support this workflow without a c
 - [E4 benchmark](experiments/vht_replay/e4.md) and [archived verification](experiments/vht_replay/e4_results/README.md) for all 240 Windows trials, the Linux reference check and the separate recovery cases.
 - [Clinical and survival integration](INTEGRATION.md), [computational model library](MODEL_LIBRARY.md) and [database guide](database/README.md) for supporting workflows.
 - [RO-Crate exporter](extensions/ro_crate/README.md) for the post-freeze packaging of previously saved runs.
+
+- [Published supporting evidence](docs/vht/evidence/README.md) and [claim-to-evidence map](docs/vht/evidence/CLAIM-EVIDENCE-MAP.md) for selected formal execution, walkthrough, clinical, imaging and software receipts.
+- [Data sources and permitted use](DATA_SOURCES_AND_USE.md) for attribution and publication conditions.

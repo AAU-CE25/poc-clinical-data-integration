@@ -1,0 +1,1 @@
+{"real":{"patient_key":{"cohort_id":"TCGA-LUAD","patient_id":"TCGA-05-5420"},"run_id":"3836abb2eb88db25b7c207f914fcee450b15ab35da670badce23919b98834027"},"synthetic":{"patient_key":{"cohort_id":"synthetic-luad","patient_id":"SYNTHETIC-01"},"run_id":"5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee"}}

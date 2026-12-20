@@ -1,0 +1,33 @@
+{
+  "group": "e3",
+  "started_utc": "2026-12-19T13:17:46.220763+00:00",
+  "finished_utc": "2026-12-19T13:17:58.907649+00:00",
+  "command": [
+    "REPO_ROOT\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\e3",
+    "--junitxml",
+    "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\e3\\pytest.xml",
+    "Visuals\\tests\\test_replay_interaction_parity.py"
+  ],
+  "exit_code": 0,
+  "tests": 3,
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "test_cases": [
+    "Visuals.tests.test_replay_interaction_parity::test_e3_real_evidence_and_stale_comparison_in_both_modes",
+    "Visuals.tests.test_replay_interaction_parity::test_e3_synthetic_original_and_corrected_comparison[Coordinated]",
+    "Visuals.tests.test_replay_interaction_parity::test_e3_synthetic_original_and_corrected_comparison[Tabular]"
+  ],
+  "test_source_sha256": {
+    "Visuals\\tests\\test_replay_interaction_parity.py": "155b372055849a7c0d7ba88a3394b64bf85e331908894c6c6576fcf9fd55143c"
+  }
+}

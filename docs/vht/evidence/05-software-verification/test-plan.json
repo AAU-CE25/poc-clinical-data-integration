@@ -1,0 +1,26 @@
+{
+  "description": "Fresh post-freeze software checks for the colleague handover, using isolated pytest temporary stores.",
+  "groups": {
+    "e3": [
+      "Visuals\\tests\\test_replay_interaction_parity.py"
+    ],
+    "clinical-integration": [
+      "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_initial_five_patient_three_clinic_batch_and_exact_replay",
+      "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_correction_retains_old_values_fact_ids_publications_and_replay",
+      "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent",
+      "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_mapping_version_collision_is_rejected_and_v2_keeps_v1_readable",
+      "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_failed_correction_reuses_unpublished_revisions_and_retains_old_gold",
+      "database\\tests\\lakehouse\\test_prototype.py::test_writer_lock_is_exclusive"
+    ],
+    "data-infrastructure": [
+      "database\\tests\\lakehouse\\test_full_cohort.py"
+    ],
+    "imaging": [
+      "Visuals\\tests\\test_replay_imaging.py",
+      "Visuals\\tests\\test_model_upstream_regressions.py::test_hiding_lungs_preserves_anatomical_scale"
+    ],
+    "predictions": [
+      "Visuals\\tests\\test_predictions.py"
+    ]
+  }
+}

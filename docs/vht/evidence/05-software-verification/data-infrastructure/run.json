@@ -1,0 +1,42 @@
+{
+  "group": "data-infrastructure",
+  "started_utc": "2026-12-19T13:19:04.049673+00:00",
+  "finished_utc": "2026-12-19T13:19:08.803938+00:00",
+  "command": [
+    "REPO_ROOT\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\data-infrastructure",
+    "--junitxml",
+    "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\data-infrastructure\\pytest.xml",
+    "database\\tests\\lakehouse\\test_full_cohort.py"
+  ],
+  "exit_code": 0,
+  "tests": 12,
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "test_cases": [
+    "tests.lakehouse.test_full_cohort::test_case_coverage_does_not_require_imaging_or_other_modalities",
+    "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[duplicate_case]",
+    "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[wrong_patient]",
+    "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[wrong_cohort]",
+    "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[unsafe_file]",
+    "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[bad_hash]",
+    "tests.lakehouse.test_full_cohort::test_pagination_reads_every_page_and_rejects_duplicates",
+    "tests.lakehouse.test_full_cohort::test_download_reuses_verified_file_and_reports_missing_xml",
+    "tests.lakehouse.test_full_cohort::test_download_failure_reported_and_other_cases_retained",
+    "tests.lakehouse.test_full_cohort::test_full_publish_case_only_patient_and_repeat",
+    "tests.lakehouse.test_full_cohort::test_ambiguous_xml_gets_explicit_case_only_status",
+    "tests.lakehouse.test_full_cohort::test_failed_parse_not_disguised_as_case_only"
+  ],
+  "test_source_sha256": {
+    "database\\tests\\lakehouse\\test_full_cohort.py": "a47fc617b60998a0f980985a116d08de7f7486a5bea61fcba802f9993c1db397"
+  }
+}

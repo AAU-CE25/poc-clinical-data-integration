@@ -99,3 +99,7 @@ The recovered run-04 reconciliation records all 8,775 patient-configuration comb
 The run-01 manifest and reconciliation are retained historical receipts. Its sole failed check reported one age mismatch for a reference case without a usable issuance day. The comparison expected an unavailable issuance age and observed zero in the full-extract conflict diagnostic. The adjudicated evaluator distinguishes that zero-age diagnostic at the final conflicted day from the unavailable issuance cutoff and issuance age. The frozen implementation and outcome definitions stayed fixed.
 
 The retrieval inventory verified nine of the 12 evaluator and reference files recorded by run-01. The exact run-01 versions of `run_t7.py`, `t7_cohort.py` and `t7_report.py` were unavailable. Their hashes remain recorded in the historical manifest. This evidence supports the recorded discrepancy and its adjudication. It cannot establish independent verification of those three original file contents.
+
+## Published formal execution receipts
+
+The [supporting evidence directory](../../../docs/vht/evidence/01-E1-E2/) now includes selected real-case and formal-run receipts, including repeat/closeout and historical discrepancy records, in addition to this aggregate bundle. See the [evidence index and manifest](../../../docs/vht/evidence/README.md) for original hashes, publication derivatives and retained/unavailable artifacts. Full patient-level matrices and runtime stores remain outside the public tree. The later publication does not change frozen experiment pins or original run dates.

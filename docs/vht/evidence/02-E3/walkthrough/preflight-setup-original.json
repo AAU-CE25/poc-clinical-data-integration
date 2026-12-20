@@ -1,0 +1,67 @@
+{
+  "preflight_utc": "2026-12-14T06:36:30.587054+00:00",
+  "frozen_implementation_revision": "c2ecc315da8c6392692bf156704587ae478b1f12",
+  "executing_revision": "8375859aa8dd70000aa0f22013a420a4ae7f1196",
+  "archive_sha256": "77ad2b8589525f99e1a60462931f940dcc24d6a0843c83a81f65c686265bac01",
+  "prepared_manifest_sha256": "55c4928ffbec1cf97125faf000d7abac6a83fb3bae7c926b26f1df3b028ae30e",
+  "prepared_record_sha256": {
+    "runs\\bcde2cc901aff880bc0f3cfefb76fee5b12d315a37e5843a97e4b104234f2234\\3836abb2eb88db25b7c207f914fcee450b15ab35da670badce23919b98834027.json": "5ade2935e4c6693acbb2b7ef0c0467efea52f0d9174ae3b1fb61a7a551f1e969",
+    "manifests\\90011b520eaae1e36bde365338eb5b8b87204662b73de4b8a7f7224be051c99a.json": "0bd03119560c81c69820e967691ec57ebccf75a9ae6f58a520674f252afab0c6",
+    "evidence\\7aca2b51fd9835b0ecc3bf56aa7853c5d282e9c3d70d5bfb9aa6e4e7ba623fe5.json": "a91d18637a6e8d38a1f8052d440b2cbb35d9ab1932db53351bc5d2802a506055",
+    "runs\\5d4a266d91255a86fd6440cbcdf1e4a22343445e8f5bc8fbced5cd76d9da185a\\5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee.json": "9033e8180d3572712748e147035a96218af7d8f399c27bbbe86847091f77bc21",
+    "fixtures\\dae304b42f852d299c037a0c008af2e28cd1de571e300805b53acc660666040e.json": "3d9c9afcc8fa0a29cd6abd9b292a728a2713f3b0c78a625cd057fa4b1992f89e",
+    "evaluations\\5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee\\b10d8cb8e74bd067864917e37bcb19ed350c152432b44bee770816579e35df8a.json": "6282c07bdabbd7bfb4cac641bd563b08a5ca36c2368df2590b6c60573d2bbcf3",
+    "evaluations\\5cefb99855f4cb3a35bc6570c3478d808f9ae0d04293556a3061c50cf717cdee\\b55d31bbdcd261fe6c7161282cc613510921c8d821f7a05b7a7be91469ae08fb.json": "1f9eb52fe835e6761ef7f73080b75a72abdf70c73eae5c2c610f1f53587a75ba"
+  },
+  "mode_order_planned": [
+    "Tabular",
+    "Coordinated"
+  ],
+  "task_order_planned": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "stores": {
+    "Tabular": "data\\vht-e3-solo-20261214-073626\\tabular",
+    "Coordinated": "data\\vht-e3-solo-20261214-073626\\coordinated"
+  },
+  "launch_ports": {
+    "Tabular": 8502,
+    "Coordinated": 8503
+  },
+  "runtime": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "streamlit": "1.68.0"
+  },
+  "evaluator": "Single project member familiar with the interface and reference answers from the organizer pilot.",
+  "manual_setup_pending": [
+    "Browser and version",
+    "Viewport or window size as recorded",
+    "Browser zoom/display scale",
+    "Actual order and any deviations"
+  ],
+  "capture_rules": {
+    "factual_correctness": "Compare each observed fact to the pinned reference; record matches, omissions and contradictions without pooling scores.",
+    "task_support": "Complete if all required facts are accessible, partial if only some, unsupported if none with a functioning setup, not assessable if a setup dependency is unavailable.",
+    "visibility": "For each fact, record where it first appears: at start, after an action, or unavailable.",
+    "action_count": "Count one per deliberate control operation, including view navigation and opening details; changing a dropdown selection is one operation. Exclude setup, scrolling and screenshots; log detours separately.",
+    "screenshots": "Pair Task 1 Evolution screenshots at the same cutoff, policy, selected observation, browser viewport and display scale."
+  },
+  "anatomy": {
+    "status": "exact source CT restored and software-verified; manual walkthrough not yet recorded",
+    "source_scan_directory_present": true,
+    "patient": "TCGA-50-5072",
+    "study_date": "2000-02-11",
+    "source_series_uid": "1.3.6.1.4.1.14519.5.2.1.6450.9002.138126480457862075495863975412",
+    "seg_sop_uid": "1.2.276.0.7230010.3.1.4.17436516.2162402.1720640331.344905",
+    "verified_source_instances": 348,
+    "initial_view": "Inspect examination; Independent viewers; Source scan; Lung display window; default visible annotations including nodule",
+    "initial_slice_index_zero_based": 250,
+    "software_audit": "data\\vht-e3-ct-restore-20261214-075122\\study-audit.json",
+    "independent_sign_off": "pending; report any walkthrough finding as provisional"
+  },
+  "verification_scope": "Automated preparation only. No manual walkthrough results recorded."
+}

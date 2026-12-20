@@ -1,0 +1,55 @@
+{
+  "kind": "fresh_read_only_native_mask_check",
+  "checked_utc": "2026-12-19T13:22:33.709539+00:00",
+  "measurements": [
+    {
+      "patient": "TCGA-50-6590",
+      "date": "19961213",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2968739.1720649567.266065",
+      "seg_path": "Visuals\\data\\imaging_generated\\f69bd04db5824fda227d079cbf3857f4001682625fb2c479ac63581c6e2cf337\\source_seg.dcm",
+      "seg_sha256": "42005c9e92a9a6f47ecfdc33e53ca1f8f247ddc4c2779154a86c44b5a565b8af",
+      "voxel_spacing_mm": [
+        5.306727,
+        5.306727,
+        3.4
+      ],
+      "segments": [
+        {
+          "label": "Lung",
+          "positive_voxels": 38394,
+          "volume_cm3": 3676.171554072555
+        },
+        {
+          "label": "FDG-Avid Tumor",
+          "positive_voxels": 96,
+          "volume_cm3": 9.191865114105466
+        }
+      ]
+    },
+    {
+      "patient": "TCGA-50-5072",
+      "date": "20000419",
+      "seg_series_uid": "1.2.276.0.7230010.3.1.3.17436516.2902299.1720649030.683205",
+      "seg_path": "Visuals\\data\\imaging_generated\\6d168ad582a630f8756f4852c90135b0772b93f5e3c4b5eb8e36233888100e32\\source_seg.dcm",
+      "seg_sha256": "25c022209df71cb15d5c3a058683d2a2da3e79a3e8f7d931b6729e43ddbd677b",
+      "voxel_spacing_mm": [
+        5.46875,
+        5.46875,
+        3.27
+      ],
+      "segments": [
+        {
+          "label": "Lung",
+          "positive_voxels": 37870,
+          "volume_cm3": 3703.5584106445312
+        },
+        {
+          "label": "FDG-Avid Tumor",
+          "positive_voxels": 326,
+          "volume_cm3": 31.88170166015625
+        }
+      ]
+    }
+  ],
+  "limits": "Corroborates the retained volume numbers, not a new Slicer or whole-scan registration check."
+}

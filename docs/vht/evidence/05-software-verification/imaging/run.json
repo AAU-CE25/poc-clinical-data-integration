@@ -1,0 +1,37 @@
+{
+  "group": "imaging",
+  "started_utc": "2026-12-19T13:19:08.817439+00:00",
+  "finished_utc": "2026-12-19T13:19:23.922939+00:00",
+  "command": [
+    "REPO_ROOT\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-rA",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\imaging",
+    "--junitxml",
+    "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\imaging\\pytest.xml",
+    "Visuals\\tests\\test_replay_imaging.py",
+    "Visuals\\tests\\test_model_upstream_regressions.py::test_hiding_lungs_preserves_anatomical_scale"
+  ],
+  "exit_code": 0,
+  "tests": 5,
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "test_cases": [
+    "Visuals.tests.test_replay_imaging::test_study_binding_scopes_both_cohort_and_patient",
+    "Visuals.tests.test_replay_imaging::test_asset_verification_requires_hashes_and_exact_dicom_identity",
+    "Visuals.tests.test_replay_imaging::test_anatomy_scope_study_selection_and_missing_assets",
+    "Visuals.tests.test_replay_imaging::test_linked_position_uses_native_masks_and_survives_layout_changes",
+    "Visuals.tests.test_model_upstream_regressions::test_hiding_lungs_preserves_anatomical_scale"
+  ],
+  "test_source_sha256": {
+    "Visuals\\tests\\test_replay_imaging.py": "d988ebf755d2172280e49f94d6841c1e80e713b29fabef2577cc78490821d6fe",
+    "Visuals\\tests\\test_model_upstream_regressions.py": "93ecb49008ef180aad817929767374b60337ca6ea0ff608298970aff23ae7fe3"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "kind": "fresh_read_only_check_of_original_publications",
+  "checked_utc": "2026-12-19T13:22:18.951192+00:00",
+  "verified_original_bundle_ids": [
+    "f24fa886ed20e51e46071994e452079035dab543870ccfec7eada2efaec59517",
+    "7d1ef39f1149ceac4fbeae265662a0699219a67bdba0cd59bba8433b1a9f3e18",
+    "8287123adfeb1ab925528e58397a512690244a44d20870428901744b45ab6fb2",
+    "cebff22999ca0225b62711c671901d4387555189d9f16373e5f8fd2673ac46f2",
+    "c038e1d7439760832151bae78b0cc0c02799ef7337203c7bb22ed01faa87ba31",
+    "0cf6f03cfab6a775f4ca8877ac29635a1c6b1143cb772872d863039509fafc9a",
+    "7502bd28e2f93792ab32b5d9f02055c615bb21ac0f95a51d42ca1723d05998a0",
+    "3ef2cbb6e6b72407e8ae7f6ca423d741900047deca5be5d9dad4d64732bb565e",
+    "e8ec49ae44c99342330c87419f9475032cc48e89987b401d4e5917d1237f5652",
+    "7f2cd175a8b43b279dbd604b13e2fe8d135c480d14e6c0cdc9250f304701c103",
+    "e4f9812defd319f028d3d17b05f0f57701bcc6a34148e6ae75c23d4deddb581e",
+    "561bf1f8aaa425d02ee2d20b2a2c3f399bc62b0c39398fa99383c7234fd895ac",
+    "983a2dfaaa797438fa1b949725f898ced97318750983500817ee5f6f5aadae6d",
+    "b05dca9ded8752a845fe53b252a3ea9443d75000e4161bbff6bc149b701ec663",
+    "0df04146906685ff439da65cd2ef770478a289b5ab854cd0e41a417acc7cce98",
+    "952ec813ba1d2d62d950e22e13711c1c5c5fb019e6face25b9fc5ff5c2383a1b"
+  ],
+  "initial_publications": 15,
+  "corrected_clinic_total": 16,
+  "same_initial_and_retry_ids": true,
+  "old_bundle_id": "0cf6f03cfab6a775f4ca8877ac29635a1c6b1143cb772872d863039509fafc9a",
+  "new_bundle_id": "952ec813ba1d2d62d950e22e13711c1c5c5fb019e6face25b9fc5ff5c2383a1b",
+  "old_age": null,
+  "new_age": 72,
+  "same_participant_fact_id": true,
+  "different_participant_row_ids": true,
+  "tables": {
+    "gold\\patient_bundles": {
+      "version": 20,
+      "rows": 21
+    },
+    "silver\\participants": {
+      "version": 20,
+      "rows": 21
+    },
+    "silver\\clinical_facts": {
+      "version": 20,
+      "rows": 42
+    }
+  },
+  "limits": "Reads original bundle pins and source reports; not a rerun of historical ingestion."
+}

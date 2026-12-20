@@ -1,0 +1,76 @@
+{
+  "kind": "fresh_isolated_fixture_receipt_summary",
+  "failed_attempts": [
+    {
+      "batch_id": "db922df8-078d-42a9-951f-07ee9572445d",
+      "error": "injected clinical storage failure",
+      "execution": {
+        "clinic_profile": {
+          "adapter_sha256": "ebc36cc8b3faaa6ebb2a5335a07ab1736252c8f7449e57a57989b8b39f2463ce",
+          "clinic_id": "B",
+          "export_sha256": "a3b6fd5a793115e0971323579e56612f148439f7b87ae03adfb7aef526b559f0",
+          "format": "clinical-demographics-diagnosis-1",
+          "generator_sha256": "ebc36cc8b3faaa6ebb2a5335a07ab1736252c8f7449e57a57989b8b39f2463ce",
+          "identity_mapping_id": "741ab62bc793eb8e5172eb3eb432541722f61f1630dfa4da7a4b5be2a2d285f8",
+          "is_synthetic": true,
+          "local_diagnosis_id": "B-001-diagnosis",
+          "local_patient_id": "B-001",
+          "manifest_sha256": "46734f8233a3ed98ad19ba077b7be59c5166bb87b58817e1b06cbff3d2f4c209",
+          "mapping_sha256": "3080cb93e940fe3f907839dd1a2b6fb9073f185cd6460f31970cd2fcfd383032",
+          "mapping_version": "clinic-mapping-1",
+          "previous_export_sha256": "508a95ee672c18a2f8d8774b46b8fa7af8cb80674290a75d790fb0423d13b2af",
+          "revision": 2,
+          "seed_sha256": "38d2dde195ea32c0d5a8bac7c65a1aafd90f9465944a8641fb97961f99d3fc1c",
+          "validation_id": "10ac94841b0945a7bfcaba39619e340b982946dd6268c50d656808124b0ba91a"
+        },
+        "code_sha256": "e9aa27a472dd7bfa9f5acc703c96de2bbf91d0fb5109fc18e12209a23c600fd8",
+        "dependencies": {
+          "arro3-core": "0.9.1",
+          "deltalake": "1.6.6",
+          "pyarrow": "23.0.1"
+        },
+        "mapping_version": "lung-cohort-3",
+        "pipeline_version": "local-delta-3",
+        "python": "3.11.9"
+      },
+      "sources": {
+        "clinic_manifest.json": {
+          "bytes": 2038,
+          "path": "bronze\\46734f8233a3ed98ad19ba077b7be59c5166bb87b58817e1b06cbff3d2f4c209\\clinic_manifest.json",
+          "sha256": "46734f8233a3ed98ad19ba077b7be59c5166bb87b58817e1b06cbff3d2f4c209"
+        },
+        "clinic_mapping.json": {
+          "bytes": 5715,
+          "path": "bronze\\3080cb93e940fe3f907839dd1a2b6fb9073f185cd6460f31970cd2fcfd383032\\clinic_mapping.json",
+          "sha256": "3080cb93e940fe3f907839dd1a2b6fb9073f185cd6460f31970cd2fcfd383032"
+        },
+        "clinical.xml": {
+          "bytes": 639,
+          "path": "bronze\\38d2dde195ea32c0d5a8bac7c65a1aafd90f9465944a8641fb97961f99d3fc1c\\clinical.xml",
+          "sha256": "38d2dde195ea32c0d5a8bac7c65a1aafd90f9465944a8641fb97961f99d3fc1c"
+        },
+        "feed.csv": {
+          "bytes": 379,
+          "path": "bronze\\a3b6fd5a793115e0971323579e56612f148439f7b87ae03adfb7aef526b559f0\\feed.csv",
+          "sha256": "a3b6fd5a793115e0971323579e56612f148439f7b87ae03adfb7aef526b559f0"
+        },
+        "metadata.zip": {
+          "bytes": 62,
+          "path": "bronze\\835f1e5600993a7079491b98bac21f1af4f5473e322d81557b731fa5434fe093\\metadata.zip",
+          "sha256": "835f1e5600993a7079491b98bac21f1af4f5473e322d81557b731fa5434fe093"
+        },
+        "seed_plan.json": {
+          "bytes": 2485,
+          "path": "bronze\\2d5ee16cf083e61c8529877a6132ad6994e6acc0d714550e7f7ac4d87b9bb7e6\\seed_plan.json",
+          "sha256": "2d5ee16cf083e61c8529877a6132ad6994e6acc0d714550e7f7ac4d87b9bb7e6"
+        }
+      },
+      "status": "failed",
+      "timestamp": "2026-12-19T13:19:02.316458+00:00"
+    }
+  ],
+  "published_attempts": 16,
+  "final_status": "published",
+  "source_test": "test_failed_correction_reuses_unpublished_revisions_and_retains_old_gold",
+  "limits": "Fresh automated fixture. Recovery assertions and final16-bundle count are in JUnit/test source."
+}

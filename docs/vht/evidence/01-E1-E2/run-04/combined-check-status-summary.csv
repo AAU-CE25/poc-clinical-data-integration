@@ -1,0 +1,52 @@
+﻿condition,method,recorded_status,canonical_expected_equals_observed
+E1 existing raw-TSV oracle command,Independent parser code path,pass,true
+E2 raw roster size versus pinned oracle,Direct experimental comparison,pass,true
+Real raw reference and normalized provenance,Independent TSV extraction and frozen normalizer,pass,true
+Real day 30,Direct experimental comparison,pass,true
+Real day 31,Direct experimental comparison,pass,true
+Real day 180,Direct experimental comparison,pass,true
+Real day 211,Direct experimental comparison,pass,true
+Real day 212,Direct experimental comparison,pass,true
+Real day 245,Direct experimental comparison,pass,true
+Real day 365,Direct experimental comparison,pass,true
+Real day 457,Direct experimental comparison,pass,true
+Real issued payload,Direct experimental comparison,pass,true
+Real canonical payload excluding creation time,Direct execution with reordered recorded source rows where applicable,pass,true
+Real interactive store and batch shared fields,Direct record-store issuance and cohort kernel,pass,true
+Real repeat submit,Direct experimental comparison,pass,true
+Real comparison through day 365,Direct experimental comparison,pass,true
+Real comparison through day 457,Direct experimental comparison,pass,true
+Real rewind and unchanged record,Direct experimental comparison,pass,true
+Synthetic identity and clock,Direct experimental comparison,pass,true
+"Synthetic day 10, arrival 0",Direct experimental comparison,pass,true
+"Synthetic day 10, arrival 1",Direct experimental comparison,pass,true
+"Synthetic day 10, arrival 2",Direct experimental comparison,pass,true
+"Synthetic day 5, arrival 2",Direct experimental comparison,pass,true
+"Synthetic day 10, arrival 3",Direct experimental comparison,pass,true
+"Synthetic day 20, arrival 3",Direct experimental comparison,pass,true
+"Synthetic day 20, arrival 4",Direct experimental comparison,pass,true
+"Synthetic day 25, arrival 5",Direct experimental comparison,pass,true
+"Synthetic day 25, arrival 6",Direct experimental comparison,pass,true
+Synthetic issued payload,Direct experimental comparison,pass,true
+Synthetic canonical payload excluding creation time,Direct execution with reordered recorded source rows where applicable,pass,true
+Synthetic interactive store and batch shared fields,Direct record-store issuance and cohort kernel,pass,true
+Synthetic comparison at arrival 3,Direct experimental comparison,pass,true
+Synthetic comparison at arrival 4,Direct experimental comparison,pass,true
+Synthetic duplicate delivery,Direct experimental comparison,pass,true
+Synthetic conflict blocks a request and preserves the original forecast,Direct experimental comparison,pass,true
+Fresh-process record reader exit,New Python process,pass,true
+E1 real fresh-process retrieval with original creation metadata,Canonical record and comparison equality,pass,true
+E1 synthetic fresh-process retrieval with original creation metadata,Canonical record and comparison equality,pass,true
+E2 exact patient roster,Direct experimental comparison,pass,true
+E2 normalized source fields match raw TSV,Direct experimental comparison,pass,true
+E2 first usable day grouped raw totals vs oracle,Direct experimental comparison,pass,true
+E2 primary frozen reducer and export agree,Direct experimental comparison,pass,true
+E2 first-usable-day frozen reducer and export agree,Direct experimental comparison,pass,true
+E2 supplementary frozen reducer and export agree,Direct experimental comparison,pass,true
+E2 historical fixed grid reconciliation,Direct experimental comparison,pass,true
+E2 first usable day execution vs grouped raw totals,Direct experimental comparison,pass,true
+E2 per-patient agreement with raw grouped computation,Direct experimental comparison,pass,true
+E2 duplicated primary configurations reproduce in sensitivity grid,Direct experimental comparison,pass,true
+E2 outcome counts partition issued forecasts and roster,Direct experimental comparison,pass,true
+E2 paired identical prefixes and retained outcomes,Direct experimental comparison,pass,true
+Frozen source identity after execution,Direct experimental comparison,pass,true

@@ -1,0 +1,213 @@
+{
+  "kind": "fresh_post_freeze_automated_tests",
+  "started_utc": "2026-12-19T13:17:45.974474+00:00",
+  "finished_utc": "2026-12-19T13:19:35.320748+00:00",
+  "executing_revision": "8375859aa8dd70000aa0f22013a420a4ae7f1196",
+  "tracked_changes": [],
+  "runtime": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "os": "Windows-10-10.0.26300-SP0",
+    "executable": "REPO_ROOT\\.venv\\Scripts\\python.exe"
+  },
+  "total_tests": 37,
+  "total_passed": 37,
+  "groups": [
+    {
+      "group": "e3",
+      "started_utc": "2026-12-19T13:17:46.220763+00:00",
+      "finished_utc": "2026-12-19T13:17:58.907649+00:00",
+      "command": [
+        "REPO_ROOT\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\e3",
+        "--junitxml",
+        "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\e3\\pytest.xml",
+        "Visuals\\tests\\test_replay_interaction_parity.py"
+      ],
+      "exit_code": 0,
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "test_cases": [
+        "Visuals.tests.test_replay_interaction_parity::test_e3_real_evidence_and_stale_comparison_in_both_modes",
+        "Visuals.tests.test_replay_interaction_parity::test_e3_synthetic_original_and_corrected_comparison[Coordinated]",
+        "Visuals.tests.test_replay_interaction_parity::test_e3_synthetic_original_and_corrected_comparison[Tabular]"
+      ],
+      "test_source_sha256": {
+        "Visuals\\tests\\test_replay_interaction_parity.py": "155b372055849a7c0d7ba88a3394b64bf85e331908894c6c6576fcf9fd55143c"
+      }
+    },
+    {
+      "group": "clinical-integration",
+      "started_utc": "2026-12-19T13:17:58.927252+00:00",
+      "finished_utc": "2026-12-19T13:19:04.025744+00:00",
+      "command": [
+        "REPO_ROOT\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\clinical-integration",
+        "--junitxml",
+        "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\clinical-integration\\pytest.xml",
+        "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_initial_five_patient_three_clinic_batch_and_exact_replay",
+        "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_correction_retains_old_values_fact_ids_publications_and_replay",
+        "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent",
+        "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_mapping_version_collision_is_rejected_and_v2_keeps_v1_readable",
+        "database\\tests\\lakehouse\\test_clinical_harmonization.py::test_failed_correction_reuses_unpublished_revisions_and_retains_old_gold",
+        "database\\tests\\lakehouse\\test_prototype.py::test_writer_lock_is_exclusive"
+      ],
+      "exit_code": 0,
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "test_cases": [
+        "tests.lakehouse.test_clinical_harmonization::test_initial_five_patient_three_clinic_batch_and_exact_replay",
+        "tests.lakehouse.test_clinical_harmonization::test_correction_retains_old_values_fact_ids_publications_and_replay",
+        "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[identity-Unmapped]",
+        "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[code-unmapped value code]",
+        "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[age-Invalid integer]",
+        "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[structure-CSV headers]",
+        "tests.lakehouse.test_clinical_harmonization::test_invalid_batch_is_quarantined_without_partial_gold_and_rejected_replay_is_idempotent[upstream-provenance contradicts]",
+        "tests.lakehouse.test_clinical_harmonization::test_mapping_version_collision_is_rejected_and_v2_keeps_v1_readable",
+        "tests.lakehouse.test_clinical_harmonization::test_failed_correction_reuses_unpublished_revisions_and_retains_old_gold",
+        "tests.lakehouse.test_prototype::test_writer_lock_is_exclusive"
+      ],
+      "test_source_sha256": {
+        "database\\tests\\lakehouse\\test_clinical_harmonization.py": "39a6dcbda3564d013f3a7eaf7e29e466cba63eafa80cfb5de8922cc5bb2e3471",
+        "database\\tests\\lakehouse\\test_prototype.py": "951ef22877b8fa90dbe7768f09ca4fe61c410d5cff7735744739a3028329d8f3"
+      }
+    },
+    {
+      "group": "data-infrastructure",
+      "started_utc": "2026-12-19T13:19:04.049673+00:00",
+      "finished_utc": "2026-12-19T13:19:08.803938+00:00",
+      "command": [
+        "REPO_ROOT\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\data-infrastructure",
+        "--junitxml",
+        "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\data-infrastructure\\pytest.xml",
+        "database\\tests\\lakehouse\\test_full_cohort.py"
+      ],
+      "exit_code": 0,
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "test_cases": [
+        "tests.lakehouse.test_full_cohort::test_case_coverage_does_not_require_imaging_or_other_modalities",
+        "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[duplicate_case]",
+        "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[wrong_patient]",
+        "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[wrong_cohort]",
+        "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[unsafe_file]",
+        "tests.lakehouse.test_full_cohort::test_plan_rejects_contradictions[bad_hash]",
+        "tests.lakehouse.test_full_cohort::test_pagination_reads_every_page_and_rejects_duplicates",
+        "tests.lakehouse.test_full_cohort::test_download_reuses_verified_file_and_reports_missing_xml",
+        "tests.lakehouse.test_full_cohort::test_download_failure_reported_and_other_cases_retained",
+        "tests.lakehouse.test_full_cohort::test_full_publish_case_only_patient_and_repeat",
+        "tests.lakehouse.test_full_cohort::test_ambiguous_xml_gets_explicit_case_only_status",
+        "tests.lakehouse.test_full_cohort::test_failed_parse_not_disguised_as_case_only"
+      ],
+      "test_source_sha256": {
+        "database\\tests\\lakehouse\\test_full_cohort.py": "a47fc617b60998a0f980985a116d08de7f7486a5bea61fcba802f9993c1db397"
+      }
+    },
+    {
+      "group": "imaging",
+      "started_utc": "2026-12-19T13:19:08.817439+00:00",
+      "finished_utc": "2026-12-19T13:19:23.922939+00:00",
+      "command": [
+        "REPO_ROOT\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\imaging",
+        "--junitxml",
+        "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\imaging\\pytest.xml",
+        "Visuals\\tests\\test_replay_imaging.py",
+        "Visuals\\tests\\test_model_upstream_regressions.py::test_hiding_lungs_preserves_anatomical_scale"
+      ],
+      "exit_code": 0,
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "test_cases": [
+        "Visuals.tests.test_replay_imaging::test_study_binding_scopes_both_cohort_and_patient",
+        "Visuals.tests.test_replay_imaging::test_asset_verification_requires_hashes_and_exact_dicom_identity",
+        "Visuals.tests.test_replay_imaging::test_anatomy_scope_study_selection_and_missing_assets",
+        "Visuals.tests.test_replay_imaging::test_linked_position_uses_native_masks_and_survives_layout_changes",
+        "Visuals.tests.test_model_upstream_regressions::test_hiding_lungs_preserves_anatomical_scale"
+      ],
+      "test_source_sha256": {
+        "Visuals\\tests\\test_replay_imaging.py": "d988ebf755d2172280e49f94d6841c1e80e713b29fabef2577cc78490821d6fe",
+        "Visuals\\tests\\test_model_upstream_regressions.py": "93ecb49008ef180aad817929767374b60337ca6ea0ff608298970aff23ae7fe3"
+      }
+    },
+    {
+      "group": "predictions",
+      "started_utc": "2026-12-19T13:19:23.942484+00:00",
+      "finished_utc": "2026-12-19T13:19:35.302936+00:00",
+      "command": [
+        "REPO_ROOT\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-rA",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "LOCAL_SESSION_ROOT\\colleague-test-temporary-20261219\\predictions",
+        "--junitxml",
+        "REPO_ROOT\\drafts\\colleague-handover-20261219\\04-test-results\\predictions\\pytest.xml",
+        "Visuals\\tests\\test_predictions.py"
+      ],
+      "exit_code": 0,
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "test_cases": [
+        "Visuals.tests.test_predictions::test_real_output_has_curve_horizons_and_explicit_input_source",
+        "Visuals.tests.test_predictions::test_multiple_versions_are_explicit_and_clearing_removes_curve",
+        "Visuals.tests.test_predictions::test_unavailable_has_no_probability_widgets",
+        "Visuals.tests.test_predictions::test_lusc_is_not_given_a_luad_prediction",
+        "Visuals.tests.test_predictions::test_corruption_and_missing_outputs_do_not_crash_the_patient_view",
+        "Visuals.tests.test_predictions::test_refit_inference_label_does_not_claim_oof_evaluation",
+        "Visuals.tests.test_predictions::test_synthetic_clinic_snapshot_does_not_load_cached_patient_predictions"
+      ],
+      "test_source_sha256": {
+        "Visuals\\tests\\test_predictions.py": "c8c3c893947bb2647ff7de11948e2f0bc52f8fb0f1a4338f3b059dd5b498dc58"
+      }
+    }
+  ],
+  "limits": "Isolated software tests; not a manual walkthrough, original clinical-run log, or independent anatomy review.",
+  "earlier_launcher_attempt": "setup-attempt preserves a missing pytest basetemp-parent error; no application assertions ran. The capture script now creates that parent explicitly."
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "fresh_local_source_audit",
+  "started_utc": "2026-12-19T13:22:19.825806+00:00",
+  "finished_utc": "2026-12-19T13:22:33.369828+00:00",
+  "command": [
+    "REPO_ROOT\\.venv\\Scripts\\python.exe",
+    "-B",
+    "REPO_ROOT\\experiments\\vht_replay\\audit_studies.py",
+    "--output",
+    "REPO_ROOT\\drafts\\colleague-handover-20261219\\03-imaging\\latest-audit"
+  ],
+  "exit_code": 1,
+  "statuses": {
+    "TCGA-17-Z060 19861231": "verified asset or complete source series unavailable",
+    "TCGA-17-Z060 19870502": "verified asset or complete source series unavailable",
+    "TCGA-50-5072 20000211": "verified within-examination SEG/source geometry",
+    "TCGA-50-5072 20000419": "verified asset or complete source series unavailable"
+  },
+  "interpretation": "Nonzero status preserves unavailable targets. One verified CT is not an all-four pass.",
+  "independent_signoff_at_execution": "pending",
+  "final_independent_signoff": "not completed; see final report"
+}

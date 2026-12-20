@@ -1,0 +1,13 @@
+{
+  "kind": "validated_archived_export_summary",
+  "source": "ML\\exports\\survival_predictions.json",
+  "source_sha256": "ad99bac4228178f6814de752c0c1c8e3974c344babec954f781a04894de241d2",
+  "records": 585,
+  "distinct_patients": 585,
+  "modes": {
+    "refit_unseen_patient": 13,
+    "out_of_fold": 509,
+    "unavailable": 63
+  },
+  "representative_record_source": "ML/exports/survival_predictions.json (already tracked; no need to duplicate patient record)"
+}

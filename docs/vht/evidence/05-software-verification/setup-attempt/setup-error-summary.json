@@ -1,0 +1,13 @@
+{
+  "kind": "Derived summary of retained initial launcher attempt; not a new experiment or original report",
+  "source_junit_sha256": "5344075143186ef9f7356ee0cded041be4d7ba2c945ffc322cfa5064f733d2c8",
+  "source_console_sha256": "f7405a04a181bc84c1e45d2d041312f54cab0348f9376165af45e0942374656b",
+  "tests_scheduled": 3,
+  "setup_errors": 3,
+  "assertion_failures": 0,
+  "skipped": 0,
+  "passed": 0,
+  "cause": "Parent directory for pytest temporary directory had not been created; application assertions did not run.",
+  "resolution": "Launcher directory setup corrected without an application-code change; separate subsequent passing runs retained.",
+  "scope": "Original complete logs retained by group for authorized verification, not included in this archive."
+}
