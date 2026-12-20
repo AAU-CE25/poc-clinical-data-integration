@@ -1,6 +1,6 @@
 # T7 aggregate results
 
-The six original tables and two vector figures are byte-for-byte copies from the verified T7 closeout run. The tables summarize eligibility, follow-up availability and retrospective agreement with recorded tumor status. The supplementary and temporal-bin results are exploratory. The [supplementary evidence](#supplementary-e1e2-evidence) includes selected historical run-04 artifacts and a sanitized correctness summary. Independent human reference-case verification remains pending.
+The six original tables and two vector figures are byte-for-byte copies from the verified T7 closeout run. The tables summarize eligibility, follow-up availability and retrospective agreement with recorded tumor status. The supplementary and temporal-bin results are exploratory. The [supplementary evidence](#supplementary-e1e2-evidence) includes selected historical run-04 artifacts and a sanitized correctness summary. Independent human reference-case verification was not completed and is outside the final experimental requirements.
 
 An empty maximum-age field denotes unlimited age. The first-usable-day arm uses a patient-specific cutoff. Undefined ratios are blank. A missing usable target is separate from disagreement. See the [reproduction guide](../t7.md) for definitions and commands.
 
@@ -88,7 +88,7 @@ The historical retrieval verified 191 manifest-listed output files across these 
 
 ### E1 regression and verification
 
-The run-04 regression receipt records seven matching dashboard/direct comparisons, four real and three synthetic. The comparison excluded creation time for canonical payload equality. The direct matrix separately records a fresh-process check that retrieved the original records and their creation metadata, as well as checks for preserved issuance through rewind and corrections. The 42 focused tests, 15 regression conditions and nine separate frozen-identity tests are distinct measures. Independent human reference-case verification remains pending. [Verification procedure](../../../docs/vht/independent-verification.md)
+The run-04 regression receipt records seven matching dashboard/direct comparisons, four real and three synthetic. The comparison excluded creation time for canonical payload equality. The direct matrix separately records a fresh-process check that retrieved the original records and their creation metadata, as well as checks for preserved issuance through rewind and corrections. The 42 focused tests, 15 regression conditions and nine separate frozen-identity tests are distinct measures. [Historical independent verification procedure](../../../docs/vht/independent-verification.md)
 
 ### E2 raw reconciliation
 
